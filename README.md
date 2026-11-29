@@ -40,7 +40,6 @@ db:up script also publish PostgreSQL, see docker-compose.dev.yml
 | `npm run dev` | Start the frontend and backend |
 | `npm run build` | Build contracts, generated Prisma client, server, and frontend |
 | `npm run typecheck` | Type-check server and frontend |
-| `npm test` | Build contracts and server, then run guest and lobby lifecycle tests in memory. Prisma generation still requires `DATABASE_URL`. |
 | `npm run db:up` | Start PostgreSQL and wait for its health check |
 | `npm run db:down` | Stop the database without deleting its data |
 | `npm run db:generate` | Generate the TypeScript Prisma client |
@@ -59,7 +58,6 @@ apps/web/                 React frontend and HTTP lobby client
 apps/server/src/app.ts    Express API endpoints and error handling
 apps/server/src/lobby/    Database tracked registration, lobby and game socket transport
 apps/server/src/game/     Authoritative in-memory Skyjo engine
-apps/server/test/         Engine and HTTP/socket integration tests
 doc/                      Rules and other stuff
 apps/server/prisma/       Prisma schema, clean migration, idempotent  seed
 packages/contracts/       Shared TypeScript types and Zod request schemas

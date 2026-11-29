@@ -4,10 +4,10 @@ import { PrismaClient } from "@prisma/client";
 import dotenv from "dotenv";
 import { z } from "zod";
 import { EVENTS } from "@ft/contracts";
-import { createApp } from "./app.js";
+import { createApp } from "./demo/app.js";
 import { createMatchService } from "./game/match.js";
-import { createLobbyService } from "./lobby/service.js";
-import { createLobbySocketServer, LOBBY_SOCKET_ROOM, notifyKickedPlayer, broadcastMatchSnapshot } from "./lobby/realtime.js";
+import { createLobbyService } from "./demo/service.js";
+import { createLobbySocketServer, LOBBY_SOCKET_ROOM, notifyKickedPlayer, broadcastMatchSnapshot } from "./demo/realtime.js";
 
 // Both src/index.ts and dist/index.js live three directories below the project root.
 dotenv.config({ path: fileURLToPath(new URL("../../../.env", import.meta.url)) });
