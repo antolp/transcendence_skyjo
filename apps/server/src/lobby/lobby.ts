@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { ROOM_CAPACITY, type CreateLobbyInput, type LobbyMetadata, type LobbyPlayer,
-  type LobbySnapshot, type MatchTermination } from "@ft/contracts/lobby";
+  type LobbySnapshot, type MatchTermination } from "@ft/contracts";
 import type { ActiveMatch } from "../game/types.js";
 
 export const DEFAULT_LOBBY_SETTINGS = Object.freeze({ capacity: ROOM_CAPACITY, disconnectGraceMs: 120_000 });

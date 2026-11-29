@@ -1,9 +1,8 @@
 import { randomInt } from "node:crypto";
 import type {
   CreateLobbyInput, CurrentMembership, Departure, JoinRoomInput, LobbyAdmission, LobbyMembership,
-  MatchTermination,
-} from "@ft/contracts/lobby";
-import type { SkyjoCommand } from "@ft/contracts";
+  MatchTermination, SkyjoCommand,
+} from "@ft/contracts";
 import { createMatch } from "../game/match.js";
 import type { ActiveMatch } from "../game/types.js";
 import { LobbyError } from "./errors.js";

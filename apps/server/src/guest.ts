@@ -1,7 +1,7 @@
 import { createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { linkSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { guestTokenSchema } from "@ft/contracts/lobby";
+import { guestTokenSchema } from "@ft/contracts";
 import { LobbyError } from "./lobby/errors.js";
 
 // Publish a complete key atomically. Multiple starts can safely share the same directory.

@@ -1,12 +1,10 @@
-import type { SkyjoCommand, SkyjoRoundResult, SkyjoDrawnCard, SkyjoPhase, SkyjoSeat, SkyjoSnapshot, StartMatchResult } from "@ft/contracts";
+import type { SkyjoCommand, SkyjoRoundResult, SkyjoDrawnCard, SkyjoPhase, SkyjoSeat, SkyjoSnapshot } from "@ft/contracts";
 
 export type StartMatchInput = {
   roomId: string;
   // Seats are ordered and use the lobby's authenticated player IDs.
   seats: readonly SkyjoSeat[];
 };
-
-export type StartMatch = (input: StartMatchInput) => Promise<StartMatchResult>;
 
 export type ActiveMatch = {
   readonly matchId: string;
@@ -15,11 +13,6 @@ export type ActiveMatch = {
   hasSeat(playerId: string): boolean;
   snapshotFor(playerId: string): SkyjoSnapshot;
   command(playerId: string, expectedRevision: number, command: SkyjoCommand): number;
-};
-
-export type MatchService = {
-  startMatch: StartMatch;
-  readonly activeMatch: ActiveMatch | null;
 };
 
 type SkyjoPrivateSeat = SkyjoSeat & {

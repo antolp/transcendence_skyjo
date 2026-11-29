@@ -2,9 +2,8 @@ import express, { type Request, type ErrorRequestHandler } from "express";
 import { ZodError } from "zod";
 import {
   createLobbySchema, joinRoomSchema, kickPlayerSchema, lobbyCodeSchema, emptyBodySchema, playerIdSchema,
-  type ApiError,
-} from "@ft/contracts/lobby";
-import type { HealthResponse } from "@ft/contracts";
+  type ApiError, type HealthResponse,
+} from "@ft/contracts";
 import { LobbyError } from "./lobby/errors.js";
 import type { GuestAuth } from "./guest.js";
 import type { LobbyService } from "./lobby/service.js";

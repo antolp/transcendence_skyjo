@@ -1,61 +1,27 @@
-import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
-import { PrismaClient } from "@prisma/client";
 import dotenv from "dotenv";
 import { z } from "zod";
-import { EVENTS } from "@ft/contracts";
-import { createApp } from "./demo/app.js";
-import { createMatchService } from "./game/match.js";
-import { createLobbyService } from "./demo/service.js";
-import { createLobbySocketServer, LOBBY_SOCKET_ROOM, notifyKickedPlayer, broadcastMatchSnapshot } from "./demo/realtime.js";
+import { loadSigningKey } from "./guest.js";
+import { DEFAULT_LOBBY_SETTINGS } from "./lobby/lobby.js";
+import { createSkyjoServer } from "./server.js";
 
-// Both src/index.ts and dist/index.js live three directories below the project root.
 dotenv.config({ path: fileURLToPath(new URL("../../../.env", import.meta.url)) });
-
-const environment = z.object({
+const env = z.object({
   SERVER_HOST: z.string().min(1).default("127.0.0.1"),
-  SERVER_PORT: z.coerce.number().int().min(1).max(65_535).default(3001),
-  DATABASE_URL: z.string().url(),
-}).safeParse(process.env);
-if (!environment.success) {
-  console.error("Invalid server configuration:", environment.error.flatten().fieldErrors);
-  process.exit(1);
-}
+  SERVER_PORT: z.coerce.number().int().min(1).max(65535).default(3001),
+  LOBBY_DISCONNECT_GRACE_MS: z.coerce.number().int().positive().safe().default(DEFAULT_LOBBY_SETTINGS.disconnectGraceMs),
+  GUEST_SIGNING_KEY: z.string().regex(/^(?:[a-fA-F0-9]{64})?$/).optional(),
+}).parse(process.env);
 
-const { SERVER_HOST: host, SERVER_PORT: port } = environment.data;
-const prisma = new PrismaClient();
-try {
-  await prisma.$connect();
-} catch (error) {
-  console.error("Cannot connect to PostgreSQL. Run npm run db:setup first.", error);
-  await prisma.$disconnect();
-  process.exit(1);
-}
-
-//TS infers the type of lobby and matches automatically
-const lobby = createLobbyService(prisma);
-const matches = createMatchService((match) => broadcastMatchSnapshot(io, match));
-// Express handles HTTP API requests. socket.io attaches to the SAME HTTP server (see realtime.ts)
-// The callbacks don't fire until a request finishes its database transaction.
-const httpServer = createServer(createApp(lobby, {
-  changed: (revision) => io.to(LOBBY_SOCKET_ROOM).emit(EVENTS.LOBBY_CHANGED, { revision }),
-  kicked: (playerId) => notifyKickedPlayer(io, playerId),
-}, matches));
-// The socket server uses the lobby's auth method before joining the event room.
-const io = createLobbySocketServer(httpServer, lobby, matches);
-httpServer.listen(port, host, () => {
-  console.info(`skyjo listening on http://${host}:${port}`);
+const signingKey = env.GUEST_SIGNING_KEY ? Buffer.from(env.GUEST_SIGNING_KEY, "hex")
+  : loadSigningKey(fileURLToPath(new URL("../../../.skyjo/guest.key", import.meta.url)));
+const { httpServer, io } = createSkyjoServer({ signingKey, disconnectGraceMs: env.LOBBY_DISCONNECT_GRACE_MS });
+httpServer.listen(env.SERVER_PORT, env.SERVER_HOST, () => {
+  console.info(`Skyjo listening on http://${env.SERVER_HOST}:${env.SERVER_PORT}`);
 });
-
-// A single close routine prevents overlapping shutdowns from SIGINT/SIGTERM.
 let closing = false;
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.on(signal, () => {
-    if (closing) return;
-    closing = true;
-    io.close(async () => {
-      await prisma.$disconnect();
-      process.exit();
-    });
+    if (!closing) { closing = true; void io.close(); }
   });
 }

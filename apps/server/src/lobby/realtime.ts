@@ -2,17 +2,16 @@ import type { Server as HttpServer } from "node:http";
 import { Server, type Socket } from "socket.io";
 import { ZodError } from "zod";
 import {
-  EVENTS, gameCommandSchema, gameSubscribeSchema, type Acknowledgement,
-  type NamedLobbyClientEvents, type ServerToClientEvents, type InterServerEvents, type NamedLobbySocketData,
+  EVENTS, gameCommandSchema, gameSubscribeSchema, joinLobbySchema, type Acknowledgement,
+  type ClientToServerEvents, type ServerToClientEvents, type InterServerEvents, type SocketData,
 } from "@ft/contracts";
-import { joinLobbySchema } from "@ft/contracts/lobby";
 import type { GuestAuth } from "../guest.js";
 import { LobbyError } from "./errors.js";
 import type { LobbyNotifications, LobbyService } from "./service.js";
 
 export const lobbyChannel = (roomId: string) => `skyjo:lobby:${roomId}`;
-type LobbyIo = Server<NamedLobbyClientEvents, ServerToClientEvents, InterServerEvents, NamedLobbySocketData>;
-type LobbySocket = Socket<NamedLobbyClientEvents, ServerToClientEvents, InterServerEvents, NamedLobbySocketData>;
+type LobbyIo = Server<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>;
+type LobbySocket = Socket<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>;
 
 function clearGrant(socket: LobbySocket) {
   const ref = socket.data.membership;
@@ -34,7 +33,8 @@ export function lobbyNotifications(io: LobbyIo): LobbyNotifications {
     changed: (roomId, revision) => io.to(lobbyChannel(roomId)).emit(EVENTS.LOBBY_CHANGED, { revision }),
     revoked(roomId, playerId, reason) {
       for (const socket of socketsIn(roomId)) {
-        if (socket.data.membership?.playerId !== playerId) continue;
+        if (socket.data.membership?.playerId !== playerId) 
+			continue;
         clearGrant(socket);
         socket.emit(EVENTS.LOBBY_REVOKED, { playerId, reason });
       }
@@ -55,11 +55,14 @@ export function lobbyNotifications(io: LobbyIo): LobbyNotifications {
 }
 
 function reply<T>(ack: (result: Acknowledgement<T>) => void, action: () => T) {
-  if (typeof ack !== "function") return;
+  if (typeof ack !== "function") 
+	return;
   try { ack({ ok: true, data: action() }); }
   catch (error) {
-    if (error instanceof LobbyError) ack({ ok: false, error: { code: error.code, message: error.message } });
-    else if (error instanceof ZodError) ack({ ok: false, error: { code: "INVALID_INPUT", message: "Invalid socket request" } });
+    if (error instanceof LobbyError) 
+		ack({ ok: false, error: { code: error.code, message: error.message } });
+    else if (error instanceof ZodError) 
+		ack({ ok: false, error: { code: "INVALID_INPUT", message: "Invalid socket request" } });
     else {
       console.error("Socket request failed", error);
       ack({ ok: false, error: { code: "INTERNAL_ERROR", message: "Socket request failed" } });

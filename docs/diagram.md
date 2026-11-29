@@ -1,10 +1,18 @@
+# Live lobby architecture
+
 ```mermaid
 flowchart TD
     UI["React App"] -->|HTTP requests| API["Express routes"]
     UI <-->|Socket.IO events| RT["Lobby socket handlers"]
-    API -->|Register, read, kick| Lobby["Lobby service"]
-    RT -->|Authenticate guest| Lobby
-    Lobby -->|Prisma| DB[("PostgreSQL")]
-    API -->|Start match| Match["Sample match in memory"]
-    Match -->|Snapshot for each viewer| RT
+    API -->|Resolve guest| Auth["GuestAuth"]
+    RT -->|Resolve guest| Auth
+    API -->|Membership and match actions| Service["LobbyService"]
+    RT -->|Presence and game commands| Service
+    Service -->|Owns| Lobby["Lobby instances"]
+    Lobby -->|Owns current match| Match["SkyjoMatch"]
+    Service -->|Lifecycle notices| RT
+    Match -->|Viewer-specific snapshot| RT
 ```
+
+The server holds the live lobbies and matches in memory, its persistent guest signing key identifies returning browsers. 
+The Prisma schema and migrations are historical references (and serve no purpose FOR NOWs).

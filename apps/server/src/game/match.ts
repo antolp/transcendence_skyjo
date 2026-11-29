@@ -1,7 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import type { SkyjoCommand, SkyjoPublicCard, SkyjoSnapshot } from "@ft/contracts";
 import { LobbyError } from "../lobby/errors.js";
-import type { ActiveMatch, MatchService, SkyjoPrivateState, StartMatchInput } from "./types.js";
+import type { ActiveMatch, SkyjoPrivateState, StartMatchInput } from "./types.js";
 
 type Seat = SkyjoPrivateState["seats"][number];
 const fail = (message: string): never => { throw new LobbyError("ILLEGAL_MOVE", message, 409); };
@@ -109,11 +109,15 @@ class SkyjoMatch implements ActiveMatch {
   //apply() validates and applies a gameplay command according to the current phase, active player and turn step
   private apply(seat: Seat, command: SkyjoCommand) {
     const phase = this.state.phase;
-    if (phase.kind === "round-end" && command.type === "next-round") { this.deal(); return; }
+    if (phase.kind === "round-end" && command.type === "next-round") { this.deal(); 
+		return; 
+	}
     if (phase.kind === "setup") {
-      if (command.type !== "reveal") return fail("Reveal two of your own cards to start.");
+      if (command.type !== "reveal") 
+		return fail("Reveal two of your own cards to start.");
       const card = seat.board[command.slotIndex];
-      if (!card || card.revealed || hidden(seat) <= 10) return fail("Choose an unrevealed setup card.");
+      if (!card || card.revealed || hidden(seat) <= 10) 
+		return fail("Choose an unrevealed setup card.");
       card.revealed = true;
       if (this.state.seats.every(s => hidden(s) === 10)) {
         const starter = this.state.roundNumber === 1
@@ -126,12 +130,15 @@ class SkyjoMatch implements ActiveMatch {
       }
       return;
     }
-    if (phase.kind !== "turn" || phase.playerId !== seat.playerId) return fail("It is not your turn.");
+    if (phase.kind !== "turn" || phase.playerId !== seat.playerId) 
+		return fail("It is not your turn.");
     if (phase.step === "draw" && command.type === "draw") {
-      if (command.source === "deck") this.refill();
+      if (command.source === "deck") 
+		this.refill();
       const pile = command.source === "deck" ? this.state.drawPile : this.state.discardPile;
       const value = pile.pop();
-      if (value === undefined) return fail("That pile is empty.");
+      if (value === undefined) 
+		return fail("That pile is empty.");
       this.state.pendingDraw = { playerId: seat.playerId, source: command.source, value };
       this.state.phase = { ...phase, step: "resolve-draw" };
       return;
@@ -164,8 +171,8 @@ class SkyjoMatch implements ActiveMatch {
   }
 
   hasSeat(playerId: string): boolean { 
-    return this.state.seats.some(seat => seat.playerId === playerId); 
-  }
+	return this.state.seats.some(seat => seat.playerId === playerId); 
+}
 
   //Builds a viewer-specific snapshot of the match
   snapshotFor(playerId: string): SkyjoSnapshot {
@@ -197,18 +204,4 @@ class SkyjoMatch implements ActiveMatch {
 
 export function createMatch(input: StartMatchInput, shuffleCards = shuffle): ActiveMatch {
   return new SkyjoMatch(input, shuffleCards);
-}
-
-//factory function returning a MatchService object owning a reference to an occuring match
-export function createMatchService(onStart: (match: ActiveMatch) => void): MatchService {
-  let activeMatch: ActiveMatch | null = null;
-  return {
-    get activeMatch() { return activeMatch; },
-    async startMatch(input) {
-      if (activeMatch && activeMatch.snapshotFor("").public.phase.kind !== "match-end") return { matchId: activeMatch.matchId };
-      activeMatch = createMatch(input);
-      onStart(activeMatch);
-      return { matchId: activeMatch.matchId };
-    },
-  };
 }

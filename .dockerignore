@@ -12,3 +12,5 @@ upload
 **/secrets
 **/*.pem
 **/*.key
+.skyjo/
+apps/server/prisma/

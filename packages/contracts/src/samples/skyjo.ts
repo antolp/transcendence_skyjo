@@ -1,4 +1,3 @@
-import { LOBBY_ROOM_ID } from "../lobby.js";
 import type { SkyjoSnapshot } from "../skyjo.js";
 
 const alexId = "00000000-0000-4000-8000-000000000001";
@@ -6,7 +5,7 @@ const samId = "00000000-0000-4000-8000-000000000002";
 
 export const skyjoSnapshotSample = {
   matchId: "sample-match",
-  roomId: LOBBY_ROOM_ID,
+  roomId: "d3db54b8-c522-4aeb-ae55-05c1179ca047",
   revision: 18,
   public: {
     roundNumber: 1,
