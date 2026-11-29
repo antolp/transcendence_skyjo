@@ -9,7 +9,10 @@ export type StartMatchInput = {
 export type StartMatch = (input: StartMatchInput) => Promise<StartMatchResult>;
 
 export type ActiveMatch = {
-  matchId: string;
+  readonly matchId: string;
+  readonly roomId: string;
+  readonly isFinished: boolean;
+  hasSeat(playerId: string): boolean;
   snapshotFor(playerId: string): SkyjoSnapshot;
   command(playerId: string, expectedRevision: number, command: SkyjoCommand): number;
 };

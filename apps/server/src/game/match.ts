@@ -163,6 +163,10 @@ class SkyjoMatch implements ActiveMatch {
     fail("That action is not allowed at this step.");
   }
 
+  hasSeat(playerId: string): boolean { 
+    return this.state.seats.some(seat => seat.playerId === playerId); 
+  }
+
   //Builds a viewer-specific snapshot of the match
   snapshotFor(playerId: string): SkyjoSnapshot {
     const pending = this.state.pendingDraw;
@@ -175,7 +179,7 @@ class SkyjoMatch implements ActiveMatch {
         drawPileCount: this.state.drawPile.length, discardTop: this.state.discardPile.at(-1) ?? null,
         finisherId: this.state.finisherId, history: structuredClone(this.state.history),
       },
-      you: this.state.seats.some(s => s.playerId === playerId) ? { playerId, drawnCard: pending?.playerId === playerId
+      you: this.hasSeat(playerId) ? { playerId, drawnCard: pending?.playerId === playerId
         ? { source: pending.source, value: pending.value } : null } : null,
     };
   }

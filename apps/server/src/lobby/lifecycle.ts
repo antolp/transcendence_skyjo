@@ -1,0 +1,230 @@
+import { randomInt } from "node:crypto";
+import type {
+  CreateLobbyInput, CurrentMembership, Departure, JoinRoomInput, LobbyAdmission, LobbyMembership,
+  MatchTermination,
+} from "@ft/contracts/lobby";
+import type { SkyjoCommand } from "@ft/contracts";
+import { createMatch } from "../game/match.js";
+import type { ActiveMatch } from "../game/types.js";
+import { LobbyError } from "./errors.js";
+import { DEFAULT_LOBBY_SETTINGS, Lobby, Member } from "./lobby.js";
+import { hashPassword, verifyPassword } from "./password.js";
+
+export type LobbyNotifications = {
+  changed(roomId: string, revision: number): void;
+  revoked(roomId: string, playerId: string, reason: Departure): void;
+  destroyed(roomId: string, reason: "left" | "expired"): void;
+  terminated(roomId: string, event: MatchTermination): void;
+  snapshots(match: ActiveMatch): void;
+};
+
+const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+const newCode = () => Array.from({ length: 8 }, () => alphabet.charAt(randomInt(alphabet.length))).join("");
+const missing = () => new LobbyError("LOBBY_NOT_FOUND", "This lobby no longer exists", 404);
+const notMember = () => new LobbyError("NOT_A_MEMBER", "This membership is no longer active", 403);
+type Entry = { room: Lobby; member: Member };
+
+export class LobbyService {
+  private readonly rooms = new Map<string, Lobby>();
+  private readonly byPrincipal = new Map<string, Entry>();
+  // Only unfinished admissions occupy this set. A slow password check cannot
+  // commit after this guest has entered and subsequently left another lobby.
+  private readonly admitting = new Set<string>();
+  private readonly settings;
+
+  constructor(private readonly notify: LobbyNotifications, private readonly now = Date.now,
+    disconnectGraceMs: number = DEFAULT_LOBBY_SETTINGS.disconnectGraceMs) {
+    if (!Number.isSafeInteger(disconnectGraceMs) || disconnectGraceMs <= 0) throw new Error("Invalid disconnection grace period");
+    this.settings = Object.freeze({ ...DEFAULT_LOBBY_SETTINGS, disconnectGraceMs });
+  }
+
+  private changed(room: Lobby) { this.notify.changed(room.id, ++room.revision); }
+
+  private remove(room: Lobby, member: Member, reason: Departure) {
+    if (member === room.admin) {
+      if (reason === "kicked") throw new LobbyError("CANNOT_KICK_SELF", "Use Leave and disband to close your lobby", 409);
+      this.rooms.delete(room.code);
+      for (const guest of room.members.values()) {
+        this.byPrincipal.delete(guest.principal);
+        guest.sockets.clear();
+      }
+      room.members.clear();
+      room.match = null;
+      room.termination = null;
+      this.notify.destroyed(room.id, reason);
+      return;
+    }
+    const match = room.match;
+    const ended = match && !match.isFinished && match.hasSeat(member.id)
+      ? { matchId: match.matchId, username: member.username, reason } : null;
+    room.members.delete(member.id);
+    this.byPrincipal.delete(member.principal);
+    member.sockets.clear();
+    if (ended) { room.match = null; room.termination = ended; }
+    this.notify.revoked(room.id, member.id, reason);
+    if (ended) this.notify.terminated(room.id, ended);
+    this.changed(room);
+  }
+
+  private expireRoom(room: Lobby, now: number) {
+    const due = (member: Member) => member.expiresAt !== null && member.expiresAt <= now;
+    if (due(room.admin)) { this.remove(room, room.admin, "expired"); return; }
+    for (const member of room.members.values()) if (due(member)) this.remove(room, member, "expired");
+  }
+
+  expireDue() {
+    const now = this.now();
+    for (const room of this.rooms.values()) this.expireRoom(room, now);
+  }
+
+  private liveRoom(code: string): Lobby {
+    const room = this.rooms.get(code);
+    if (!room) throw missing();
+    this.expireRoom(room, this.now());
+    if (!this.rooms.has(code)) throw missing();
+    return room;
+  }
+
+  private currentEntry(principal: string) {
+    const entry = this.byPrincipal.get(principal);
+    if (entry) this.expireRoom(entry.room, this.now());
+    return this.byPrincipal.get(principal);
+  }
+
+  private describe(room: Lobby, member: Member): CurrentMembership {
+    return { code: room.code, roomId: room.id, playerId: member.id, name: room.name };
+  }
+
+  current(principal: string) {
+    const entry = this.currentEntry(principal);
+    return entry ? this.describe(entry.room, entry.member) : null;
+  }
+  listPublic() {
+    this.expireDue();
+    return [...this.rooms.values()].reverse().filter(room => room.visibility === "public").map(room => room.metadata());
+  }
+  lookup(code: string) { return this.liveRoom(code).metadata(); }
+
+  private assertFree(principal: string) {
+    if (this.currentEntry(principal)) throw new LobbyError("ALREADY_IN_LOBBY", "Leave your current lobby first", 409);
+  }
+
+  private async admit(principal: string, work: () => Promise<LobbyAdmission>) {
+    this.assertFree(principal);
+    if (this.admitting.has(principal)) throw new LobbyError("ADMISSION_PENDING", "Another lobby request is in progress", 409);
+    this.admitting.add(principal);
+    try { return await work(); }
+    finally { this.admitting.delete(principal); }
+  }
+
+  create(principal: string, input: CreateLobbyInput) {
+    return this.admit(principal, async () => {
+      const hash = input.visibility === "private" ? await hashPassword(input.password) : null;
+      this.assertFree(principal);
+      let code = newCode();
+      while (this.rooms.has(code)) code = newCode();
+      const now = this.now();
+      const member = new Member(principal, input.username, now + this.settings.disconnectGraceMs);
+      const room = new Lobby(code, input.name, input.visibility, hash, member, now, this.settings);
+      this.rooms.set(code, room);
+      this.byPrincipal.set(principal, { room, member });
+      return { ...this.describe(room, member), revision: room.revision };
+    });
+  }
+
+  join(principal: string, code: string, input: JoinRoomInput) {
+    return this.admit(principal, async () => {
+      const room = this.liveRoom(code);
+      if (room.passwordHash && (!input.password || !await verifyPassword(input.password, room.passwordHash))) {
+        throw new LobbyError("INVALID_PASSWORD", "A valid lobby password is required", 403);
+      }
+      // A password check yields. The invitation, administrator, roster and
+      // principal must all still be valid in the same synchronous commit.
+      if (this.liveRoom(code) !== room) throw missing();
+      this.assertFree(principal);
+      if (room.members.size >= room.settings.capacity) throw new LobbyError("ROOM_FULL", "This lobby is full", 409);
+      if ([...room.members.values()].some(member => member.username.toLowerCase() === input.username.toLowerCase())) {
+        throw new LobbyError("USERNAME_TAKEN", "That username is already in use", 409);
+      }
+      const member = new Member(principal, input.username, this.now() + room.settings.disconnectGraceMs);
+      room.members.set(member.id, member);
+      this.byPrincipal.set(principal, { room, member });
+      this.changed(room);
+      return { ...this.describe(room, member), revision: room.revision };
+    });
+  }
+
+  private requireMember(principal: string, code: string, playerId: string): Entry {
+    const room = this.liveRoom(code);
+    const member = room.members.get(playerId);
+    if (!member || member.principal !== principal) throw notMember();
+    return { room, member };
+  }
+
+  state(principal: string, code: string, playerId: string) {
+    const { room, member } = this.requireMember(principal, code, playerId);
+    return room.snapshot(member);
+  }
+  leave(principal: string, code: string, playerId: string) {
+    const { room, member } = this.requireMember(principal, code, playerId);
+    this.remove(room, member, "left");
+  }
+  kick(principal: string, code: string, playerId: string, targetId: string) {
+    const { room, member } = this.requireMember(principal, code, playerId);
+    if (member !== room.admin) throw new LobbyError("FORBIDDEN", "Only the administrator can kick players", 403);
+    const target = room.members.get(targetId);
+    if (!target) throw new LobbyError("PLAYER_NOT_FOUND", "Player is not in this lobby", 404);
+    this.remove(room, target, "kicked");
+  }
+
+  connect(principal: string, ref: LobbyMembership, socketId: string) {
+    const { room, member } = this.requireMember(principal, ref.code, ref.playerId);
+    if (ref.roomId !== room.id) throw notMember();
+    const first = !member.connected;
+    member.sockets.add(socketId);
+    member.expiresAt = null;
+    if (first) this.changed(room);
+    return room.match?.matchId ?? null;
+  }
+  disconnect(ref: LobbyMembership, socketId: string) {
+    const room = this.rooms.get(ref.code);
+    if (!room || room.id !== ref.roomId) return;
+    const member = room.members.get(ref.playerId);
+    if (!member || !member.sockets.delete(socketId) || member.connected) return;
+    member.expiresAt = this.now() + room.settings.disconnectGraceMs;
+    this.changed(room);
+  }
+
+  start(principal: string, code: string, playerId: string) {
+    const { room, member } = this.requireMember(principal, code, playerId);
+    if (member !== room.admin) throw new LobbyError("FORBIDDEN", "Only the administrator can start a match", 403);
+    if (room.match && !room.match.isFinished) return { matchId: room.match.matchId };
+    if (room.members.size < 2) throw new LobbyError("PLAYER_COUNT", "At least two players are required", 409);
+    if ([...room.members.values()].some(guest => !guest.connected)) {
+      throw new LobbyError("PLAYERS_OFFLINE", "Every player must be connected to start", 409);
+    }
+    const seats = Array.from(room.members.values(), guest => ({ playerId: guest.id, username: guest.username }));
+    room.match = createMatch({ roomId: room.id, seats });
+    room.termination = null;
+    this.changed(room);
+    this.notify.snapshots(room.match);
+    return { matchId: room.match.matchId };
+  }
+
+  private socketMatch(ref: LobbyMembership, socketId: string, matchId: string) {
+    const room = this.liveRoom(ref.code);
+    if (room.id !== ref.roomId || !room.members.get(ref.playerId)?.sockets.has(socketId)) throw notMember();
+    if (!room.match || room.match.matchId !== matchId) throw new LobbyError("MATCH_NOT_FOUND", "This match is unavailable", 404);
+    return { room, match: room.match };
+  }
+  subscribe(ref: LobbyMembership, socketId: string, matchId: string) {
+    return this.socketMatch(ref, socketId, matchId).match.snapshotFor(ref.playerId);
+  }
+  command(ref: LobbyMembership, socketId: string, matchId: string, revision: number, move: SkyjoCommand) {
+    const { room, match } = this.socketMatch(ref, socketId, matchId);
+    const next = match.command(ref.playerId, revision, move);
+    if (match.isFinished) this.changed(room);
+    this.notify.snapshots(match);
+    return next;
+  }
+}
