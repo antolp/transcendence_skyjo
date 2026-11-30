@@ -10,6 +10,7 @@ export function useGuest() {
   const [session, setSession] = useState<Session | null>(null);
   const [error, setError] = useState("");
   const version = useRef(0);
+  const channel = useRef<BroadcastChannel | null>(null);
 
   const refresh = useCallback(async () => {
     const request = ++version.current;
@@ -32,10 +33,36 @@ export function useGuest() {
   }, []);
 
   useEffect(() => {
+    const bus = typeof BroadcastChannel === "function" ? new BroadcastChannel("skyjo-membership") : null;
+    channel.current = bus;
+    if (bus) bus.onmessage = refresh;
+    window.addEventListener("focus", refresh);
+    window.addEventListener("online", refresh);
+    window.addEventListener("pageshow", refresh);
+    return () => {
+      version.current++;
+      bus?.close();
+      channel.current = null;
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("pageshow", refresh);
+    };
+  }, [refresh]);
+  const membershipCode = session?.membership?.code;
+  useEffect(() => {
     void refresh();
-    return () => { version.current++; };
-  }, [pathname, refresh]);
+    //The active room already rechecks its full state. Other pages need to
+    //	notice a membership expiring while they have no authenticated socket
+    if (membershipCode && pathname === `/lobby/${membershipCode}`)
+		return;
+    const timer = window.setInterval(refresh, 10000);
+    return () => clearInterval(timer);
+  }, [pathname, membershipCode, refresh]);
 
-  return { session, error, refresh, changed: refresh };
+  const changed = useCallback(() => {
+    channel.current?.postMessage("refresh");
+    return refresh();
+  }, [refresh]);
+  return { session, error, refresh, changed };
 }
 export type GuestSession = ReturnType<typeof useGuest>;

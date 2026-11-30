@@ -28,55 +28,95 @@ export function MemberLobby({ membership, token, onExit }: {
     const { roomId, playerId, code } = membership;
     let requestNumber = 0;
     let generation = 0;
+    let latestFrame: SkyjoSnapshot | null = null;
     const socket: LobbySocket = io({ path: "/socket.io", autoConnect: false, forceNew: true });
     socketRef.current = socket;
 
     function exit(notice: string) {
-      if (abort.signal.aborted)
-        return;
+      if (abort.signal.aborted) return;
       abort.abort();
       onExit(notice);
     }
-    function refresh() {
+
+    //
+    async function refresh(): Promise<void> {
       if (abort.signal.aborted)
         return;
-      const request = ++requestNumber;
+      requestNumber += 1;
+      const request = requestNumber;
+
+      function isRequestObsolete(): boolean {
+        return abort.signal.aborted || request !== requestNumber;
+      }
       setRefreshing(true);
-      void fetchLobbyState(membership, token, abort.signal).then(next => {
-        if (abort.signal.aborted || request !== requestNumber)
+      try {
+        let next = await fetchLobbyState(
+          membership,
+          token,
+          abort.signal
+        );
+        if (isRequestObsolete()) {
           return;
-        if (next.roomId !== roomId || next.you.id !== playerId) {
+        }
+        // Verify that the player is still in the lobby.
+        const isSameRoom = next.roomId === roomId;
+        const isSamePlayer = next.you.id === playerId;
+
+        if (!isSameRoom || !isSamePlayer) {
           exit("Your membership has ended.");
           return;
         }
+        // Preserve newer WebSocket data.
+        const frame = latestFrame;
+        if (frame && next.match) {
+          const isSameMatch = next.match.matchId === frame.matchId;
+          const isNewerFrame = frame.revision > next.match.revision;
+          if (isSameMatch && isNewerFrame) {
+            next = { ...next, match: frame };
+          }
+        }
+        latestFrame = null;
+        // Update the React state without overwriting newer data.
         setSnapshot(previous => {
           if (!previous)
             return next;
           if (previous.revision > next.revision)
             return previous;
-          // A newer individualized socket frame can arrive while HTTP is in flight.
-          if (previous.match && next.match?.matchId === previous.match.matchId && previous.match.revision > next.match.revision) {
-            return { ...next, match: previous.match };
+          if (previous.match && next.match) {
+            const isSameMatch =
+              next.match.matchId === previous.match.matchId;
+            const isPreviousMatchNewer =
+              previous.match.revision > next.match.revision;
+            if (isSameMatch && isPreviousMatchNewer) {
+              return { ...next, match: previous.match };
+            }
           }
           return next;
         });
-      }).catch((cause: unknown) => {
-        if (abort.signal.aborted || request !== requestNumber)
+      } catch (cause: unknown) {
+        if (isRequestObsolete())
           return;
         if (cause instanceof LobbyApiError && membershipLost(cause.code))
           exit(cause.message);
-        else setError(messageFor(cause));
-      }).finally(() => { if (!abort.signal.aborted && request === requestNumber) setRefreshing(false); });
+        else 
+          setError(messageFor(cause));
+      } finally {
+        if (!isRequestObsolete()) {
+          setRefreshing(false);
+        }
+      }
     }
     refreshRef.current = refresh;
 
     function receive(next: SkyjoSnapshot) {
-      if (abort.signal.aborted || next.roomId !== roomId || (next.you && next.you.playerId !== playerId)) return;
+      if (abort.signal.aborted || next.roomId !== roomId || (next.you && next.you.playerId !== playerId)) 
+        return;
+      if (latestFrame?.matchId !== next.matchId || latestFrame.revision <= next.revision) 
+        latestFrame = next;
       // Only authoritative room state installs or removes a match. Late frames
       // for an aborted game cannot bring its board back.
       setSnapshot(previous => {
-        if (!previous?.match || previous.match.matchId !== next.matchId || previous.match.revision > next.revision)
-          return previous;
+        if (!previous?.match || previous.match.matchId !== next.matchId || previous.match.revision > next.revision) return previous;
         return { ...previous, match: next };
       });
     }
@@ -89,7 +129,6 @@ export function MemberLobby({ membership, token, onExit }: {
           return;
         if (err) { socket.disconnect().connect();
           return;
-
         }
         if (!ack.ok) {
           if (membershipLost(ack.error.code))
@@ -105,6 +144,7 @@ export function MemberLobby({ membership, token, onExit }: {
         refresh();
       });
     });
+
     socket.on("disconnect", () => {
       generation++;
       commandPending.current = false;
@@ -119,13 +159,18 @@ export function MemberLobby({ membership, token, onExit }: {
       if (event.playerId === playerId) exit(event.reason === "kicked" ? "The administrator removed you from the lobby."
         : event.reason === "expired" ? "Your disconnected membership expired." : "You left the lobby.");
     });
+  
     socket.on(EVENTS.LOBBY_DESTROYED, event => {
       if (event.roomId === roomId) exit(event.reason === "expired" ? "The administrator timed out. The lobby closed." : "The administrator disbanded the lobby.");
     });
     socket.connect();
     refresh();
+    window.addEventListener("focus", refresh);
+    const timer = window.setInterval(refresh, 15000);
     return () => {
       abort.abort();
+      window.removeEventListener("focus", refresh);
+      clearInterval(timer);
       socketRef.current = null;
       refreshRef.current = () => {};
       socket.removeAllListeners();
@@ -133,8 +178,11 @@ export function MemberLobby({ membership, token, onExit }: {
     };
   }, [membership, token, onExit]);
 
+  //maybe change to a useRef lock (no)
+  //setBusy relies on React state updates so not synchronous assignement
   async function act(work: () => Promise<unknown>, leaving = false) {
-    if (busy) return;
+    if (busy) 
+      return;
     const socket = socketRef.current;
     setBusy(true);
     setError("");
@@ -157,8 +205,10 @@ export function MemberLobby({ membership, token, onExit }: {
       setBusy(false);
     }
   }
+
   function leave() {
-    if (snapshot?.you.isAdmin && !window.confirm("Leave and disband this lobby for everyone? This ends its match.")) return;
+    if (snapshot?.you.isAdmin && !window.confirm("Leave and disband this lobby for everyone? This ends its match."))
+      return;
     void act(() => leaveLobby(membership, token), true);
   }
 
@@ -179,11 +229,11 @@ export function MemberLobby({ membership, token, onExit }: {
           return;
       commandPending.current = false;
       setCommandBusy(false);
-      if (err) { 
+      if (err)
         socket.disconnect().connect(); 
-      }
-      else if (!ack.ok) { 
-        setError(ack.error.message); refreshRef.current();
+      else if (!ack.ok) {
+        setError(ack.error.message); 
+        refreshRef.current();
       }
     });
   }
