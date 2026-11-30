@@ -2,6 +2,33 @@ import { z } from "zod";
 
 export const SKYJO_BOARD_ROWS = 3;
 export const SKYJO_BOARD_COLUMNS = 4;
+export const CARDS_PER_PLAYER = SKYJO_BOARD_ROWS * SKYJO_BOARD_COLUMNS;
+export const CARD_VALUES = [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
+export type CardValue = typeof CARD_VALUES[number];
+export type DeckCounts = Readonly<Record<CardValue, number>>;
+
+export const STANDARD_DECK_COUNTS: DeckCounts = Object.freeze({
+  "-2": 5, "-1": 10, 0: 15, 1: 10, 2: 10, 3: 10, 4: 10, 5: 10,
+  6: 10, 7: 10, 8: 10, 9: 10, 10: 10, 11: 10, 12: 10,
+});
+export const MAX_DECK_SIZE = 500;
+
+export function deckSize(counts: DeckCounts): number {
+  return CARD_VALUES.reduce<number>((total, value) => total + counts[value], 0);
+}
+
+
+//Deal each board and leave one card in each pile
+export function minimumDeckSize(players: number): number {
+  return players * CARDS_PER_PLAYER + 2;
+}
+
+const count = z.number().int().min(0).max(MAX_DECK_SIZE);
+const countFields = Object.fromEntries(CARD_VALUES.map(value => [value, count])) as Record<CardValue, typeof count>;
+export const deckCountsSchema = z.object(countFields).strict().refine(counts => {
+  const total = deckSize(counts);
+  return total >= minimumDeckSize(2) && total <= MAX_DECK_SIZE;
+}, `Use between ${minimumDeckSize(2)} and ${MAX_DECK_SIZE} cards.`);
 
 export type SkyjoSeat = {
   playerId: string;

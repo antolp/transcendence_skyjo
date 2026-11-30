@@ -1,14 +1,16 @@
 import { randomInt, randomUUID } from "node:crypto";
-import type { SkyjoCommand, SkyjoPublicCard, SkyjoSnapshot } from "@ft/contracts";
+import {
+  CARD_VALUES, CARDS_PER_PLAYER, STANDARD_DECK_COUNTS, deckCountsSchema, deckSize, minimumDeckSize,
+  type DeckCounts, type SkyjoCommand, type SkyjoPublicCard, type SkyjoSnapshot,
+} from "@ft/contracts";
 import { LobbyError } from "../lobby/errors.js";
 import type { ActiveMatch, SkyjoPrivateState, StartMatchInput } from "./types.js";
 
 type Seat = SkyjoPrivateState["seats"][number];
 const fail = (message: string): never => { throw new LobbyError("ILLEGAL_MOVE", message, 409); };
 
-export function makeDeck(): number[] {
-  return Array.from({ length: 15 }, (_, i) => i - 2)
-    .flatMap(value => Array<number>(value === -2 ? 5 : value === 0 ? 15 : 10).fill(value));
+export function makeDeck(counts: DeckCounts = STANDARD_DECK_COUNTS): number[] {
+  return CARD_VALUES.flatMap(value => Array<number>(counts[value]).fill(value));
 }
 function shuffle(cards: number[]): number[] {
   for (let i = cards.length - 1; i > 0; i--) {
@@ -32,10 +34,17 @@ const sum = (seat: Seat) => seat.board.reduce((total, card) => total + (card?.va
 class SkyjoMatch implements ActiveMatch {
   private readonly state: SkyjoPrivateState;
   private readonly shuffleCards: typeof shuffle;
+  private readonly deckCounts: DeckCounts;
 
   constructor(input: StartMatchInput, shuffleCards: typeof shuffle) {
     if (input.seats.length < 2 || input.seats.length > 8 || new Set(input.seats.map(s => s.playerId)).size !== input.seats.length) {
       throw new LobbyError("PLAYER_COUNT", "Skyjo requires 2–8 guests.", 409);
+    }
+    // Keep the same distribution for every round of this match.
+    this.deckCounts = Object.freeze(deckCountsSchema.parse(input.deckCounts ?? STANDARD_DECK_COUNTS));
+    const required = minimumDeckSize(input.seats.length);
+    if (deckSize(this.deckCounts) < required) {
+      throw new LobbyError("DECK_TOO_SMALL", `${input.seats.length} players need at least ${required} cards.`, 409);
     }
     this.state = {
       matchId: randomUUID(), roomId: input.roomId, revision: 0, roundNumber: 0,
@@ -60,9 +69,9 @@ class SkyjoMatch implements ActiveMatch {
 
   private deal() {
     this.state.roundNumber++;
-    this.state.drawPile = this.shuffleCards(makeDeck());
+    this.state.drawPile = this.shuffleCards(makeDeck(this.deckCounts));
     for (const seat of this.state.seats) {
-      seat.board = Array.from({ length: 12 }, () => ({ value: this.state.drawPile.pop()!, revealed: false }));
+      seat.board = Array.from({ length: CARDS_PER_PLAYER }, () => ({ value: this.state.drawPile.pop()!, revealed: false }));
     }
     this.state.discardPile = [this.state.drawPile.pop()!];
     this.state.pendingDraw = null;

@@ -1,7 +1,7 @@
 import { z } from "zod";
-import type { SkyjoSnapshot } from "./skyjo.js";
+import { deckCountsSchema, type DeckCounts, type SkyjoSnapshot } from "./skyjo.js";
 
-export const ROOM_CAPACITY = 8;
+export const ROOM_CAPACITY = 9;
 export const lobbyCodeSchema = z.string().trim()
   .regex(/^[A-Za-z0-9]{8}$/, "Enter the eight-character lobby code").toUpperCase();
 export const usernameSchema = z.string().trim().min(2).max(20)
@@ -42,9 +42,21 @@ export type LobbyMetadata = {
 };
 export type LobbyPlayer = { id: string; username: string; isAdmin: boolean; connected: boolean };
 export type LobbyChangedEvent = { revision: number };
+export type LobbySettings = Readonly<{
+  capacity: number;
+  disconnectGraceMs: number;
+  deckCounts: DeckCounts;
+}>;
+export const updateLobbyOptionsSchema = z.object({
+  deckCounts: deckCountsSchema,
+  expectedSettingsRevision: z.number().int().nonnegative().safe(),
+}).strict();
+export type UpdateLobbyOptions = z.infer<typeof updateLobbyOptionsSchema>;
 export type LobbySnapshot = {
   roomId: string;
   revision: number;
+  settings: LobbySettings;
+  settingsRevision: number;
   adminPlayerId: string;
   match: SkyjoSnapshot | null;
   termination: MatchTermination | null;

@@ -16,3 +16,16 @@ flowchart TD
 
 The server holds the live lobbies and matches in memory, its persistent guest signing key identifies returning browsers. 
 The Prisma schema and migrations are historical references (and serve no purpose FOR NOWs).
+
+
+
+# new deck and lobby option stuff 
+```mermaid
+flowchart TD
+    A["LobbyOptions.tsx"] -->|Save| B["LobbyService"]
+    B --> C["Lobby.options"]
+    C -->|Copy when starting match| D["SkyjoMatch"]
+    D --> E["deal()"]
+    E --> F["makeDeck(deckCounts)"]
+    F --> G["Shuffle and distribute cards"]
+```

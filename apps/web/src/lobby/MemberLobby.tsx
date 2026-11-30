@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 import {
-  EVENTS, type ClientToServerEvents, type LobbyMembership, type LobbySnapshot,
+  EVENTS, deckSize, minimumDeckSize, type ClientToServerEvents, type LobbyMembership, type LobbySnapshot, type UpdateLobbyOptions,
   type ServerToClientEvents, type SkyjoSnapshot, type SkyjoCommand, type Departure,
 } from "@ft/contracts";
 import { MatchView } from "../game/MatchView";
-import { fetchLobbyState, kickPlayer, leaveLobby, LobbyApiError, membershipLost, messageFor, startMatch } from "./api";
+import { LobbyOptions } from "./LobbyOptions";
+import { fetchLobbyState, kickPlayer, leaveLobby, LobbyApiError, membershipLost, messageFor, saveLobbyOptions, startMatch } from "./api";
 
 type LobbySocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 const departureText: Record<Departure, string> = { left: "left", kicked: "was removed", expired: "timed out" };
@@ -22,6 +23,7 @@ export function MemberLobby({ membership, token, onExit }: {
   const refreshRef = useRef<() => void>(() => {});
   const commandPending = useRef(false);
   const [commandBusy, setCommandBusy] = useState(false);
+  const [optionsOpen, setOptionsOpen] = useState(false);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -206,6 +208,20 @@ export function MemberLobby({ membership, token, onExit }: {
     }
   }
 
+  async function saveDeck(input: UpdateLobbyOptions) {
+    const socket = socketRef.current;
+    try {
+      await saveLobbyOptions(membership, token, input);
+    } catch (cause) {
+      if (socketRef.current === socket && cause instanceof LobbyApiError && membershipLost(cause.code)) {
+        onExit(cause.message);
+      }
+      throw cause;
+    } finally {
+      if (socketRef.current === socket) refreshRef.current();
+    }
+  }
+
   function leave() {
     if (snapshot?.you.isAdmin && !window.confirm("Leave and disband this lobby for everyone? This ends its match."))
       return;
@@ -238,6 +254,7 @@ export function MemberLobby({ membership, token, onExit }: {
     });
   }
 
+  const deckTooSmall = snapshot !== null && deckSize(snapshot.settings.deckCounts) < minimumDeckSize(snapshot.players.length);
   return <>
     <section><h2>Players</h2>
       <p className="connection" role="status">Live connection: {connection}</p>
@@ -245,6 +262,7 @@ export function MemberLobby({ membership, token, onExit }: {
       <button onClick={() => refreshRef.current()} disabled={refreshing}>{refreshing ? "Refreshing…" : "Refresh players"}</button>
       {snapshot ? <>
         <p>Signed in as <strong>{snapshot.you.username}</strong>{snapshot.you.isAdmin ? " (admin)" : ""}.</p>
+        <button aria-haspopup="dialog" onClick={() => setOptionsOpen(true)}>Lobby options</button>
         <ol className="players">{snapshot.players.map(player => <li key={player.id}>
           <span>{player.username}{player.isAdmin ? " (admin)" : ""}{player.id === membership.playerId ? " (you)" : ""}</span>
           {" · "}{player.connected ? "Connected" : "Disconnected"}
@@ -253,8 +271,11 @@ export function MemberLobby({ membership, token, onExit }: {
         </li>)}</ol>
         {snapshot.termination && <p role="status">Match ended because {snapshot.termination.username} {departureText[snapshot.termination.reason]}. No winner was declared.</p>}
         {snapshot.you.isAdmin && (!snapshot.match || snapshot.match.public.phase.kind === "match-end") && <>
+          {deckTooSmall && <p className="hint">
+            This deck has {deckSize(snapshot.settings.deckCounts)} cards. {snapshot.players.length} players need at least {minimumDeckSize(snapshot.players.length)}.
+          </p>}
           <button onClick={() => void act(() => startMatch(membership, token))}
-            disabled={busy || connection !== "joined" || snapshot.players.length < 2 || snapshot.players.some(p => !p.connected)}>
+            disabled={busy || connection !== "joined" || deckTooSmall || snapshot.players.length < 2 || snapshot.players.some(p => !p.connected)}>
             Start match (2–8 guests)
           </button>{" "}
         </>}
@@ -263,5 +284,7 @@ export function MemberLobby({ membership, token, onExit }: {
       {error && <p role="alert" className="error">{error}</p>}
     </section>
     {snapshot?.match && <MatchView snapshot={snapshot.match} onCommand={onCommand} disabled={commandBusy || connection !== "joined"} />}
+    {optionsOpen && snapshot && <LobbyOptions snapshot={snapshot} connected={connection === "joined"}
+      onSave={saveDeck} onClose={() => setOptionsOpen(false)} />}
   </>;
 }

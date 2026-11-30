@@ -1,9 +1,10 @@
-import type { SkyjoCommand, SkyjoRoundResult, SkyjoDrawnCard, SkyjoPhase, SkyjoSeat, SkyjoSnapshot } from "@ft/contracts";
+import type { DeckCounts, SkyjoCommand, SkyjoRoundResult, SkyjoDrawnCard, SkyjoPhase, SkyjoSeat, SkyjoSnapshot } from "@ft/contracts";
 
 export type StartMatchInput = {
   roomId: string;
   // Seats are ordered and use the lobby's authenticated player IDs.
   seats: readonly SkyjoSeat[];
+  deckCounts?: DeckCounts;
 };
 
 export type ActiveMatch = {

@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, loadEnv } from "vite";
 
 //Locating the root environment file
@@ -11,6 +12,7 @@ export default defineConfig(({ mode }) => {
 
 
   return {
+    plugins: [tailwindcss()],
     envDir: root,
     server: {
       port: 5173,

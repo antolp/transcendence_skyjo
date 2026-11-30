@@ -1,6 +1,6 @@
 import type {
   ApiError, CreateLobbyInput, CurrentMembership, JoinRoomInput, LobbyAdmission, LobbyMetadata,
-  LobbyMembership, LobbySnapshot, StartMatchResult,
+  LobbyMembership, LobbySnapshot, StartMatchResult, UpdateLobbyOptions,
 } from "@ft/contracts";
 
 export class LobbyApiError extends Error {
@@ -41,6 +41,8 @@ export const joinRoom = (code: string, body: JoinRoomInput, token: string) =>
   request<LobbyAdmission>(`lobbies/${code}/join`, { method: "POST", body, token });
 export const fetchLobbyState = (ref: LobbyMembership, token: string, signal: AbortSignal) =>
   request<LobbySnapshot>(`lobbies/${ref.code}/state`, { token, playerId: ref.playerId, signal });
+export const saveLobbyOptions = (ref: LobbyMembership, token: string, body: UpdateLobbyOptions) =>
+  request<void>(`lobbies/${ref.code}/options`, { method: "POST", token, playerId: ref.playerId, body });
 export const startMatch = (ref: LobbyMembership, token: string) =>
   request<StartMatchResult>(`lobbies/${ref.code}/start`, { method: "POST", token, playerId: ref.playerId });
 export const kickPlayer = (ref: LobbyMembership, token: string, playerId: string) =>

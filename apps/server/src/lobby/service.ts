@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
-import type {
-  CreateLobbyInput, CurrentMembership, Departure, JoinRoomInput, LobbyAdmission, LobbyMembership,
-  MatchTermination, SkyjoCommand,
+import {
+  CARD_VALUES, type CreateLobbyInput, type CurrentMembership, type Departure, type JoinRoomInput,
+  type LobbyAdmission, type LobbyMembership, type MatchTermination, type SkyjoCommand, type UpdateLobbyOptions,
 } from "@ft/contracts";
 import { createMatch } from "../game/match.js";
 import type { ActiveMatch } from "../game/types.js";
@@ -29,12 +29,12 @@ export class LobbyService {
   // Only unfinished admissions occupy this set. A slow password check cannot
   // commit after this guest has entered and subsequently left another lobby.
   private readonly admitting = new Set<string>();
-  private readonly settings;
+  private readonly defaultSettings;
 
   constructor(private readonly notify: LobbyNotifications, private readonly now = Date.now,
     disconnectGraceMs: number = DEFAULT_LOBBY_SETTINGS.disconnectGraceMs) {
     if (!Number.isSafeInteger(disconnectGraceMs) || disconnectGraceMs <= 0) throw new Error("Invalid disconnection grace period");
-    this.settings = Object.freeze({ ...DEFAULT_LOBBY_SETTINGS, disconnectGraceMs });
+    this.defaultSettings = Object.freeze({ ...DEFAULT_LOBBY_SETTINGS, disconnectGraceMs });
   }
 
   private changed(room: Lobby) { this.notify.changed(room.id, ++room.revision); }
@@ -123,8 +123,8 @@ export class LobbyService {
       let code = newCode();
       while (this.rooms.has(code)) code = newCode();
       const now = this.now();
-      const member = new Member(principal, input.username, now + this.settings.disconnectGraceMs);
-      const room = new Lobby(code, input.name, input.visibility, hash, member, now, this.settings);
+      const member = new Member(principal, input.username, now + this.defaultSettings.disconnectGraceMs);
+      const room = new Lobby(code, input.name, input.visibility, hash, member, now, this.defaultSettings);
       this.rooms.set(code, room);
       this.byPrincipal.set(principal, { room, member });
       return { ...this.describe(room, member), revision: room.revision };
@@ -194,6 +194,18 @@ export class LobbyService {
     this.changed(room);
   }
 
+  updateOptions(principal: string, code: string, playerId: string, input: UpdateLobbyOptions) {
+    const { room, member } = this.requireMember(principal, code, playerId);
+    if (member !== room.admin) throw new LobbyError("FORBIDDEN", "Only the administrator can edit the deck", 403);
+    if (room.match && !room.match.isFinished) throw new LobbyError("MATCH_IN_PROGRESS", "Deck editing is locked during a match", 409);
+    if (input.expectedSettingsRevision !== room.settingsRevision) {
+      throw new LobbyError("STALE_SETTINGS", "Another tab saved a newer deck. Review its changes before saving.", 409);
+    }
+    if (CARD_VALUES.every(value => input.deckCounts[value] === room.settings.deckCounts[value])) return;
+    room.setDeckCounts(input.deckCounts);
+    this.changed(room);
+  }
+
   start(principal: string, code: string, playerId: string) {
     const { room, member } = this.requireMember(principal, code, playerId);
     if (member !== room.admin) throw new LobbyError("FORBIDDEN", "Only the administrator can start a match", 403);
@@ -203,7 +215,7 @@ export class LobbyService {
       throw new LobbyError("PLAYERS_OFFLINE", "Every player must be connected to start", 409);
     }
     const seats = Array.from(room.members.values(), guest => ({ playerId: guest.id, username: guest.username }));
-    room.match = createMatch({ roomId: room.id, seats });
+    room.match = createMatch({ roomId: room.id, seats, deckCounts: room.settings.deckCounts });
     room.termination = null;
     this.changed(room);
     this.notify.snapshots(room.match);

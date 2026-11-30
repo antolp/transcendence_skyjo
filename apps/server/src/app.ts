@@ -2,7 +2,7 @@ import express, { type Request, type ErrorRequestHandler } from "express";
 import { ZodError } from "zod";
 import {
   createLobbySchema, joinRoomSchema, kickPlayerSchema, lobbyCodeSchema, emptyBodySchema, playerIdSchema,
-  type ApiError, type HealthResponse,
+  updateLobbyOptionsSchema, type ApiError, type HealthResponse,
 } from "@ft/contracts";
 import { LobbyError } from "./lobby/errors.js";
 import type { GuestAuth } from "./guest.js";
@@ -47,6 +47,10 @@ export function createApp(lobby: LobbyService, auth: GuestAuth) {
   });
   rooms.get("/:code/state", (req, res) => {
     res.json(lobby.state(principal(req), res.locals.code, membershipId(req)));
+  });
+  rooms.post("/:code/options", (req, res) => {
+    lobby.updateOptions(principal(req), res.locals.code, membershipId(req), updateLobbyOptionsSchema.parse(req.body));
+    res.sendStatus(204);
   });
   rooms.post("/:code/start", (req, res) => {
     emptyBodySchema.parse(req.body ?? {});
