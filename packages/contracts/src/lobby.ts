@@ -1,32 +1,66 @@
 import { z } from "zod";
+import { deckCountsSchema, type DeckCounts, type SkyjoSnapshot } from "./skyjo.js";
 
-// This prototype has exactly one persisted lobby; both applications use its ID.
-export const LOBBY_ROOM_ID = "demo" as const;
-
-// Validate untrusted browser input at the API boundary (2-30 visible characters).
-export const usernameSchema = z.string().trim().min(2).max(30)
-export const registerLobbySchema = z.object({ username: usernameSchema }).strict();
-// Validate moderation targets and socket-join payloads before trusting them.
+export const ROOM_CAPACITY = 9;
+export const lobbyCodeSchema = z.string().trim()
+  .regex(/^[A-Za-z0-9]{8}$/, "Enter the eight-character lobby code").toUpperCase();
+export const usernameSchema = z.string().trim().min(2).max(20)
+  .regex(/^[\p{L}\p{N}_ -]+$/u, "Use letters, numbers, spaces, hyphens or underscores");
+const nameSchema = z.string().trim().min(1).max(60).regex(/^[^\p{Cc}]+$/u, "Use a single-line lobby name");
+const passwordSchema = z.string().min(1).max(128).regex(/\S/u, "Enter a lobby password");
+const fields = { name: nameSchema, username: usernameSchema };
+export const createLobbySchema = z.discriminatedUnion("visibility", [
+  z.object({ ...fields, visibility: z.literal("public") }).strict(),
+  z.object({ ...fields, visibility: z.literal("private"), password: passwordSchema }).strict(),
+]);
+export const joinRoomSchema = z.object({ username: usernameSchema, password: passwordSchema.optional() }).strict();
+export const emptyBodySchema = z.object({}).strict();
 export const playerIdSchema = z.string().uuid();
 export const kickPlayerSchema = z.object({ playerId: playerIdSchema }).strict();
 
-// Guest credentials are 32 random bytes encoded as 64 lowercase hex characters.
-export const lobbyTokenSchema = z.string().regex(/^[a-f0-9]{64}$/);
-export const joinLobbySchema = z.object({ token: lobbyTokenSchema }).strict();
+export const guestTokenSchema = z.string().regex(/^v1\.[a-f0-9]{32}\.[a-f0-9]{64}$/);
+export const joinLobbySchema = z.object({
+  roomId: z.string().uuid(), code: lobbyCodeSchema, playerId: playerIdSchema, token: guestTokenSchema,
+}).strict();
 
-export type LobbyPlayer = { id: string; username: string; isAdmin: boolean };
-export type LobbyCredentials = { playerId: string; token: string; revision: number };
-// Push only a version number, never player credentials or future secret roles
+export type CreateLobbyInput = z.infer<typeof createLobbySchema>;
+export type JoinRoomInput = z.infer<typeof joinRoomSchema>;
+export type SocketLobbyJoin = z.infer<typeof joinLobbySchema>;
+export type LobbyMembership = Omit<SocketLobbyJoin, "token">;
+export type CurrentMembership = LobbyMembership & { name: string };
+export type LobbyAdmission = CurrentMembership & { revision: number };
+export type Departure = "left" | "kicked" | "expired";
+export type MatchTermination = { matchId: string; username: string; reason: Departure };
+export type LobbyMetadata = {
+  roomId: string;
+  code: string;
+  name: string;
+  visibility: CreateLobbyInput["visibility"];
+  createdAt: string;
+  playerCount: number;
+  matchStatus: "waiting" | "playing" | "finished";
+};
+export type LobbyPlayer = { id: string; username: string; isAdmin: boolean; connected: boolean };
 export type LobbyChangedEvent = { revision: number };
-
-// Public roster + the caller's identity; no other guest's token is ever returned.
+export type LobbySettings = Readonly<{
+  capacity: number;
+  disconnectGraceMs: number;
+  deckCounts: DeckCounts;
+}>;
+export const updateLobbyOptionsSchema = z.object({
+  deckCounts: deckCountsSchema,
+  expectedSettingsRevision: z.number().int().nonnegative().safe(),
+}).strict();
+export type UpdateLobbyOptions = z.infer<typeof updateLobbyOptionsSchema>;
 export type LobbySnapshot = {
-  roomId: typeof LOBBY_ROOM_ID;
+  roomId: string;
   revision: number;
-  adminPlayerId: string | null;
+  settings: LobbySettings;
+  settingsRevision: number;
+  adminPlayerId: string;
+  match: SkyjoSnapshot | null;
+  termination: MatchTermination | null;
   players: LobbyPlayer[];
   you: LobbyPlayer;
 };
-
-// Keep HTTP error responses consistent between the server and browser client.
 export type ApiError = { error: { code: string; message: string } };

@@ -24,10 +24,10 @@ services:
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
       SERVER_HOST: 0.0.0.0
       SERVER_PORT: 3001
-      DATABASE_URL: postgresql://skyjo:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (URL-safe characters only)}@db:5432/skyjo_dev?schema=public
-    depends_on:
-      db:
-        condition: service_healthy
+      LOBBY_DISCONNECT_GRACE_MS: ${LOBBY_DISCONNECT_GRACE_MS:-120000}
+      GUEST_SIGNING_KEY: ${GUEST_SIGNING_KEY:-}
+    volumes:
+      - guest_key:/app/.skyjo
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 5s
@@ -35,20 +35,5 @@ services:
       retries: 10
       start_period: 30s
 
-  db:
-    image: postgres:16-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: skyjo
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (URL-safe characters only)}
-      POSTGRES_DB: skyjo_dev
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U skyjo -d skyjo_dev"]
-      interval: 2s
-      timeout: 3s
-      retries: 15
-
 volumes:
-  postgres_data:
+  guest_key:

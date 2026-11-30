@@ -1,11 +1,13 @@
-import type { LobbyChangedEvent } from "./lobby.js";
+import type { Departure, MatchTermination, LobbyChangedEvent, LobbyMembership, SocketLobbyJoin } from "./lobby.js";
 import type { GameCommandRequest, GameSubscribeRequest, SkyjoSnapshot } from "./skyjo.js";
 
 // Shared event names prevent client/server protocol typos.
 export const EVENTS = {
   LOBBY_JOIN: "lobby:join",
   LOBBY_CHANGED: "lobby:changed",
-  LOBBY_KICKED: "lobby:kicked",
+  LOBBY_REVOKED: "lobby:revoked",
+  LOBBY_DESTROYED: "lobby:destroyed",
+  GAME_TERMINATED: "game:terminated",
   GAME_SUBSCRIBE: "game:subscribe",
   GAME_COMMAND: "game:command",
   GAME_SNAPSHOT: "game:snapshot",
@@ -21,8 +23,8 @@ export type GameCommandAck = Acknowledgement<{ revision: number }>;
 
 export interface ClientToServerEvents {
   "lobby:join": (
-    command: { token: string },
-    acknowledge: (result: Acknowledgement<{ playerId: string; activeMatchId: string | null }>) => void,
+    command: SocketLobbyJoin,
+    acknowledge: (result: Acknowledgement<LobbyMembership & { activeMatchId: string | null }>) => void,
   ) => void;
   // Resolve the viewer from the authenticated lobby socket.
   [EVENTS.GAME_SUBSCRIBE]: (
@@ -38,10 +40,12 @@ export interface ClientToServerEvents {
 
 export interface ServerToClientEvents {
   "lobby:changed": (event: LobbyChangedEvent) => void;
-  "lobby:kicked": () => void;
+  "lobby:revoked": (event: { playerId: string; reason: Departure }) => void;
+  "lobby:destroyed": (event: { roomId: string; reason: "left" | "expired" }) => void;
+  "game:terminated": (event: MatchTermination) => void;
   // Each authenticated viewer receives their own snapshot.
   [EVENTS.GAME_SNAPSHOT]: (snapshot: SkyjoSnapshot) => void;
 }
 
 export interface InterServerEvents {}
-export interface SocketData { lobbyPlayerId?: string }
+export interface SocketData { membership?: LobbyMembership }

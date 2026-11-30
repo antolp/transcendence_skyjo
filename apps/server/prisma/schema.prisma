@@ -7,15 +7,24 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-//A single persisted room. Later commits will extend it with game state.
+enum RoomVisibility {
+  public
+  private
+}
+
 model Room {
-  id            String   @id
-  revision      Int      @default(0)
+  id            String         @id @default(dbgenerated("(gen_random_uuid())::text"))
+  code          String         @unique @db.VarChar(8)
+  name          String         @db.VarChar(60)
+  visibility    RoomVisibility @default(public)
+  passwordHash  String?
+  createdAt     DateTime       @default(now())
+  revision      Int            @default(0)
   adminPlayerId String?
   players       Player[]
 }
 
-//A guest is identified by a random token; only its SHA-256 hash is stored.
+// A player is one guest's membership in one room.
 model Player {
   id          String   @id @default(uuid())
   roomId      String

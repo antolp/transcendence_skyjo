@@ -58,7 +58,6 @@ apps/web/                 React frontend and HTTP lobby client
 apps/server/src/app.ts    Express API endpoints and error handling
 apps/server/src/lobby/    Database tracked registration, lobby and game socket transport
 apps/server/src/game/     Authoritative in-memory Skyjo engine
-apps/server/test/         Engine and HTTP/socket integration tests
 doc/                      Rules and other stuff
 apps/server/prisma/       Prisma schema, clean migration, idempotent  seed
 packages/contracts/       Shared TypeScript types and Zod request schemas

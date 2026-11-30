@@ -1,14 +1,16 @@
 import { randomInt, randomUUID } from "node:crypto";
-import type { SkyjoCommand, SkyjoPublicCard, SkyjoSnapshot } from "@ft/contracts";
+import {
+  CARD_VALUES, CARDS_PER_PLAYER, STANDARD_DECK_COUNTS, deckCountsSchema, deckSize, minimumDeckSize,
+  type DeckCounts, type SkyjoCommand, type SkyjoPublicCard, type SkyjoSnapshot,
+} from "@ft/contracts";
 import { LobbyError } from "../lobby/errors.js";
-import type { ActiveMatch, MatchService, SkyjoPrivateState, StartMatchInput } from "./types.js";
+import type { ActiveMatch, SkyjoPrivateState, StartMatchInput } from "./types.js";
 
 type Seat = SkyjoPrivateState["seats"][number];
 const fail = (message: string): never => { throw new LobbyError("ILLEGAL_MOVE", message, 409); };
 
-export function makeDeck(): number[] {
-  return Array.from({ length: 15 }, (_, i) => i - 2)
-    .flatMap(value => Array<number>(value === -2 ? 5 : value === 0 ? 15 : 10).fill(value));
+export function makeDeck(counts: DeckCounts = STANDARD_DECK_COUNTS): number[] {
+  return CARD_VALUES.flatMap(value => Array<number>(counts[value]).fill(value));
 }
 function shuffle(cards: number[]): number[] {
   for (let i = cards.length - 1; i > 0; i--) {
@@ -32,10 +34,17 @@ const sum = (seat: Seat) => seat.board.reduce((total, card) => total + (card?.va
 class SkyjoMatch implements ActiveMatch {
   private readonly state: SkyjoPrivateState;
   private readonly shuffleCards: typeof shuffle;
+  private readonly deckCounts: DeckCounts;
 
   constructor(input: StartMatchInput, shuffleCards: typeof shuffle) {
     if (input.seats.length < 2 || input.seats.length > 8 || new Set(input.seats.map(s => s.playerId)).size !== input.seats.length) {
       throw new LobbyError("PLAYER_COUNT", "Skyjo requires 2–8 guests.", 409);
+    }
+    // Keep the same distribution for every round of this match.
+    this.deckCounts = Object.freeze(deckCountsSchema.parse(input.deckCounts ?? STANDARD_DECK_COUNTS));
+    const required = minimumDeckSize(input.seats.length);
+    if (deckSize(this.deckCounts) < required) {
+      throw new LobbyError("DECK_TOO_SMALL", `${input.seats.length} players need at least ${required} cards.`, 409);
     }
     this.state = {
       matchId: randomUUID(), roomId: input.roomId, revision: 0, roundNumber: 0,
@@ -60,9 +69,9 @@ class SkyjoMatch implements ActiveMatch {
 
   private deal() {
     this.state.roundNumber++;
-    this.state.drawPile = this.shuffleCards(makeDeck());
+    this.state.drawPile = this.shuffleCards(makeDeck(this.deckCounts));
     for (const seat of this.state.seats) {
-      seat.board = Array.from({ length: 12 }, () => ({ value: this.state.drawPile.pop()!, revealed: false }));
+      seat.board = Array.from({ length: CARDS_PER_PLAYER }, () => ({ value: this.state.drawPile.pop()!, revealed: false }));
     }
     this.state.discardPile = [this.state.drawPile.pop()!];
     this.state.pendingDraw = null;
@@ -109,11 +118,15 @@ class SkyjoMatch implements ActiveMatch {
   //apply() validates and applies a gameplay command according to the current phase, active player and turn step
   private apply(seat: Seat, command: SkyjoCommand) {
     const phase = this.state.phase;
-    if (phase.kind === "round-end" && command.type === "next-round") { this.deal(); return; }
+    if (phase.kind === "round-end" && command.type === "next-round") { this.deal(); 
+		return; 
+	}
     if (phase.kind === "setup") {
-      if (command.type !== "reveal") return fail("Reveal two of your own cards to start.");
+      if (command.type !== "reveal") 
+		return fail("Reveal two of your own cards to start.");
       const card = seat.board[command.slotIndex];
-      if (!card || card.revealed || hidden(seat) <= 10) return fail("Choose an unrevealed setup card.");
+      if (!card || card.revealed || hidden(seat) <= 10) 
+		return fail("Choose an unrevealed setup card.");
       card.revealed = true;
       if (this.state.seats.every(s => hidden(s) === 10)) {
         const starter = this.state.roundNumber === 1
@@ -126,12 +139,15 @@ class SkyjoMatch implements ActiveMatch {
       }
       return;
     }
-    if (phase.kind !== "turn" || phase.playerId !== seat.playerId) return fail("It is not your turn.");
+    if (phase.kind !== "turn" || phase.playerId !== seat.playerId) 
+		return fail("It is not your turn.");
     if (phase.step === "draw" && command.type === "draw") {
-      if (command.source === "deck") this.refill();
+      if (command.source === "deck") 
+		this.refill();
       const pile = command.source === "deck" ? this.state.drawPile : this.state.discardPile;
       const value = pile.pop();
-      if (value === undefined) return fail("That pile is empty.");
+      if (value === undefined) 
+		return fail("That pile is empty.");
       this.state.pendingDraw = { playerId: seat.playerId, source: command.source, value };
       this.state.phase = { ...phase, step: "resolve-draw" };
       return;
@@ -163,6 +179,10 @@ class SkyjoMatch implements ActiveMatch {
     fail("That action is not allowed at this step.");
   }
 
+  hasSeat(playerId: string): boolean { 
+	return this.state.seats.some(seat => seat.playerId === playerId); 
+}
+
   //Builds a viewer-specific snapshot of the match
   snapshotFor(playerId: string): SkyjoSnapshot {
     const pending = this.state.pendingDraw;
@@ -175,7 +195,7 @@ class SkyjoMatch implements ActiveMatch {
         drawPileCount: this.state.drawPile.length, discardTop: this.state.discardPile.at(-1) ?? null,
         finisherId: this.state.finisherId, history: structuredClone(this.state.history),
       },
-      you: this.state.seats.some(s => s.playerId === playerId) ? { playerId, drawnCard: pending?.playerId === playerId
+      you: this.hasSeat(playerId) ? { playerId, drawnCard: pending?.playerId === playerId
         ? { source: pending.source, value: pending.value } : null } : null,
     };
   }
@@ -193,18 +213,4 @@ class SkyjoMatch implements ActiveMatch {
 
 export function createMatch(input: StartMatchInput, shuffleCards = shuffle): ActiveMatch {
   return new SkyjoMatch(input, shuffleCards);
-}
-
-//factory function returning a MatchService object owning a reference to an occuring match
-export function createMatchService(onStart: (match: ActiveMatch) => void): MatchService {
-  let activeMatch: ActiveMatch | null = null;
-  return {
-    get activeMatch() { return activeMatch; },
-    async startMatch(input) {
-      if (activeMatch && activeMatch.snapshotFor("").public.phase.kind !== "match-end") return { matchId: activeMatch.matchId };
-      activeMatch = createMatch(input);
-      onStart(activeMatch);
-      return { matchId: activeMatch.matchId };
-    },
-  };
 }
