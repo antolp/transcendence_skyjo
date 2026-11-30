@@ -1,3 +1,4 @@
+import "./front/about.css";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { io, type Socket } from "socket.io-client";
 import {
@@ -6,6 +7,9 @@ import {
 } from "@ft/contracts";
 import { MatchView } from "./game/MatchView";
 import { fetchLobbyState, kickPlayer, LobbyApiError, register, startMatch } from "./lobby/api";
+import { Header } from "./front/components/Header";
+import { Footer } from "./front/components/Footer";
+import { useLanguage, useDirection} from "./context/LanguageContext";
 
 //Browser storage holds the raw token, while PostgreSQL stores only its hash
 //Tabs in the same browser profile therefore represent the same guest
@@ -101,9 +105,9 @@ export function App() {
       }).catch((cause: unknown) => {
         if (disposed || currentRequest !== requestNumber) return;
         if (cause instanceof LobbyApiError && cause.code === "UNAUTHORIZED") {
-          forgetIdentity("Your guest identity is no longer registered. Please join again.");
+          forgetIdentity(t("guestIdentityExpired"));
         } else {
-          setError(`Cannot refresh lobby: ${messageFor(cause)}`);
+          setError(`${t("cannotRefreshLobby")}: ${messageFor(cause)}`);
         }
       }).finally(() => {
         if (!disposed && currentRequest === requestNumber) setRefreshing(false);
@@ -131,14 +135,14 @@ export function App() {
         if (!ack.ok) {
           setConnection("disconnected");
           if (ack.error.code === "UNAUTHORIZED") {
-            forgetIdentity("Your guest identity has expired. Please join again.");
+            forgetIdentity(t("guestIdentityExpired"));
           } else {
             setError(ack.error.message);
           }
           return;
         }
         if (ack.data.playerId !== playerId) {
-          forgetIdentity("Your saved identity does not match the server. Register again.");
+          forgetIdentity(t("guestIdentityExpired"));
           return;
         }
         setConnection("joined");
@@ -161,7 +165,7 @@ export function App() {
     // Lobby revision notices trigger an HTTP roster refresh.
     socket.on(EVENTS.LOBBY_CHANGED, () => { if (!disposed) refresh(); });
     socket.on(EVENTS.LOBBY_KICKED, () => {
-      forgetIdentity("The administrator removed you from the lobby.");
+      forgetIdentity(t("removedFromLobby"));
     });
     socket.connect();
     refresh(); // Remain usable even if Socket.io Cannot connect right now.
@@ -245,40 +249,53 @@ export function App() {
       setStarting(false);
     }
   }
+    const { language, setLanguage, t } = useLanguage();
+    const { direction } = useDirection();
 
   return (
-    <main className="page">
-      <h1>Skyjo</h1>
+    <div className="flex min-h-screen flex-col">
+
+      <Header />
+    
+       <main className="page" dir={direction}>
+        <h1 className="text-3xl font-bold text-purple-600">
+          Skyjo
+         </h1>
 
       <section>
-        <h2>Lobby</h2>
+        <h2>{t("lobby")}</h2>
         {!identity ? (
           <form onSubmit={(event) => { void onRegister(event); }}>
-            <label htmlFor="username">Guest username</label>{" "}
+            <label htmlFor="username">{t("guestUsername")}</label>{" "}
             <input id="username" value={username} onChange={(event) => setUsername(event.target.value)}
               minLength={2} maxLength={20} required autoComplete="off" />{" "}
-            <button disabled={busy} type="submit">{busy ? "Joining…" : "Join lobby"}</button>
+            <button disabled={busy} type="submit">{busy ? "Joining…" : t("joinLobby")}</button>
           </form>
         ) : (
           <>
-            <p>Signed in as <strong>{snapshot?.you.username ?? "guest"}</strong>
-              {snapshot?.you.isAdmin ? " (admin)" : ""}.</p>
-            <p className="connection" role="status">Live connection: {connection}</p>
+            <p>{t("signedInAs")} <strong>{snapshot?.you.username ?? "guest"}</strong>
+              {snapshot?.you.isAdmin ? t("admin") : ""}.</p>
+            <p className="connection" role="status">
+              {language === "ar" ? 
+              `${t("liveConnection")} : ${t(connection)}`
+                : `${t("liveConnection")} : ${t(connection)}`}
+            </p>
+            
             <button type="button" onClick={() => refreshRef.current()} disabled={refreshing}>
-              {refreshing ? "Refreshing…" : "Refresh players"}
+              {refreshing ? "Refreshing…" : t("refreshPlayers")}
             </button>
             {snapshot ? (
               <>
-                <p>{snapshot.players.length} registered player(s) · Revision {snapshot.revision}</p>
+                <p>{snapshot.players.length} {t("registeredPlayers")} {snapshot.revision}</p>
                 <ol className="players">
                   {snapshot.players.map((player) => (
                     <li key={player.id}>
-                      <span>{player.username}{player.isAdmin ? " (admin)" : ""}
-                        {player.id === identity.playerId ? " (you)" : ""}</span>
+                      <span>{player.username}{player.isAdmin ? t("admin") : ""}
+                        {player.id === identity.playerId ? t("you") : ""}</span>
                       {snapshot.you.isAdmin && player.id !== identity.playerId && (
                         <button type="button" disabled={kicking !== null || (!!gameSnapshot && gameSnapshot.public.phase.kind !== "match-end" && gameSnapshot.public.seats.some(seat => seat.playerId === player.id))}
                           onClick={() => { void onKick(player.id); }}>
-                          {kicking === player.id ? "Kicking…" : "Kick"}
+                          {kicking === player.id ? t("kicking") : t("kick")}
                         </button>
                       )}
                     </li>
@@ -297,6 +314,9 @@ export function App() {
         {(error || matchError) && <p role="alert" className="error">{error ?? matchError}</p>}
       </section>
       {identity && gameSnapshot && <MatchView snapshot={gameSnapshot} onCommand={onCommand} disabled={commandBusy || connection !== "joined"} />}
+
     </main>
+    <Footer />
+  </div>
   );
 }
