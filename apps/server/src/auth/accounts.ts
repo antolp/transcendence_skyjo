@@ -1,9 +1,11 @@
 import { createHash, randomBytes } from "node:crypto";
 import { Prisma, type PrismaClient } from "@prisma/client";
 import type { AvatarId, LoginInput, PlayerProfile, RegistrationInput } from "@ft/contracts";
+import type { GuestAuth } from "../guest.js";
 import { LobbyError } from "../lobby/errors.js";
 import { hashPassword, verifyPassword } from "./password.js";
 
+export const SESSION_COOKIE = "__Host-skyjo_session";
 export const SESSION_LIFETIME_MS = 14 * 24 * 60 * 60 * 1000;
 const digest = (token: string) => createHash("sha256").update(token).digest("hex");
 const accountFields = { id: true, username: true, avatarId: true } as const;
@@ -17,6 +19,13 @@ export type AccountIdentity = {
   expiresAt: number;
 };
 
+export type Identity = { kind: "guest"; principal: string } | AccountIdentity;
+
+function sessionToken(cookie: string | undefined) {
+  const prefix = SESSION_COOKIE + "=";
+  return cookie?.split(/;\s*/).find(part => part.startsWith(prefix))?.slice(prefix.length);
+}
+
 function accountIdentity(account: PlayerProfile & { id: string }, tokenHash: string, expiresAt: Date): AccountIdentity {
   return {
     kind: "account", principal: "account:" + account.id, accountId: account.id, tokenHash,
@@ -24,17 +33,25 @@ function accountIdentity(account: PlayerProfile & { id: string }, tokenHash: str
   };
 }
 
+
+//Account authentication and session lifecycle manager
+//
+//Resolves account and guest identities, handles account registration,
+//  login, logout, and profile updates, and enforces session validity.
+//
+//Tracks revoked sessions in memory so previously resolved identities can be 
+//  rejected without additional database queries
 export class Accounts {
   // Requests that resolved a session before logout still have to check its validity.
   private readonly ended = new Map<string, number>();
 
-  constructor(private readonly db: PrismaClient, private readonly now = Date.now) {}
+  constructor(readonly guests: GuestAuth, private readonly db: PrismaClient, private readonly now = Date.now) {}
 
-  active(identity: AccountIdentity) {
-    return identity.expiresAt > this.now() && !this.ended.has(identity.tokenHash);
+  active(identity: Identity) {
+    return identity.kind === "guest" || (identity.expiresAt > this.now() && !this.ended.has(identity.tokenHash));
   }
 
-  requireActive(identity: AccountIdentity) {
+  requireActive(identity: Identity) {
     if (!this.active(identity)) throw new LobbyError("UNAUTHORIZED", "Your session has ended", 401);
   }
 
@@ -47,6 +64,19 @@ export class Accounts {
     if (!session) return null;
     const identity = accountIdentity(session.account, session.tokenHash, session.expiresAt);
     return this.active(identity) ? identity : null;
+  }
+
+  async resolve(cookie: string | undefined, guestToken: unknown, purpose: "request" | "session" = "request"): Promise<Identity> {
+    const identity = await this.resolveAccount(sessionToken(cookie));
+    if (identity) {
+      // A stale guest tab must refresh before it acts on the shared account cookie.
+      if (guestToken !== undefined && purpose === "request") {
+        throw new LobbyError("IDENTITY_CHANGED", "Refresh your current session", 409);
+      }
+      return identity;
+    }
+    if (!guestToken) throw new LobbyError("UNAUTHORIZED", "Your session has ended", 401);
+    return { kind: "guest", principal: this.guests.resolve(guestToken) };
   }
 
   private newSession() {
@@ -102,5 +132,5 @@ export class Accounts {
   }
 }
 
-// An unknown email still incurs one password derivation.
+// An unknown email still incurs one password derivation
 const DUMMY_PASSWORD_HASH = "scrypt-32768-8-3:" + "00".repeat(16) + ":" + "00".repeat(32);

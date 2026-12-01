@@ -1,4 +1,4 @@
-import type { Departure, MatchTermination, LobbyChangedEvent, LobbyMembership, SocketLobbyJoin } from "./lobby.js";
+import type { Departure, MatchTermination, LobbyChangedEvent, LobbyMembership } from "./lobby.js";
 import type { GameCommandRequest, GameSubscribeRequest, SkyjoSnapshot } from "./skyjo.js";
 
 // Shared event names prevent client/server protocol typos.
@@ -23,7 +23,7 @@ export type GameCommandAck = Acknowledgement<{ revision: number }>;
 
 export interface ClientToServerEvents {
   "lobby:join": (
-    command: SocketLobbyJoin,
+    command: LobbyMembership,
     acknowledge: (result: Acknowledgement<LobbyMembership & { activeMatchId: string | null }>) => void,
   ) => void;
   // Resolve the viewer from the authenticated lobby socket.
@@ -48,4 +48,3 @@ export interface ServerToClientEvents {
 }
 
 export interface InterServerEvents {}
-export interface SocketData { membership?: LobbyMembership }

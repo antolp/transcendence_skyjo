@@ -2,14 +2,14 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createLobbySchema, lobbyCodeSchema, ROOM_CAPACITY, type LobbyMetadata } from "@ft/contracts";
 import { createLobby, listLobbies, messageFor } from "./api";
-import type { GuestSession } from "./useGuest";
+import type { BrowserSession } from "../account/useSession";
 
 
 //Main lobby discovery screen (<url>/)
-//	Allows guests to create a public or private lobby, enter an invitation code, and browse existing public lobbies
-//	If the guest already belongs to a lobby, show a link to return to it instead of the creation form.
-export function Home({ guest }: { guest: GuestSession }) {
-  const { session } = guest;
+//  Allows players to create a public or private lobby, enter an invitation code, and browse existing public lobbies
+//  Players who already belong to a lobby can return to their seat.
+export function Home({ browser }: { browser: BrowserSession }) {
+  const { session } = browser;
   const notice = useLocation().state?.notice;
   const navigate = useNavigate();
   const mounted = useRef(false);
@@ -36,7 +36,7 @@ export function Home({ guest }: { guest: GuestSession }) {
   }, [refresh, session?.membership?.playerId]);
 
   //Validates the creation form, requests a new lobby from the server,
-  //refreshes the guest's membership and navigates to the new lobby.
+  //refreshes the player's membership and navigates to the new lobby.
   async function handleCreateLobby(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (creating || !session || session.membership) return;
@@ -46,10 +46,10 @@ export function Home({ guest }: { guest: GuestSession }) {
     setCreating(true);
     setCreateError("");
     try {
-      const credentials = await createLobby(input.data, session.token);
-      await guest.changed();
+      const credentials = await createLobby(input.data, session.guestToken);
+      await browser.changed();
       if (mounted.current) void navigate(`/lobby/${credentials.code}`);
-    } catch (error) { void guest.refresh(); if (mounted.current) setCreateError(messageFor(error)); }
+    } catch (error) { void browser.refresh(); if (mounted.current) setCreateError(messageFor(error)); }
     finally { if (mounted.current) setCreating(false); }
   }
 
@@ -70,7 +70,7 @@ export function Home({ guest }: { guest: GuestSession }) {
     </section> : <section><h2>Create a lobby</h2>
       <form className="lobby-form" onSubmit={handleCreateLobby}>
         <label>Lobby name<input name="name" required maxLength={60} /></label>
-        <label>Guest username<input name="username" required minLength={2} maxLength={20} autoComplete="off" /></label>
+        {session?.kind === "guest" && <label>Guest username<input name="username" required minLength={2} maxLength={20} autoComplete="off" /></label>}
         <label>Visibility<select name="visibility" value={visibility} onChange={event => setVisibility(event.target.value === "private" ? "private" : "public")}>
           <option value="public">Public</option><option value="private">Private</option>
         </select></label>

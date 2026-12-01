@@ -13,7 +13,7 @@ export const skyjoSnapshotSample = {
     seats: [
       {
         playerId: alexId,
-        username: "Alex",
+        username: "Alex", avatarId: "panda",
         totalScore: 0,
         board: [
           { kind: "removed" }, { kind: "revealed", value: -1 }, { kind: "hidden" }, { kind: "hidden" },
@@ -23,7 +23,7 @@ export const skyjoSnapshotSample = {
       },
       {
         playerId: samId,
-        username: "Sam",
+        username: "Sam", avatarId: "fox",
         totalScore: 0,
         board: [
           { kind: "hidden" }, { kind: "revealed", value: 5 }, { kind: "hidden" }, { kind: "hidden" },

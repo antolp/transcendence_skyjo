@@ -34,10 +34,11 @@ export class GuestAuth {
     return `v1.${id}.${this.sign(id).toString("hex")}`;
   }
 
-  resolve(token: string): string {
+  resolve(token: unknown): string {
     const invalid = () => new LobbyError("UNAUTHORIZED", "A valid guest credential is required", 401);
-    if (!guestTokenSchema.safeParse(token).success) throw invalid();
-    const [, id, signature] = token.split(".");
+    const parsed = guestTokenSchema.safeParse(token);
+    if (!parsed.success) throw invalid();
+    const [, id, signature] = parsed.data.split(".");
     if (!timingSafeEqual(this.sign(id!), Buffer.from(signature!, "hex"))) throw invalid();
     return "guest:" + id;
   }

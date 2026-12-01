@@ -38,7 +38,7 @@ class SkyjoMatch implements ActiveMatch {
 
   constructor(input: StartMatchInput, shuffleCards: typeof shuffle) {
     if (input.seats.length < 2 || input.seats.length > 8 || new Set(input.seats.map(s => s.playerId)).size !== input.seats.length) {
-      throw new LobbyError("PLAYER_COUNT", "Skyjo requires 2–8 guests.", 409);
+      throw new LobbyError("PLAYER_COUNT", "Skyjo requires 2–8 players.", 409);
     }
     // Keep the same distribution for every round of this match.
     this.deckCounts = Object.freeze(deckCountsSchema.parse(input.deckCounts ?? STANDARD_DECK_COUNTS));
@@ -190,8 +190,11 @@ class SkyjoMatch implements ActiveMatch {
       matchId: this.state.matchId, roomId: this.state.roomId, revision: this.state.revision,
       public: {
         roundNumber: this.state.roundNumber, phase: { ...this.state.phase },
-        seats: this.state.seats.map(({ board, ...seat }) => ({ ...seat, board: board.map((card): SkyjoPublicCard =>
-          !card ? { kind: "removed" } : card.revealed ? { kind: "revealed", value: card.value } : { kind: "hidden" }) })),
+        seats: this.state.seats.map(({ playerId, profile, totalScore, board }) => ({
+          playerId, ...profile, totalScore,
+          board: board.map((card): SkyjoPublicCard =>
+            !card ? { kind: "removed" } : card.revealed ? { kind: "revealed", value: card.value } : { kind: "hidden" }),
+        })),
         drawPileCount: this.state.drawPile.length, discardTop: this.state.discardPile.at(-1) ?? null,
         finisherId: this.state.finisherId, history: structuredClone(this.state.history),
       },

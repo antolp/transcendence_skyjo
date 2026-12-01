@@ -1,12 +1,15 @@
-import express, { type Request, type ErrorRequestHandler } from "express";
+import express, { type Request, type Response, type ErrorRequestHandler } from "express";
+import { rateLimit } from "express-rate-limit";
 import { ZodError } from "zod";
 import {
-  createLobbySchema, joinRoomSchema, kickPlayerSchema, lobbyCodeSchema, emptyBodySchema, playerIdSchema,
-  updateLobbyOptionsSchema, type ApiError, type HealthResponse,
+  DEFAULT_AVATAR, avatarUpdateSchema, createLobbySchema, emptyBodySchema, joinRoomSchema, kickPlayerSchema, lobbyCodeSchema,
+  loginSchema, playerIdSchema, registrationSchema, updateLobbyOptionsSchema, usernameSchema,
+  type ApiError, type HealthResponse, type SessionInfo,
 } from "@ft/contracts";
+import { SESSION_COOKIE, SESSION_LIFETIME_MS, type Accounts, type Identity } from "./auth/accounts.js";
+import { allowedOrigins } from "./auth/origins.js";
 import { LobbyError } from "./lobby/errors.js";
-import type { GuestAuth } from "./guest.js";
-import type { LobbyService } from "./lobby/service.js";
+import type { LobbyApplicant, LobbyService } from "./lobby/service.js";
 
 function apiError(code: string, message: string): ApiError {
   return { error: { code, message } };
@@ -18,54 +21,121 @@ function membershipId(req: Request) {
   return id.data;
 }
 
-export function createApp(lobby: LobbyService, auth: GuestAuth) {
-  const principal = (req: Request) => auth.resolve(/^Bearer (\S+)$/.exec(req.header("Authorization") ?? "")?.[1] ?? "");
+const bearer = (req: Request) => /^Bearer (\S+)$/.exec(req.header("Authorization") ?? "")?.[1];
+const cookieOptions = { httpOnly: true, secure: true, sameSite: "strict", path: "/" } as const;
+
+export function createApp(lobby: LobbyService, auth: Accounts, disconnectSession: (tokenHash: string) => void) {
   const app = express();
+  const origins = allowedOrigins();
   app.disable("x-powered-by");
+  // The only published entry point is the web proxy. Use its immediate peer for login throttling.
+  app.set("trust proxy", 1);
   app.use(express.json({ limit: "16kb" }));
   app.get("/api/health", (_request, response) => {
     const health: HealthResponse = { status: "ok", service: "skyjo-server" };
     response.json(health);
   });
 
-  app.use("/api", (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
+  app.use("/api", (req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    const origin = req.header("Origin");
+    if (req.method !== "GET" && origin !== undefined && !origins.has(origin)) {
+      throw new LobbyError("FORBIDDEN", "Unrecognized request origin", 403);
+    }
+    next();
+  });
+  const authorized = (action: (req: Request, res: Response, identity: Identity) => unknown) =>
+    async (req: Request, res: Response) => {
+      const identity = await auth.resolve(req.headers.cookie, bearer(req));
+      auth.requireActive(identity);
+      await action(req, res, identity);
+    };
+  function sessionInfo(identity: Identity): SessionInfo {
+    const membership = lobby.current(identity.principal);
+    return identity.kind === "account" ? { kind: "account", profile: identity.profile, membership } : { kind: "guest", membership };
+  }
+  function applicant(identity: Identity, guestName?: string): LobbyApplicant {
+    return {
+      principal: identity.principal,
+      profile: identity.kind === "account" ? identity.profile : { username: usernameSchema.parse(guestName), avatarId: DEFAULT_AVATAR },
+      requireActive: () => auth.requireActive(identity),
+    };
+  }
+
   app.post("/api/guests", (req, res) => {
     emptyBodySchema.parse(req.body ?? {});
-    res.status(201).json({ token: auth.issue() });
+    res.status(201).json({ token: auth.guests.issue() });
   });
-  app.get("/api/guests/me", (req, res) => { res.json({ membership: lobby.current(principal(req)) }); });
+  app.get("/api/session", async (req, res) => {
+    const identity = await auth.resolve(req.headers.cookie, bearer(req), "session");
+    res.json(sessionInfo(identity));
+  });
+
+  const loginLimit = rateLimit({
+    windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: "draft-8", legacyHeaders: false,
+    message: apiError("TOO_MANY_ATTEMPTS", "Too many sign-in attempts. Try again later."),
+  });
+  function signIn(mode: "register" | "login") {
+    return authorized(async (req, res, guest) => {
+      if (guest.kind !== "guest") throw new LobbyError("ALREADY_SIGNED_IN", "Log out before signing into another account", 409);
+      const result = mode === "register"
+        ? await auth.register(registrationSchema.parse(req.body))
+        : await auth.login(loginSchema.parse(req.body));
+      lobby.leaveForSignIn(guest.principal);
+      res.cookie(SESSION_COOKIE, result.token, { ...cookieOptions, maxAge: SESSION_LIFETIME_MS });
+      res.status(mode === "register" ? 201 : 200).json(sessionInfo(result.identity));
+    });
+  }
+  app.post("/api/accounts/register", loginLimit, signIn("register"));
+  app.post("/api/accounts/login", loginLimit, signIn("login"));
+  app.post("/api/accounts/logout", authorized(async (req, res, identity) => {
+    emptyBodySchema.parse(req.body ?? {});
+    if (identity.kind !== "account") throw new LobbyError("UNAUTHORIZED", "Sign in first", 401);
+    await auth.logout(identity);
+    disconnectSession(identity.tokenHash);
+    res.clearCookie(SESSION_COOKIE, cookieOptions).sendStatus(204);
+  }));
+  app.post("/api/profile/avatar", authorized(async (req, res, identity) => {
+    if (identity.kind !== "account") throw new LobbyError("FORBIDDEN", "Sign in to choose an avatar", 403);
+    const { avatarId } = avatarUpdateSchema.parse(req.body);
+    await auth.saveAvatar(identity, avatarId);
+    lobby.updateAvatar(identity.principal, avatarId);
+    res.sendStatus(204);
+  }));
 
   const rooms = express.Router();
   rooms.param("code", (_req, res, next, value) => { res.locals.code = lobbyCodeSchema.parse(value); next(); });
   rooms.get("/", (_req, res) => { res.json(lobby.listPublic()); });
-  rooms.post("/", async (req, res) => {
-    res.status(201).json(await lobby.create(principal(req), createLobbySchema.parse(req.body)));
-  });
   rooms.get("/:code", (_req, res) => { res.json(lobby.lookup(res.locals.code)); });
-  rooms.post("/:code/join", async (req, res) => {
-    res.status(201).json(await lobby.join(principal(req), res.locals.code, joinRoomSchema.parse(req.body)));
-  });
-  rooms.get("/:code/state", (req, res) => {
-    res.json(lobby.state(principal(req), res.locals.code, membershipId(req)));
-  });
-  rooms.post("/:code/options", (req, res) => {
-    lobby.updateOptions(principal(req), res.locals.code, membershipId(req), updateLobbyOptionsSchema.parse(req.body));
+  rooms.post("/", authorized(async (req, res, identity) => {
+    const input = createLobbySchema.parse(req.body);
+    res.status(201).json(await lobby.create(applicant(identity, input.username), input));
+  }));
+  rooms.post("/:code/join", authorized(async (req, res, identity) => {
+    const input = joinRoomSchema.parse(req.body);
+    res.status(201).json(await lobby.join(applicant(identity, input.username), res.locals.code, input));
+  }));
+  rooms.get("/:code/state", authorized((req, res, who) => {
+    res.json(lobby.state(who.principal, res.locals.code, membershipId(req)));
+  }));
+  rooms.post("/:code/options", authorized((req, res, who) => {
+    lobby.updateOptions(who.principal, res.locals.code, membershipId(req), updateLobbyOptionsSchema.parse(req.body));
     res.sendStatus(204);
-  });
-  rooms.post("/:code/start", (req, res) => {
+  }));
+  rooms.post("/:code/start", authorized((req, res, who) => {
     emptyBodySchema.parse(req.body ?? {});
-    res.json(lobby.start(principal(req), res.locals.code, membershipId(req)));
-  });
-  rooms.post("/:code/kick", (req, res) => {
+    res.json(lobby.start(who.principal, res.locals.code, membershipId(req)));
+  }));
+  rooms.post("/:code/kick", authorized((req, res, who) => {
     const { playerId } = kickPlayerSchema.parse(req.body);
-    lobby.kick(principal(req), res.locals.code, membershipId(req), playerId);
+    lobby.kick(who.principal, res.locals.code, membershipId(req), playerId);
     res.sendStatus(204);
-  });
-  rooms.post("/:code/leave", (req, res) => {
+  }));
+  rooms.post("/:code/leave", authorized((req, res, who) => {
     emptyBodySchema.parse(req.body ?? {});
-    lobby.leave(principal(req), res.locals.code, membershipId(req));
+    lobby.leave(who.principal, res.locals.code, membershipId(req));
     res.sendStatus(204);
-  });
+  }));
   app.use("/api/lobbies", rooms);
   app.use((_req, res) => { res.status(404).json(apiError("NOT_FOUND", "Route not found")); });
 
