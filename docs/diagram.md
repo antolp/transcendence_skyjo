@@ -15,7 +15,7 @@ flowchart TD
 ```
 
 The server holds the live lobbies and matches in memory, its persistent guest signing key identifies returning browsers. 
-The Prisma schema and migrations are historical references (and serve no purpose FOR NOWs).
+PostgreSQL now stores accounts and their expiring sessions. Historical lobby tables and migrations are retained. The account service is ready for the subsequent HTTP and Socket.IO identity integration.
 
 
 

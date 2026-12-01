@@ -6,6 +6,7 @@ import {
   type ClientToServerEvents, type ServerToClientEvents, type InterServerEvents, type SocketData,
 } from "@ft/contracts";
 import type { GuestAuth } from "../guest.js";
+import { allowedOrigins } from "../auth/origins.js";
 import { LobbyError } from "./errors.js";
 import type { LobbyNotifications, LobbyService } from "./service.js";
 
@@ -71,17 +72,13 @@ function reply<T>(ack: (result: Acknowledgement<T>) => void, action: () => T) {
 }
 
 export function createLobbySocketServer(): LobbyIo {
-  const allowedOrigins = new Set(
-    (process.env.ALLOWED_ORIGINS ?? "http://localhost:8080,http://127.0.0.1:8080,http://localhost:5173,http://127.0.0.1:5173,http://localhost:3001,http://127.0.0.1:3001")
-      .split(",").map(origin => origin.trim()).filter(Boolean),
-  );
+  const origins = allowedOrigins();
   return new Server({
     path: "/socket.io", maxHttpBufferSize: 4 * 1024, cors: { origin: false },
     allowRequest(request, accept) {
       const origin = request.headers.origin;
       if (!origin) return accept(null, true);
-      try { accept(null, allowedOrigins.has(new URL(origin).origin)); }
-      catch { accept("Invalid Origin", false); }
+      accept(null, origins.has(origin));
     },
   });
 }

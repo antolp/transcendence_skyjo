@@ -7,7 +7,7 @@ import { createMatch } from "../game/match.js";
 import type { ActiveMatch } from "../game/types.js";
 import { LobbyError } from "./errors.js";
 import { DEFAULT_LOBBY_SETTINGS, Lobby, Member } from "./lobby.js";
-import { hashPassword, verifyPassword } from "./password.js";
+import { hashPassword, verifyPassword } from "../auth/password.js";
 
 export type LobbyNotifications = {
   changed(roomId: string, revision: number): void;

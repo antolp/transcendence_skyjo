@@ -1,11 +1,10 @@
 import { z } from "zod";
+import { usernameSchema } from "./profile.js";
 import { deckCountsSchema, type DeckCounts, type SkyjoSnapshot } from "./skyjo.js";
 
 export const ROOM_CAPACITY = 9;
 export const lobbyCodeSchema = z.string().trim()
   .regex(/^[A-Za-z0-9]{8}$/, "Enter the eight-character lobby code").toUpperCase();
-export const usernameSchema = z.string().trim().min(2).max(20)
-  .regex(/^[\p{L}\p{N}_ -]+$/u, "Use letters, numbers, spaces, hyphens or underscores");
 const nameSchema = z.string().trim().min(1).max(60).regex(/^[^\p{Cc}]+$/u, "Use a single-line lobby name");
 const passwordSchema = z.string().min(1).max(128).regex(/\S/u, "Enter a lobby password");
 const fields = { name: nameSchema, username: usernameSchema };
