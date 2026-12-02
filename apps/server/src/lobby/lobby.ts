@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { ROOM_CAPACITY, STANDARD_DECK_COUNTS, type CreateLobbyInput, type DeckCounts,
-  type LobbyMetadata, type LobbyPlayer, type LobbySettings, type LobbySnapshot, type MatchTermination } from "@ft/contracts";
+  type PlayerProfile, type LobbyMetadata, type LobbyPlayer, type LobbySettings, type LobbySnapshot, type MatchTermination } from "@ft/contracts";
 import type { ActiveMatch } from "../game/types.js";
 
 export const DEFAULT_LOBBY_SETTINGS: LobbySettings = Object.freeze({
@@ -10,10 +10,8 @@ export const DEFAULT_LOBBY_SETTINGS: LobbySettings = Object.freeze({
 export class Member {
   readonly id = randomUUID();
   readonly sockets = new Set<string>();
-  expiresAt: number | null;
-  constructor(readonly principal: string, readonly username: string, deadline: number) {
-    this.expiresAt = deadline;
-  }
+  expiresAt: number | null = null;
+  constructor(readonly principal: string, readonly profile: PlayerProfile) {}
   get connected() { return this.sockets.size > 0; }
 }
 
@@ -50,7 +48,7 @@ export class Lobby {
 
   snapshot(viewer: Member): LobbySnapshot {
     const publicPlayer = (member: Member): LobbyPlayer => ({
-      id: member.id, username: member.username, isAdmin: member === this.admin, connected: member.connected,
+      id: member.id, ...member.profile, isAdmin: member === this.admin, connected: member.connected,
     });
     return {
       roomId: this.id, revision: this.revision, adminPlayerId: this.admin.id,

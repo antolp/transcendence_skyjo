@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { PlayerProfile } from "./profile.js";
 
 export const SKYJO_BOARD_ROWS = 3;
 export const SKYJO_BOARD_COLUMNS = 4;
@@ -30,10 +31,7 @@ export const deckCountsSchema = z.object(countFields).strict().refine(counts => 
   return total >= minimumDeckSize(2) && total <= MAX_DECK_SIZE;
 }, `Use between ${minimumDeckSize(2)} and ${MAX_DECK_SIZE} cards.`);
 
-export type SkyjoSeat = {
-  playerId: string;
-  username: string;
-};
+export type SkyjoSeat = PlayerProfile & { playerId: string };
 
 export type SkyjoPhase =
   | { kind: "setup" }

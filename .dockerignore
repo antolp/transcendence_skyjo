@@ -13,4 +13,3 @@ upload
 **/*.pem
 **/*.key
 .skyjo/
-apps/server/prisma/

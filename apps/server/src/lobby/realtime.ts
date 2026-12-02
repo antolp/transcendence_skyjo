@@ -3,13 +3,16 @@ import { Server, type Socket } from "socket.io";
 import { ZodError } from "zod";
 import {
   EVENTS, gameCommandSchema, gameSubscribeSchema, joinLobbySchema, type Acknowledgement,
-  type ClientToServerEvents, type ServerToClientEvents, type InterServerEvents, type SocketData,
+  type ClientToServerEvents, type ServerToClientEvents, type InterServerEvents, type LobbyMembership,
 } from "@ft/contracts";
-import type { GuestAuth } from "../guest.js";
+import type { Accounts, Identity } from "../auth/accounts.js";
+import { allowedOrigins } from "../auth/origins.js";
 import { LobbyError } from "./errors.js";
 import type { LobbyNotifications, LobbyService } from "./service.js";
 
 export const lobbyChannel = (roomId: string) => `skyjo:lobby:${roomId}`;
+export const sessionChannel = (hash: string) => `skyjo:session:${hash}`;
+type SocketData = { identity: Identity; membership?: LobbyMembership };
 type LobbyIo = Server<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>;
 type LobbySocket = Socket<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>;
 
@@ -20,17 +23,19 @@ function clearGrant(socket: LobbySocket) {
   return ref;
 }
 
-export function lobbyNotifications(io: LobbyIo): LobbyNotifications {
+export function lobbyNotifications(io: LobbyIo, auth: Accounts): LobbyNotifications {
   function socketsIn(roomId: string): LobbySocket[] {
     const sockets: LobbySocket[] = [];
     for (const id of io.sockets.adapter.rooms.get(lobbyChannel(roomId)) ?? []) {
       const socket = io.sockets.sockets.get(id);
-      if (socket?.data.membership?.roomId === roomId) sockets.push(socket);
+      if (socket?.data.membership?.roomId === roomId && auth.active(socket.data.identity)) sockets.push(socket);
     }
     return sockets;
   }
   return {
-    changed: (roomId, revision) => io.to(lobbyChannel(roomId)).emit(EVENTS.LOBBY_CHANGED, { revision }),
+    changed(roomId, revision) {
+      for (const socket of socketsIn(roomId)) socket.emit(EVENTS.LOBBY_CHANGED, { revision });
+    },
     revoked(roomId, playerId, reason) {
       for (const socket of socketsIn(roomId)) {
         if (socket.data.membership?.playerId !== playerId) 
@@ -45,7 +50,9 @@ export function lobbyNotifications(io: LobbyIo): LobbyNotifications {
         socket.emit(EVENTS.LOBBY_DESTROYED, { roomId, reason });
       }
     },
-    terminated: (roomId, event) => io.to(lobbyChannel(roomId)).emit(EVENTS.GAME_TERMINATED, event),
+    terminated(roomId, event) {
+      for (const socket of socketsIn(roomId)) socket.emit(EVENTS.GAME_TERMINATED, event);
+    },
     snapshots(match) {
       for (const socket of socketsIn(match.roomId)) {
         socket.emit(EVENTS.GAME_SNAPSHOT, match.snapshotFor(socket.data.membership!.playerId));
@@ -71,29 +78,40 @@ function reply<T>(ack: (result: Acknowledgement<T>) => void, action: () => T) {
 }
 
 export function createLobbySocketServer(): LobbyIo {
-  const allowedOrigins = new Set(
-    (process.env.ALLOWED_ORIGINS ?? "http://localhost:8080,http://127.0.0.1:8080,http://localhost:5173,http://127.0.0.1:5173,http://localhost:3001,http://127.0.0.1:3001")
-      .split(",").map(origin => origin.trim()).filter(Boolean),
-  );
+  const origins = allowedOrigins();
   return new Server({
     path: "/socket.io", maxHttpBufferSize: 4 * 1024, cors: { origin: false },
     allowRequest(request, accept) {
       const origin = request.headers.origin;
       if (!origin) return accept(null, true);
-      try { accept(null, allowedOrigins.has(new URL(origin).origin)); }
-      catch { accept("Invalid Origin", false); }
+      accept(null, origins.has(origin));
     },
   });
 }
 
-export function attachLobbySockets(io: LobbyIo, httpServer: HttpServer, lobby: LobbyService, auth: GuestAuth) {
+export function attachLobbySockets(io: LobbyIo, httpServer: HttpServer, lobby: LobbyService, auth: Accounts, now = Date.now) {
   io.attach(httpServer);
+  io.use(async (socket, next) => {
+    try {
+      socket.data.identity = await auth.resolve(socket.request.headers.cookie, socket.handshake.auth.token);
+      next();
+    } catch { next(new Error("Authentication required")); }
+  });
   io.on("connection", socket => {
+    const identity = socket.data.identity;
+    if (!auth.active(identity)) { socket.disconnect(true); return; }
+    if (identity.kind === "account") {
+      void socket.join(sessionChannel(identity.tokenHash));
+      const expiry = setTimeout(() => socket.disconnect(true), identity.expiresAt - now());
+      expiry.unref();
+      socket.once("disconnect", () => clearTimeout(expiry));
+    }
     function detach() {
       const old = clearGrant(socket);
       if (old) lobby.disconnect(old, socket.id);
     }
     function membership() {
+      auth.requireActive(identity);
       const ref = socket.data.membership;
       if (!ref || !socket.rooms.has(lobbyChannel(ref.roomId))) throw new LobbyError("UNAUTHORIZED", "Join the lobby first", 401);
       return ref;
@@ -103,13 +121,12 @@ export function attachLobbySockets(io: LobbyIo, httpServer: HttpServer, lobby: L
       if (typeof ack !== "function") { detach(); return; }
       reply(ack, () => {
         try {
-          const { token, ...ref } = joinLobbySchema.parse(input);
-          const principal = auth.resolve(token);
+          const ref = joinLobbySchema.parse(input);
+          auth.requireActive(identity);
           const old = socket.data.membership;
           if (old && (old.playerId !== ref.playerId || old.roomId !== ref.roomId || old.code !== ref.code)) detach();
-          // Credential verification, deadline check and grant are synchronous.
-          // Back-to-back attempts therefore take effect in packet order.
-          const activeMatchId = lobby.connect(principal, ref, socket.id);
+          // Check the current membership on every join, including reconnections.
+          const activeMatchId = lobby.connect(identity.principal, ref, socket.id);
           socket.data.membership = ref;
           void socket.join(lobbyChannel(ref.roomId));
           return { ...ref, activeMatchId };

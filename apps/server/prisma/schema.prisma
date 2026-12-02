@@ -7,6 +7,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// Historical tables retained for existing installations. Live lobbies use LobbyService.
 enum RoomVisibility {
   public
   private
@@ -36,4 +37,33 @@ model Player {
 
   @@unique([roomId, usernameKey])
   @@index([roomId, joinedAt])
+}
+
+enum AvatarId {
+  panda
+  fox
+  bluePanda
+  frog
+  monkey
+  pigeon
+  pinkPanda
+}
+
+model Account {
+  id           String           @id @default(uuid()) @db.Uuid
+  email        String           @unique @db.Citext
+  passwordHash String
+  username     String           @unique @db.Citext
+  avatarId     AvatarId         @default(panda)
+  sessions     AccountSession[]
+}
+
+model AccountSession {
+  tokenHash String   @id @db.Char(64)
+  accountId String   @db.Uuid
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@index([accountId])
+  @@index([expiresAt])
 }

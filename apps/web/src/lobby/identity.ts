@@ -1,5 +1,5 @@
-import { guestTokenSchema } from "@ft/contracts";
-import { issueGuest } from "./api";
+import { guestTokenSchema, type SessionInfo } from "@ft/contracts";
+import { fetchSession, issueGuest, LobbyApiError } from "./api";
 
 // The compare-and-store happens in one read/write transaction across all tabs.
 // Two first visits may request credentials, but both use the same winning token.
@@ -26,9 +26,26 @@ async function storedCredential(rejected?: string, candidate?: string): Promise<
   } finally { db.close(); }
 }
 
-export async function guestCredential(rejected?: string) {
+async function guestCredential(rejected?: string) {
   const saved = await storedCredential(rejected);
   if (saved) return saved;
   const { token } = await issueGuest();
   return (await storedCredential(rejected, guestTokenSchema.parse(token)))!;
+}
+
+export type PlayerSession = SessionInfo & { guestToken: string | undefined };
+
+export async function readBrowserSession(): Promise<PlayerSession> {
+  // An account cookie still works when guest storage is unavailable.
+  let token = await guestCredential().catch(() => undefined);
+  let session: SessionInfo;
+  try {
+    session = await fetchSession(token);
+  } catch (error) {
+    if (!(error instanceof LobbyApiError) || error.code !== "UNAUTHORIZED") throw error;
+    // Replace a rejected guest credential once, using the same token across tabs.
+    token = await guestCredential(token);
+    session = await fetchSession(token);
+  }
+  return { ...session, guestToken: session.kind === "guest" ? token : undefined };
 }

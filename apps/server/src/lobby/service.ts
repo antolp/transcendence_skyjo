@@ -1,13 +1,13 @@
 import { randomInt } from "node:crypto";
 import {
-  CARD_VALUES, type CreateLobbyInput, type CurrentMembership, type Departure, type JoinRoomInput,
+  CARD_VALUES, type AvatarId, type PlayerProfile, type CreateLobbyInput, type CurrentMembership, type Departure, type JoinRoomInput,
   type LobbyAdmission, type LobbyMembership, type MatchTermination, type SkyjoCommand, type UpdateLobbyOptions,
 } from "@ft/contracts";
 import { createMatch } from "../game/match.js";
 import type { ActiveMatch } from "../game/types.js";
 import { LobbyError } from "./errors.js";
 import { DEFAULT_LOBBY_SETTINGS, Lobby, Member } from "./lobby.js";
-import { hashPassword, verifyPassword } from "./password.js";
+import { hashPassword, verifyPassword } from "../auth/password.js";
 
 export type LobbyNotifications = {
   changed(roomId: string, revision: number): void;
@@ -23,12 +23,17 @@ const missing = () => new LobbyError("LOBBY_NOT_FOUND", "This lobby no longer ex
 const notMember = () => new LobbyError("NOT_A_MEMBER", "This membership is no longer active", 403);
 type Entry = { room: Lobby; member: Member };
 
+export type LobbyApplicant = {
+  principal: string;
+  profile: PlayerProfile;
+  requireActive(): void;
+};
+
 export class LobbyService {
   private readonly rooms = new Map<string, Lobby>();
   private readonly byPrincipal = new Map<string, Entry>();
-  // Only unfinished admissions occupy this set. A slow password check cannot
-  // commit after this guest has entered and subsequently left another lobby.
-  private readonly admitting = new Set<string>();
+  // Retire the pending admission as well as the membership on a guest-to-account switch.
+  private readonly admitting = new Map<string, Member>();
   private readonly defaultSettings;
 
   constructor(private readonly notify: LobbyNotifications, private readonly now = Date.now,
@@ -43,9 +48,9 @@ export class LobbyService {
     if (member === room.admin) {
       if (reason === "kicked") throw new LobbyError("CANNOT_KICK_SELF", "Use Leave and disband to close your lobby", 409);
       this.rooms.delete(room.code);
-      for (const guest of room.members.values()) {
-        this.byPrincipal.delete(guest.principal);
-        guest.sockets.clear();
+      for (const player of room.members.values()) {
+        this.byPrincipal.delete(player.principal);
+        player.sockets.clear();
       }
       room.members.clear();
       room.match = null;
@@ -55,7 +60,7 @@ export class LobbyService {
     }
     const match = room.match;
     const ended = match && !match.isFinished && match.hasSeat(member.id)
-      ? { matchId: match.matchId, username: member.username, reason } : null;
+      ? { matchId: match.matchId, username: member.profile.username, reason } : null;
     room.members.delete(member.id);
     this.byPrincipal.delete(member.principal);
     member.sockets.clear();
@@ -108,31 +113,53 @@ export class LobbyService {
     if (this.currentEntry(principal)) throw new LobbyError("ALREADY_IN_LOBBY", "Leave your current lobby first", 409);
   }
 
-  private async admit(principal: string, work: () => Promise<LobbyAdmission>) {
+  private async admit(applicant: LobbyApplicant, enter: (claimSeat: () => Member) => Promise<LobbyAdmission>) {
+    const { principal } = applicant;
     this.assertFree(principal);
     if (this.admitting.has(principal)) throw new LobbyError("ADMISSION_PENDING", "Another lobby request is in progress", 409);
-    this.admitting.add(principal);
-    try { return await work(); }
-    finally { this.admitting.delete(principal); }
+    const member = new Member(principal, applicant.profile);
+    this.admitting.set(principal, member);
+    // Login or logout can happen while a private lobby password is being checked.
+    const claimSeat = () => {
+      applicant.requireActive();
+      if (this.admitting.get(principal) !== member) throw new LobbyError("IDENTITY_CHANGED", "Your identity changed", 409);
+      this.assertFree(principal);
+      member.expiresAt = this.now() + this.defaultSettings.disconnectGraceMs;
+      return member;
+    };
+    try { return await enter(claimSeat); }
+    finally { if (this.admitting.get(principal) === member) this.admitting.delete(principal); }
   }
 
-  create(principal: string, input: CreateLobbyInput) {
-    return this.admit(principal, async () => {
+  leaveForSignIn(principal: string) {
+    this.admitting.delete(principal);
+    const entry = this.currentEntry(principal);
+    if (entry) this.remove(entry.room, entry.member, "left");
+  }
+
+  updateAvatar(principal: string, avatarId: AvatarId) {
+    const entry = this.currentEntry(principal);
+    const member = entry?.member ?? this.admitting.get(principal);
+    if (!member || member.profile.avatarId === avatarId) return;
+    member.profile.avatarId = avatarId;
+    if (entry) this.changed(entry.room);
+  }
+
+  create(applicant: LobbyApplicant, input: CreateLobbyInput) {
+    return this.admit(applicant, async claimSeat => {
       const hash = input.visibility === "private" ? await hashPassword(input.password) : null;
-      this.assertFree(principal);
+      const member = claimSeat();
       let code = newCode();
       while (this.rooms.has(code)) code = newCode();
-      const now = this.now();
-      const member = new Member(principal, input.username, now + this.defaultSettings.disconnectGraceMs);
-      const room = new Lobby(code, input.name, input.visibility, hash, member, now, this.defaultSettings);
+      const room = new Lobby(code, input.name, input.visibility, hash, member, this.now(), this.defaultSettings);
       this.rooms.set(code, room);
-      this.byPrincipal.set(principal, { room, member });
+      this.byPrincipal.set(member.principal, { room, member });
       return { ...this.describe(room, member), revision: room.revision };
     });
   }
 
-  join(principal: string, code: string, input: JoinRoomInput) {
-    return this.admit(principal, async () => {
+  join(applicant: LobbyApplicant, code: string, input: JoinRoomInput) {
+    return this.admit(applicant, async claimSeat => {
       const room = this.liveRoom(code);
       if (room.passwordHash && (!input.password || !await verifyPassword(input.password, room.passwordHash))) {
         throw new LobbyError("INVALID_PASSWORD", "A valid lobby password is required", 403);
@@ -140,14 +167,13 @@ export class LobbyService {
       // A password check yields. The invitation, administrator, roster and
       // principal must all still be valid in the same synchronous commit.
       if (this.liveRoom(code) !== room) throw missing();
-      this.assertFree(principal);
+      const member = claimSeat();
       if (room.members.size >= room.settings.capacity) throw new LobbyError("ROOM_FULL", "This lobby is full", 409);
-      if ([...room.members.values()].some(member => member.username.toLowerCase() === input.username.toLowerCase())) {
+      if ([...room.members.values()].some(other => other.profile.username.toLowerCase() === member.profile.username.toLowerCase())) {
         throw new LobbyError("USERNAME_TAKEN", "That username is already in use", 409);
       }
-      const member = new Member(principal, input.username, this.now() + room.settings.disconnectGraceMs);
       room.members.set(member.id, member);
-      this.byPrincipal.set(principal, { room, member });
+      this.byPrincipal.set(member.principal, { room, member });
       this.changed(room);
       return { ...this.describe(room, member), revision: room.revision };
     });
@@ -211,10 +237,10 @@ export class LobbyService {
     if (member !== room.admin) throw new LobbyError("FORBIDDEN", "Only the administrator can start a match", 403);
     if (room.match && !room.match.isFinished) return { matchId: room.match.matchId };
     if (room.members.size < 2) throw new LobbyError("PLAYER_COUNT", "At least two players are required", 409);
-    if ([...room.members.values()].some(guest => !guest.connected)) {
+    if ([...room.members.values()].some(player => !player.connected)) {
       throw new LobbyError("PLAYERS_OFFLINE", "Every player must be connected to start", 409);
     }
-    const seats = Array.from(room.members.values(), guest => ({ playerId: guest.id, username: guest.username }));
+    const seats = Array.from(room.members.values(), member => ({ playerId: member.id, profile: member.profile }));
     room.match = createMatch({ roomId: room.id, seats, deckCounts: room.settings.deckCounts });
     room.termination = null;
     this.changed(room);

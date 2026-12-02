@@ -5,14 +5,22 @@ import {
   type ServerToClientEvents, type SkyjoSnapshot, type SkyjoCommand, type Departure,
 } from "@ft/contracts";
 import { MatchView } from "../game/MatchView";
+import { Avatar } from "../account/Avatar";
 import { LobbyOptions } from "./LobbyOptions";
 import { fetchLobbyState, kickPlayer, leaveLobby, LobbyApiError, membershipLost, messageFor, saveLobbyOptions, startMatch } from "./api";
 
 type LobbySocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 const departureText: Record<Departure, string> = { left: "left", kicked: "was removed", expired: "timed out" };
 
-export function MemberLobby({ membership, token, onExit }: {
-  membership: LobbyMembership; token: string; onExit(notice: string): void;
+//moved out from refresh()
+//Only the lobby can start or end a match. A newer frame can update that same match.
+function latestMatch(match: SkyjoSnapshot | null, frame?: SkyjoSnapshot | null) {
+  if (match && frame && match.matchId === frame.matchId && frame.revision > match.revision) return frame;
+  return match;
+}
+
+export function MemberLobby({ membership, guestToken, onExit }: {
+  membership: LobbyMembership; guestToken: string | undefined; onExit(notice: string): void;
 }) {
   const [snapshot, setSnapshot] = useState<LobbySnapshot | null>(null);
   const [connection, setConnection] = useState<"disconnected" | "joining" | "joined">("joining");
@@ -24,14 +32,15 @@ export function MemberLobby({ membership, token, onExit }: {
   const commandPending = useRef(false);
   const [commandBusy, setCommandBusy] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
+  const { roomId, playerId, code } = membership;
 
   useEffect(() => {
     const abort = new AbortController();
-    const { roomId, playerId, code } = membership;
+    const seat = { roomId, playerId, code };
     let requestNumber = 0;
     let generation = 0;
     let latestFrame: SkyjoSnapshot | null = null;
-    const socket: LobbySocket = io({ path: "/socket.io", autoConnect: false, forceNew: true });
+    const socket: LobbySocket = io({ path: "/socket.io", auth: guestToken ? { token: guestToken } : {}, autoConnect: false, forceNew: true });
     socketRef.current = socket;
 
     function exit(notice: string) {
@@ -40,7 +49,6 @@ export function MemberLobby({ membership, token, onExit }: {
       onExit(notice);
     }
 
-    //
     async function refresh(): Promise<void> {
       if (abort.signal.aborted)
         return;
@@ -52,9 +60,9 @@ export function MemberLobby({ membership, token, onExit }: {
       }
       setRefreshing(true);
       try {
-        let next = await fetchLobbyState(
-          membership,
-          token,
+        const next = await fetchLobbyState(
+          seat,
+          guestToken,
           abort.signal
         );
         if (isRequestObsolete()) {
@@ -63,44 +71,32 @@ export function MemberLobby({ membership, token, onExit }: {
         // Verify that the player is still in the lobby.
         const isSameRoom = next.roomId === roomId;
         const isSamePlayer = next.you.id === playerId;
-
         if (!isSameRoom || !isSamePlayer) {
           exit("Your membership has ended.");
           return;
         }
+        // Logout stops automatic reconnection.
+        // A fresh session can recover this seat.
+        if (!socket.active)
+          socket.connect();
         // Preserve newer WebSocket data.
-        const frame = latestFrame;
-        if (frame && next.match) {
-          const isSameMatch = next.match.matchId === frame.matchId;
-          const isNewerFrame = frame.revision > next.match.revision;
-          if (isSameMatch && isNewerFrame) {
-            next = { ...next, match: frame };
-          }
-        }
+        const match = latestMatch(next.match, latestFrame);
         latestFrame = null;
         // Update the React state without overwriting newer data.
         setSnapshot(previous => {
-          if (!previous)
-            return next;
-          if (previous.revision > next.revision)
+          if (previous && previous.revision > next.revision)
             return previous;
-          if (previous.match && next.match) {
-            const isSameMatch =
-              next.match.matchId === previous.match.matchId;
-            const isPreviousMatchNewer =
-              previous.match.revision > next.match.revision;
-            if (isSameMatch && isPreviousMatchNewer) {
-              return { ...next, match: previous.match };
-            }
-          }
-          return next;
+          return {
+            ...next,
+            match: latestMatch(match, previous?.match)
+          };
         });
       } catch (cause: unknown) {
         if (isRequestObsolete())
           return;
         if (cause instanceof LobbyApiError && membershipLost(cause.code))
           exit(cause.message);
-        else 
+        else
           setError(messageFor(cause));
       } finally {
         if (!isRequestObsolete()) {
@@ -126,7 +122,7 @@ export function MemberLobby({ membership, token, onExit }: {
     socket.on("connect", () => {
       const current = ++generation;
       setConnection("joining");
-      socket.timeout(5000).emit(EVENTS.LOBBY_JOIN, { roomId, playerId, code, token }, (err, ack) => {
+      socket.timeout(5000).emit(EVENTS.LOBBY_JOIN, seat, (err, ack) => {
         if (abort.signal.aborted || current !== generation)
           return;
         if (err) { socket.disconnect().connect();
@@ -178,7 +174,7 @@ export function MemberLobby({ membership, token, onExit }: {
       socket.removeAllListeners();
       socket.disconnect();
     };
-  }, [membership, token, onExit]);
+  }, [roomId, playerId, code, guestToken, onExit]);
 
   //maybe change to a useRef lock (no)
   //setBusy relies on React state updates so not synchronous assignement
@@ -211,7 +207,7 @@ export function MemberLobby({ membership, token, onExit }: {
   async function saveDeck(input: UpdateLobbyOptions) {
     const socket = socketRef.current;
     try {
-      await saveLobbyOptions(membership, token, input);
+      await saveLobbyOptions(membership, guestToken, input);
     } catch (cause) {
       if (socketRef.current === socket && cause instanceof LobbyApiError && membershipLost(cause.code)) {
         onExit(cause.message);
@@ -225,7 +221,7 @@ export function MemberLobby({ membership, token, onExit }: {
   function leave() {
     if (snapshot?.you.isAdmin && !window.confirm("Leave and disband this lobby for everyone? This ends its match."))
       return;
-    void act(() => leaveLobby(membership, token), true);
+    void act(() => leaveLobby(membership, guestToken), true);
   }
 
   //Sends a gameplay action to the server with the current match ID and revision
@@ -264,19 +260,20 @@ export function MemberLobby({ membership, token, onExit }: {
         <p>Signed in as <strong>{snapshot.you.username}</strong>{snapshot.you.isAdmin ? " (admin)" : ""}.</p>
         <button aria-haspopup="dialog" onClick={() => setOptionsOpen(true)}>Lobby options</button>
         <ol className="players">{snapshot.players.map(player => <li key={player.id}>
+          <Avatar id={player.avatarId} />{" "}
           <span>{player.username}{player.isAdmin ? " (admin)" : ""}{player.id === membership.playerId ? " (you)" : ""}</span>
           {" · "}{player.connected ? "Connected" : "Disconnected"}
           {snapshot.you.isAdmin && player.id !== membership.playerId && <button disabled={busy}
-            onClick={() => void act(() => kickPlayer(membership, token, player.id))}>Kick</button>}
+            onClick={() => void act(() => kickPlayer(membership, guestToken, player.id))}>Kick</button>}
         </li>)}</ol>
         {snapshot.termination && <p role="status">Match ended because {snapshot.termination.username} {departureText[snapshot.termination.reason]}. No winner was declared.</p>}
         {snapshot.you.isAdmin && (!snapshot.match || snapshot.match.public.phase.kind === "match-end") && <>
           {deckTooSmall && <p className="hint">
             This deck has {deckSize(snapshot.settings.deckCounts)} cards. {snapshot.players.length} players need at least {minimumDeckSize(snapshot.players.length)}.
           </p>}
-          <button onClick={() => void act(() => startMatch(membership, token))}
+          <button onClick={() => void act(() => startMatch(membership, guestToken))}
             disabled={busy || connection !== "joined" || deckTooSmall || snapshot.players.length < 2 || snapshot.players.some(p => !p.connected)}>
-            Start match (2–8 guests)
+            Start match (2–8 players)
           </button>{" "}
         </>}
         <button disabled={busy} onClick={leave}>{snapshot.you.isAdmin ? "Leave and disband" : "Leave lobby"}</button>

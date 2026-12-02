@@ -1,9 +1,11 @@
-import type { DeckCounts, SkyjoCommand, SkyjoRoundResult, SkyjoDrawnCard, SkyjoPhase, SkyjoSeat, SkyjoSnapshot } from "@ft/contracts";
+import type { DeckCounts, PlayerProfile, SkyjoCommand, SkyjoRoundResult, SkyjoDrawnCard, SkyjoPhase, SkyjoSnapshot } from "@ft/contracts";
+
+type MatchPlayer = { playerId: string; profile: Readonly<PlayerProfile> };
 
 export type StartMatchInput = {
   roomId: string;
-  // Seats are ordered and use the lobby's authenticated player IDs.
-  seats: readonly SkyjoSeat[];
+  // The lobby owns the profile. A seat reads it when producing a snapshot.
+  seats: readonly MatchPlayer[];
   deckCounts?: DeckCounts;
 };
 
@@ -16,7 +18,7 @@ export type ActiveMatch = {
   command(playerId: string, expectedRevision: number, command: SkyjoCommand): number;
 };
 
-type SkyjoPrivateSeat = SkyjoSeat & {
+type SkyjoPrivateSeat = MatchPlayer & {
   // Row-major slots. Null marks a removed card.
   board: ({ value: number; revealed: boolean } | null)[];
   totalScore: number;

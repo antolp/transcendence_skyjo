@@ -1,3 +1,5 @@
+@import "tailwindcss/theme";
+@import "tailwindcss/utilities";
 /* The reference prototype uses a deliberately plain, responsive layout. */
 body {
   margin: 0;
@@ -33,7 +35,11 @@ button:disabled { cursor: not-allowed; }
 .page { max-width: 760px; }
 .board { display: grid; grid-template-columns: repeat(4, minmax(0, 70px)); gap: 5px; }
 .card { min-height: 45px; font-weight: bold; }
-.card.hidden { background: #bbb; }
+.card.face-down {
+    display: inline-block;
+    background: #bbb;
+    color: #222;
+}
 .card.revealed { background: #e3f1da; color: #222; }
 .card.removed { background: transparent; border: 1px dashed #bbb; }
 .card:disabled { opacity: .8; }
@@ -52,3 +58,15 @@ th, td { border: 1px solid #bbb; padding: 4px; }
 .room-list span { display: block; color: #555; }
 .invitation { margin-bottom: 16px; }
 .invitation input { width: min(95%, 32rem); }
+
+.avatar { object-fit: contain; vertical-align: middle; }
+.avatar-options { display: flex; flex-wrap: wrap; gap: 12px; }
+.app-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-content {
+  flex: 1;
+}
