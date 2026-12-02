@@ -1,6 +1,7 @@
 
 export const translations = {
     en: {
+        noprofile: "Guest profiles do not have an account profile.",
         disconnected: "Disconnected",
         joining: "Joining...",
         joined: "Connected",
@@ -12,7 +13,8 @@ export const translations = {
         removedFromLobby: "The administrator removed you from the lobby.",
         guestIdentityExpired: "Your guest identity is no longer registered. Please join again.",
         joinLobby: "Join lobby",
-        guestUsername: "Guest username",       
+        guestUsername: "Guest username",
+        Username: "Username",   
         winner: "Winner",
         roundComplete: "Round complete.",
         finishedFirst: "Finished first.",
@@ -254,6 +256,7 @@ Example: Player A reveals all their cards and ends the round. At the end of the 
 
 
     fr: {
+        noprofile: "Les profils invités ne disposent pas de profil de compte.",
         disconnected: "Déconnecté",
         joining: "Connexion en cours...",
         joined: "Connecté",
@@ -266,6 +269,7 @@ Example: Player A reveals all their cards and ends the round. At the end of the 
         guestIdentityExpired: "Votre identité d'invité n'est plus enregistrée. Veuillez rejoindre le salon à nouveau.",
         joinLobby: "Rejoindre le salon",
         guestUsername: "Nom d'utilisateur invité",
+        Username: "Nom d'utilisateur",
         winner: "Gagnant",
         finalTurns: "Derniers tours",
         finishedFirst: "A terminé en première position.",
@@ -511,6 +515,7 @@ Exemple : le joueur A révèle toutes ses cartes et termine la manche. À la fin
 
 
     ar: {
+        noprofile: "لا تمتلك حسابات الضيوف ملفًا شخصيًا.",
         disconnected: "غير متصل",
         joining: "جارٍ الاتصال...",
         joined: " متصل ",
@@ -523,6 +528,7 @@ Exemple : le joueur A révèle toutes ses cartes et termine la manche. À la fin
         guestIdentityExpired: "لم تعد هويتك كضيف مسجلة. يُرجى الانضمام مرة أخرى.",
         joinLobby: "انضم إلى الردهة",
         guestUsername: "اسم المستخدم كضيف",
+        Username: "اسم المستخدم",
         winner: 'الفائز',
         finishedFirst: "أنهى المباراة في المركز الأول.",
         roundComplete: "انتهت الجولة.",

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { DEFAULT_AVATAR, loginSchema, registrationSchema, type SessionInfo } from "@ft/contracts";
 import { messageFor, signIn, type AuthMode } from "../lobby/api";
 import { Avatar } from "./Avatar";
+import { useLanguage, useDirection} from "../context/LanguageContext";
 
 type GuestAccountProps = {
   guestToken: string;
@@ -48,7 +49,10 @@ function AuthForm({ mode, guestToken, lobbyName, onSuccess, onCancel }: GuestAcc
     }
   }
 
-  return <form className="lobby-form" method="post" aria-label={title} aria-busy={busy} onSubmit={submit}>
+  const { direction } = useDirection();
+  const { t } = useLanguage();
+  
+  return <form className="lobby-form" method="post" aria-label={title} aria-busy={busy} onSubmit={submit} dir={direction}>
     <h2>{title}</h2>
     {lobbyName && <p>Signing in leaves your guest seat in {lobbyName} and ends any match you’re playing. If you host the lobby, it closes.</p>}
     <label>Email<input name="email" type="email" autoComplete="username" required maxLength={254} /></label>

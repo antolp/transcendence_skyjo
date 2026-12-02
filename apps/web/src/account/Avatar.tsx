@@ -5,22 +5,59 @@ const names: Record<AvatarId, string> = {
   monkey: "Monkey", pigeon: "Pigeon", pinkPanda: "Pink panda",
 };
 
-export function Avatar({ id }: { id: AvatarId }) {
-  return <img className="avatar" src={`/avatars/${id}.webp`} alt={names[id]} width={36} height={36} />;
+type AvatarProps = {
+  id: AvatarId;
+  size?: number;
+  className?: string;
+};
+
+export function Avatar({
+  id,
+  size = 36,
+  className = "",
+}: AvatarProps) {
+  return (
+    <img
+      className={`avatar ${className}`}
+      src={`/avatars/${id}.webp`}
+      alt={names[id]}
+      width={size}
+      height={size}
+      style={{
+        width: `${size}px`,
+        height: `${size}px`,
+        minWidth:  `${size}px`,
+        minHeight:  `${size}px`,
+        objectFit: "contain",
+      }}
+    />
+  );
 }
 
 export function AvatarSelector({ value, disabled, onChange }: {
-  value: AvatarId; disabled: boolean; onChange(id: AvatarId): void;
+  value: AvatarId;
+  disabled: boolean;
+  onChange(id: AvatarId): void;
 }) {
-  // Keep keyboard focus on the selected radio while its change is saving.
-  return <fieldset aria-disabled={disabled}>
-    <legend>Choose an avatar</legend>
-    <div className="avatar-options">
-      {AVATAR_IDS.map(id => <label key={id} title={names[id]}>
-        <input type="radio" name="avatarId" value={id} checked={value === id}
-          onChange={() => { if (!disabled) onChange(id); }} />
-        <Avatar id={id} />
-      </label>)}
-    </div>
-  </fieldset>;
+  return (
+    <fieldset aria-disabled={disabled}>
+      <legend>Choose an avatar</legend>
+      <div className="avatar-options">
+        {AVATAR_IDS.map(id => (
+          <label key={id} title={names[id]}>
+            <input
+              type="radio"
+              name="avatarId"
+              value={id}
+              checked={value === id}
+              onChange={() => {
+                if (!disabled) onChange(id);
+              }}
+            />
+            <Avatar id={id} />
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
 }
