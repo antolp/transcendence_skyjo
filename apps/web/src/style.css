@@ -52,3 +52,6 @@ th, td { border: 1px solid #bbb; padding: 4px; }
 .room-list span { display: block; color: #555; }
 .invitation { margin-bottom: 16px; }
 .invitation input { width: min(95%, 32rem); }
+
+.avatar { object-fit: contain; vertical-align: middle; }
+.avatar-options { display: flex; flex-wrap: wrap; gap: 12px; }

@@ -62,9 +62,11 @@ doc/                      Rules and other stuff
 apps/server/prisma/       Prisma schema and migrations
 packages/contracts/       Shared TypeScript types and Zod request schemas
 ```
-## current state
+## Accounts and avatars
 
-The API supports registration, login, logout and avatar selection. Registered players share one lobby seat across devices. A successful guest sign-in leaves the guest seat before recovering the account's seat. Guests use the default panda avatar.
+Use **Register** or **Log in** above any lobby screen. Signing in leaves your guest seat and returns you to your account’s lobby if you already have one. **Log out** returns this browser to guest play.
+
+Guests use the panda (default) avatar, accounts start with the panda and can pick any of the seven images under **Change avatar**. The choice is saved to the account and appears beside the player’s name in the lobby and at the table.
 
 ## Socket.IO
 
@@ -86,4 +88,6 @@ to fix VSCode error linter :
 npm ci
 npm run build:contracts
 npm run db:generate
+npx prisma generate
+# Ctrl+shift+P -> Restart Typescript Engine 
 ```

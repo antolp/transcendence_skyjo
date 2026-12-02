@@ -1,6 +1,6 @@
 import type {
-  ApiError, CreateLobbyInput, SessionInfo, JoinRoomInput, LobbyAdmission, LobbyMetadata,
-  LobbyMembership, LobbySnapshot, StartMatchResult, UpdateLobbyOptions,
+  ApiError, AvatarId, CreateLobbyInput, SessionInfo, JoinRoomInput, LobbyAdmission, LobbyMetadata,
+  LobbyMembership, LobbySnapshot, LoginInput, RegistrationInput, StartMatchResult, UpdateLobbyOptions,
 } from "@ft/contracts";
 
 export class LobbyApiError extends Error {
@@ -33,6 +33,13 @@ async function request<T>(path: string, options: {
 
 export const issueGuest = () => request<{ token: string }>("guests", { method: "POST" });
 export const fetchSession = (guestToken?: string) => request<SessionInfo>("session", { token: guestToken });
+export type AuthMode = "login" | "register";
+export const signIn = (mode: AuthMode, body: LoginInput | RegistrationInput, guestToken: string) =>
+  request<SessionInfo>(`accounts/${mode}`, { method: "POST", body, token: guestToken });
+export const logout = () => request<void>("accounts/logout", { method: "POST" });
+export const saveAvatar = (avatarId: AvatarId) =>
+  request<void>("profile/avatar", { method: "POST", body: { avatarId } });
+
 export const listLobbies = (signal: AbortSignal) => request<LobbyMetadata[]>("lobbies", { signal });
 export const fetchLobby = (code: string, signal: AbortSignal) => request<LobbyMetadata>(`lobbies/${code}`, { signal });
 export const createLobby = (body: CreateLobbyInput, token: string | undefined) =>

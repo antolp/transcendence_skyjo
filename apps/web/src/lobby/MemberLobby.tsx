@@ -5,6 +5,7 @@ import {
   type ServerToClientEvents, type SkyjoSnapshot, type SkyjoCommand, type Departure,
 } from "@ft/contracts";
 import { MatchView } from "../game/MatchView";
+import { Avatar } from "../account/Avatar";
 import { LobbyOptions } from "./LobbyOptions";
 import { fetchLobbyState, kickPlayer, leaveLobby, LobbyApiError, membershipLost, messageFor, saveLobbyOptions, startMatch } from "./api";
 
@@ -259,6 +260,7 @@ export function MemberLobby({ membership, guestToken, onExit }: {
         <p>Signed in as <strong>{snapshot.you.username}</strong>{snapshot.you.isAdmin ? " (admin)" : ""}.</p>
         <button aria-haspopup="dialog" onClick={() => setOptionsOpen(true)}>Lobby options</button>
         <ol className="players">{snapshot.players.map(player => <li key={player.id}>
+          <Avatar id={player.avatarId} />{" "}
           <span>{player.username}{player.isAdmin ? " (admin)" : ""}{player.id === membership.playerId ? " (you)" : ""}</span>
           {" · "}{player.connected ? "Connected" : "Disconnected"}
           {snapshot.you.isAdmin && player.id !== membership.playerId && <button disabled={busy}

@@ -1,4 +1,5 @@
 import type { SkyjoCommand, SkyjoSnapshot } from "@ft/contracts";
+import { Avatar } from "../account/Avatar";
 
 export function MatchView({ snapshot, onCommand, disabled }: {
   snapshot: SkyjoSnapshot; onCommand(command: SkyjoCommand): void; disabled: boolean;
@@ -27,7 +28,7 @@ export function MatchView({ snapshot, onCommand, disabled }: {
       </div>
       {draw && <p>Held card: <strong>{draw.value}</strong> ({draw.source}) {draw.source === "deck" && <button disabled={disabled} onClick={() => onCommand({ type: "discard" })}>Discard and reveal</button>}</p>}
       {seats.map(seat => <div key={seat.playerId} className="board-section">
-        <h3>{seat.username}{seat === me ? " (you)" : ""} · Total {seat.totalScore}</h3>
+        <h3><Avatar id={seat.avatarId} /> {seat.username}{seat === me ? " (you)" : ""} · Total {seat.totalScore}</h3>
         <div className="board">{seat.board.map((card, slotIndex) => {
           const canReveal = seat === me && card.kind === "hidden" && ((phase.kind === "setup" && hidden > 10) || (myTurn && phase.kind === "turn" && phase.step === "reveal"));
           const canSwap = seat === me && card.kind !== "removed" && myTurn && phase.kind === "turn" && phase.step === "resolve-draw";

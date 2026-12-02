@@ -1,6 +1,8 @@
 import { useSession, type BrowserSession } from "./account/useSession";
-import { BrowserRouter, Link, Navigate, Route, Routes, useParams } from "react-router-dom";
-import { lobbyCodeSchema } from "@ft/contracts";
+import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate, useParams } from "react-router-dom";
+import { lobbyCodeSchema, type SessionInfo } from "@ft/contracts";
+import { GuestAccount } from "./account/AuthForm";
+import { AccountProfile } from "./account/AccountProfile";
 import { Home } from "./lobby/Home";
 import { LobbyPage } from "./lobby/LobbyPage";
 
@@ -19,7 +21,20 @@ function LobbyRoute({ browser }: { browser: BrowserSession }) {
 //AppRoutes defines the available pages and shares the current browser session with the components that need it
 function AppRoutes() {
   const browser = useSession();
+  const { session } = browser;
+  const navigate = useNavigate();
+
+  async function signedIn(account: SessionInfo) {
+    await browser.changed();
+    if (account.membership) void navigate(`/lobby/${account.membership.code}`, { replace: true });
+  }
+
   return <>
+    {session && <header className="page" aria-label="Player account">
+      {session.kind === "account"
+        ? <AccountProfile profile={session.profile} onChange={browser.changed} />
+        : session.guestToken && <GuestAccount guestToken={session.guestToken} lobbyName={session.membership?.name} onSuccess={signedIn} />}
+    </header>}
     {browser.error && <p className="error" role="alert">{browser.error} <button onClick={browser.refresh}>Retry connection</button></p>}
     <Routes>
       <Route path="/" element={<Home browser={browser} />} />
