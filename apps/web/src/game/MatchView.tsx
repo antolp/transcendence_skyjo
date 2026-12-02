@@ -32,7 +32,7 @@ export function MatchView({ snapshot, onCommand, disabled }: {
         <div className="board">{seat.board.map((card, slotIndex) => {
           const canReveal = seat === me && card.kind === "hidden" && ((phase.kind === "setup" && hidden > 10) || (myTurn && phase.kind === "turn" && phase.step === "reveal"));
           const canSwap = seat === me && card.kind !== "removed" && myTurn && phase.kind === "turn" && phase.step === "resolve-draw";
-          return <button key={slotIndex} className={`card ${card.kind}`} aria-label={`Slot ${slotIndex + 1}: ${card.kind === "revealed" ? card.value : card.kind}`} disabled={disabled || !(canReveal || canSwap)} onClick={() => onCommand({ type: canSwap ? "swap" : "reveal", slotIndex })}>{card.kind === "hidden" ? "?" : card.kind === "removed" ? "—" : card.value}</button>;
+          return <button key={slotIndex} className={`card ${card.kind === "hidden" ? "face-down" : card.kind}  `} aria-label={`Slot ${slotIndex + 1}: ${card.kind === "revealed" ? card.value : card.kind}`} disabled={disabled || !(canReveal || canSwap)} onClick={() => onCommand({ type: canSwap ? "swap" : "reveal", slotIndex })}>{card.kind === "hidden" ? "?" : card.kind === "removed" ? "—" : card.value}</button>;
         })}</div>
       </div>)}
       {!!state.history?.length && <><h3>Score history</h3><table><thead><tr><th>Round</th>{seats.map(s => <th key={s.playerId}>{s.username}</th>)}</tr></thead><tbody>{state.history.map(r => <tr key={r.roundNumber}><th>{r.roundNumber}</th>{seats.map(s => { const score = r.scores.find(x => x.playerId === s.playerId)!; return <td key={s.playerId}>{score.awarded}{score.raw !== score.awarded ? ` (${score.raw} × 2)` : ""}</td>; })}</tr>)}</tbody></table></>}

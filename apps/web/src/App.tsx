@@ -5,6 +5,10 @@ import { GuestAccount } from "./account/AuthForm";
 import { AccountProfile } from "./account/AccountProfile";
 import { Home } from "./lobby/Home";
 import { LobbyPage } from "./lobby/LobbyPage";
+import { Header } from "./front/components/Header";
+import { Footer } from "./front/components/Footer";
+import { useLanguage, useDirection} from "./context/LanguageContext";
+import "./front/about.css";
 
 function NotFound() {
   return <main className="page"><h1>Page not found</h1><Link to="/">Back to lobbies</Link></main>;
@@ -29,21 +33,35 @@ function AppRoutes() {
     if (account.membership) void navigate(`/lobby/${account.membership.code}`, { replace: true });
   }
 
-  return <>
-    {session && <header className="page" aria-label="Player account">
+  return (
+    <div className="app-layout">
+      <Header />
+      {session && (<header className="page" aria-label="Player account">
       {session.kind === "account"
         ? <AccountProfile profile={session.profile} onChange={browser.changed} />
         : session.guestToken && <GuestAccount guestToken={session.guestToken} lobbyName={session.membership?.name} onSuccess={signedIn} />}
-    </header>}
-    {browser.error && <p className="error" role="alert">{browser.error} <button onClick={browser.refresh}>Retry connection</button></p>}
+    </header>)}
+
+      {browser.error && (<p className="error" role="alert">{browser.error} <button onClick={browser.refresh}>Retry connection</button></p>)}
+    <main className="app-content">
+
     <Routes>
       <Route path="/" element={<Home browser={browser} />} />
       <Route path="/lobby/:code" element={<LobbyRoute browser={browser} />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
-  </>;
+     </main>
+
+      <Footer />
+    </div>
+    );
 }
 
-export function App() {
-  return <BrowserRouter><AppRoutes /></BrowserRouter>;
+export function App() 
+{
+  return (
+  <BrowserRouter>
+  <AppRoutes />
+  </BrowserRouter>
+  );
 }
