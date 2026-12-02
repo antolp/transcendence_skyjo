@@ -27,7 +27,9 @@ function AppRoutes() {
   const browser = useSession();
   const { session } = browser;
   const navigate = useNavigate();
-
+  const { direction } = useDirection();
+  const { t } = useLanguage();
+  
   async function signedIn(account: SessionInfo) {
     await browser.changed();
     if (account.membership) void navigate(`/lobby/${account.membership.code}`, { replace: true });
@@ -36,14 +38,14 @@ function AppRoutes() {
   return (
     <div className="app-layout">
       <Header />
-      {session && (<header className="page" aria-label="Player account">
+      {session && (<header className="page" aria-label="Player account" dir={direction}>
       {session.kind === "account"
         ? <AccountProfile profile={session.profile} onChange={browser.changed} />
         : session.guestToken && <GuestAccount guestToken={session.guestToken} lobbyName={session.membership?.name} onSuccess={signedIn} />}
     </header>)}
 
       {browser.error && (<p className="error" role="alert">{browser.error} <button onClick={browser.refresh}>Retry connection</button></p>)}
-    <main className="app-content">
+    <main className="app-content" dir={direction}>
 
     <Routes>
       <Route path="/" element={<Home browser={browser} />} />
