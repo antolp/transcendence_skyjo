@@ -50,20 +50,9 @@ export function createApp(lobby: LobbyService, auth: Accounts, disconnectSession
       auth.requireActive(identity);
       await action(req, res, identity);
     };
-function sessionInfo(identity: Identity): SessionInfo {
-  const membership = lobby.current(identity.principal);
-
-  return identity.kind === "account"
-    ? {
-        kind: "account",
-        email: identity.email,
-        profile: identity.profile,
-        membership,
-      }
-    : {
-        kind: "guest",
-        membership,
-      };
+  function sessionInfo(identity: Identity): SessionInfo {
+    const membership = lobby.current(identity.principal);
+    return identity.kind === "account" ? { kind: "account", profile: identity.profile, membership } : { kind: "guest", membership };
   }
   function applicant(identity: Identity, guestName?: string): LobbyApplicant {
     return {

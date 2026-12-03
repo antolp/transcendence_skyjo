@@ -33,6 +33,15 @@ npm run dev
 ```
 db:up script also publish PostgreSQL, see docker-compose.dev.yml
 
+### TEST public lobby search
+
+With the host-side dev server running, start the demo from the repository root in a second terminal.
+
+```bash
+NODE_EXTRA_CA_CERTS=.skyjo/tls/cert.pem node apps/server/scripts/demo-lobbies.mjs
+```
+
+
 ### commands
 
 | Command | Purpose |
@@ -43,7 +52,6 @@ db:up script also publish PostgreSQL, see docker-compose.dev.yml
 | `npm run db:up` | Start PostgreSQL and wait for its health check |
 | `npm run db:generate` | Generate the TypeScript Prisma client |
 | `npm run db:migrate` | Apply committed migrations |
-| `npm test` | Run account and lobby integration tests with `TEST_DATABASE_URL` set to a migrated test database |
 
 explore prisma :
 `npm exec -w @ft/server -- prisma studio`
