@@ -1,5 +1,6 @@
 import type { SkyjoCommand, SkyjoSnapshot } from "@ft/contracts";
 import { Avatar } from "../account/Avatar";
+import { useLanguage, useDirection} from "../context/LanguageContext";
 
 export function MatchView({ snapshot, onCommand, disabled }: {
   snapshot: SkyjoSnapshot; onCommand(command: SkyjoCommand): void; disabled: boolean;

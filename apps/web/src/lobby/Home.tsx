@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createLobbySchema, lobbyCodeSchema, ROOM_CAPACITY, type LobbyMetadata } from "@ft/contracts";
 import { createLobby, listLobbies, messageFor } from "./api";
 import type { BrowserSession } from "../account/useSession";
+import { useLanguage, useDirection} from "../context/LanguageContext";
 
 
 //Main lobby discovery screen (<url>/)
@@ -21,6 +22,7 @@ export function Home({ browser }: { browser: BrowserSession }) {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState("");
   const [codeError, setCodeError] = useState("");
+  const { t } = useLanguage();
 
   //React lifecycle management stuff (idk)
   //mounted.current React ref value (also used on create()). 
