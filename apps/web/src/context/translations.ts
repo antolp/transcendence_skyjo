@@ -1,6 +1,7 @@
 
 export const translations = {
     en: {
+        email: "Email address",
         noprofile: "Guest profiles do not have an account profile.",
         disconnected: "Disconnected",
         joining: "Joining...",
@@ -256,6 +257,7 @@ Example: Player A reveals all their cards and ends the round. At the end of the 
 
 
     fr: {
+        email: "Adresse e-mail",
         noprofile: "Les profils invités ne disposent pas de profil de compte.",
         disconnected: "Déconnecté",
         joining: "Connexion en cours...",
@@ -515,6 +517,7 @@ Exemple : le joueur A révèle toutes ses cartes et termine la manche. À la fin
 
 
     ar: {
+        email: "البريد الإلكتروني",
         noprofile: "لا تمتلك حسابات الضيوف ملفًا شخصيًا.",
         disconnected: "غير متصل",
         joining: "جارٍ الاتصال...",

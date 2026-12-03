@@ -8,6 +8,7 @@ import { MatchView } from "../game/MatchView";
 import { Avatar } from "../account/Avatar";
 import { LobbyOptions } from "./LobbyOptions";
 import { fetchLobbyState, kickPlayer, leaveLobby, LobbyApiError, membershipLost, messageFor, saveLobbyOptions, startMatch } from "./api";
+import { useLanguage, useDirection} from "../context/LanguageContext";
 
 type LobbySocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 const departureText: Record<Departure, string> = { left: "left", kicked: "was removed", expired: "timed out" };

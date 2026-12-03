@@ -8,12 +8,13 @@ import { hashPassword, verifyPassword } from "./password.js";
 export const SESSION_COOKIE = "__Host-skyjo_session";
 export const SESSION_LIFETIME_MS = 14 * 24 * 60 * 60 * 1000;
 const digest = (token: string) => createHash("sha256").update(token).digest("hex");
-const accountFields = { id: true, username: true, avatarId: true } as const;
+const accountFields = { id: true, email: true, username: true, avatarId: true } as const;
 
 export type AccountIdentity = {
   kind: "account";
   principal: string;
   accountId: string;
+  email: string;
   profile: PlayerProfile;
   tokenHash: string;
   expiresAt: number;
@@ -26,9 +27,9 @@ function sessionToken(cookie: string | undefined) {
   return cookie?.split(/;\s*/).find(part => part.startsWith(prefix))?.slice(prefix.length);
 }
 
-function accountIdentity(account: PlayerProfile & { id: string }, tokenHash: string, expiresAt: Date): AccountIdentity {
+function accountIdentity(account: PlayerProfile & { id: string; email: string }, tokenHash: string, expiresAt: Date): AccountIdentity {
   return {
-    kind: "account", principal: "account:" + account.id, accountId: account.id, tokenHash,
+    kind: "account", principal: "account:" + account.id, accountId: account.id, email: account.email, tokenHash,
     expiresAt: expiresAt.getTime(), profile: { username: account.username, avatarId: account.avatarId },
   };
 }

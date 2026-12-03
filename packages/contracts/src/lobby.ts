@@ -28,7 +28,7 @@ export type CreateLobbyInput = z.infer<typeof createLobbySchema>;
 export type JoinRoomInput = z.infer<typeof joinRoomSchema>;
 export type LobbyMembership = z.infer<typeof joinLobbySchema>;
 export type CurrentMembership = LobbyMembership & { name: string };
-export type SessionInfo = ({ kind: "guest" } | { kind: "account"; profile: PlayerProfile }) & {
+export type SessionInfo = ({ kind: "guest" } | { kind: "account"; profile: PlayerProfile; email: string }) & {
   membership: CurrentMembership | null;
 };
 export type LobbyAdmission = CurrentMembership & { revision: number };
