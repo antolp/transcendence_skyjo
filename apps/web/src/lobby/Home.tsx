@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { createLobbySchema, lobbyCodeSchema, ROOM_CAPACITY, type LobbyMetadata } from "@ft/contracts";
+import { createLobbySchema, lobbyCodeSchema, type LobbyMetadata } from "@ft/contracts";
 import { createLobby, listLobbies, messageFor } from "./api";
 import type { BrowserSession } from "../account/useSession";
-import { useLanguage, useDirection} from "../context/LanguageContext";
+import { PublicLobbyList } from "./PublicLobbyList";
 
 
 //Main lobby discovery screen (<url>/)
@@ -22,7 +22,6 @@ export function Home({ browser }: { browser: BrowserSession }) {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState("");
   const [codeError, setCodeError] = useState("");
-  const { t } = useLanguage();
 
   //React lifecycle management stuff (idk)
   //mounted.current React ref value (also used on create()). 
@@ -88,13 +87,6 @@ export function Home({ browser }: { browser: BrowserSession }) {
         {codeError && <p role="alert" className="error">{codeError}</p>}
       </form>
     </section>
-    <section><h2>Public lobbies</h2>
-      <button onClick={() => setRefresh(n => n + 1)} disabled={loading}>{loading ? "Refreshing…" : "Refresh public lobbies"}</button>
-      {listError && <p role="alert" className="error">{listError}</p>}
-      {rooms.length > 0 ? <ul className="room-list">{rooms.map(room => <li key={room.code}>
-        <Link to={`/lobby/${room.code}`}>{room.name}</Link>
-        <span>{room.playerCount}/{ROOM_CAPACITY} players · {room.matchStatus === "playing" ? "In match" : room.matchStatus === "finished" ? "Match finished" : "Waiting"}</span>
-      </li>)}</ul> : !loading && !listError && <p>No public lobbies yet.</p>}
-    </section>
+    <PublicLobbyList rooms={rooms} loading={loading} error={listError} onRefresh={() => setRefresh(n => n + 1)} />
   </main>;
 }
