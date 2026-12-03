@@ -50,12 +50,14 @@ enum AvatarId {
 }
 
 model Account {
-  id           String           @id @default(uuid()) @db.Uuid
-  email        String           @unique @db.Citext
+  id           String              @id @default(uuid()) @db.Uuid
+  email        String              @unique @db.Citext
   passwordHash String
-  username     String           @unique @db.Citext
-  avatarId     AvatarId         @default(panda)
+  username     String              @unique @db.Citext
+  avatarId     AvatarId            @default(panda)
+  xp           Int                 @default(0)
   sessions     AccountSession[]
+  matchResults MatchPlayerResult[]
 }
 
 model AccountSession {
@@ -66,4 +68,26 @@ model AccountSession {
 
   @@index([accountId])
   @@index([expiresAt])
+}
+
+model MatchResult {
+  id         String              @id @db.Uuid
+  finishedAt DateTime            @default(now()) @db.Timestamptz(3)
+  players    MatchPlayerResult[]
+}
+
+model MatchPlayerResult {
+  id        String   @id @default(uuid()) @db.Uuid
+  matchId   String   @db.Uuid
+  accountId String   @db.Uuid
+  score     Int
+  rank      Int
+  xpAwarded Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  match   MatchResult @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  account Account     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, accountId])
+  @@index([accountId, createdAt])
 }

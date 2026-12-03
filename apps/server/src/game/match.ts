@@ -62,7 +62,15 @@ class SkyjoMatch implements ActiveMatch {
   get isFinished(): boolean {
     return this.state.phase.kind === "match-end";
   }
+  results(): { playerId: string; score: number }[] {
+    if (!this.isFinished)
+      throw new Error("Match is not finished.");
 
+    return this.state.seats.map(seat => ({
+      playerId: seat.playerId,
+      score: seat.totalScore,
+    }));
+  }
   get roomId(): string {
     return this.state.roomId;
   }

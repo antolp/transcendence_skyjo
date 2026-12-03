@@ -1,3 +1,4 @@
+import { Prisma, type PrismaClient } from "@prisma/client";
 import { randomInt } from "node:crypto";
 import {
   CARD_VALUES, type AvatarId, type PlayerProfile, type CreateLobbyInput, type CurrentMembership, type Departure, type JoinRoomInput,
@@ -36,9 +37,13 @@ export class LobbyService {
   private readonly admitting = new Map<string, Member>();
   private readonly defaultSettings;
 
-  constructor(private readonly notify: LobbyNotifications, private readonly now = Date.now,
-    disconnectGraceMs: number = DEFAULT_LOBBY_SETTINGS.disconnectGraceMs) {
-    if (!Number.isSafeInteger(disconnectGraceMs) || disconnectGraceMs <= 0) throw new Error("Invalid disconnection grace period");
+constructor(
+  private readonly notify: LobbyNotifications,
+  private readonly db: PrismaClient,
+  private readonly now = Date.now,
+  disconnectGraceMs: number = DEFAULT_LOBBY_SETTINGS.disconnectGraceMs
+) {    
+  if (!Number.isSafeInteger(disconnectGraceMs) || disconnectGraceMs <= 0) throw new Error("Invalid disconnection grace period");
     this.defaultSettings = Object.freeze({ ...DEFAULT_LOBBY_SETTINGS, disconnectGraceMs });
   }
 
@@ -257,10 +262,75 @@ export class LobbyService {
   subscribe(ref: LobbyMembership, socketId: string, matchId: string) {
     return this.socketMatch(ref, socketId, matchId).match.snapshotFor(ref.playerId);
   }
-  command(ref: LobbyMembership, socketId: string, matchId: string, revision: number, move: SkyjoCommand) {
+  private async saveMatchResults(room: Lobby, match: ActiveMatch) {
+    const results = match.results();
+
+    // Lower Skyjo scores mean better rankings.
+    // Tied players receive the same rank.
+    const rankedResults = results.map(result => ({
+      ...result,
+      rank: 1 + results.filter(other => other.score < result.score).length,
+    }));
+
+    try {
+      await this.db.$transaction(async tx => {
+        await tx.matchResult.create({
+          data: { id: match.matchId },
+        });
+
+        for (const result of rankedResults) {
+          const member = room.members.get(result.playerId);
+
+          // Guests do not earn persistent XP.
+          if (!member || !member.principal.startsWith("account:"))
+            continue;
+
+          const accountId = member.principal.slice("account:".length);
+          const xpAwarded = Math.max(0, 100 - result.score);
+
+          await tx.matchPlayerResult.create({
+            data: {
+              matchId: match.matchId,
+              accountId,
+              score: result.score,
+              rank: result.rank,
+              xpAwarded,
+            },
+          });
+
+          await tx.account.update({
+            where: { id: accountId },
+            data: { xp: { increment: xpAwarded } },
+          });
+        }
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      )
+        return;
+
+      throw error;
+    }
+  }
+  async command(
+    ref: LobbyMembership,
+    socketId: string,
+    matchId: string,
+    revision: number,
+    move: SkyjoCommand
+  ): Promise<number> {
     const { room, match } = this.socketMatch(ref, socketId, matchId);
+    const wasFinished = match.isFinished;
+
     const next = match.command(ref.playerId, revision, move);
-    if (match.isFinished) this.changed(room);
+
+    if (!wasFinished && match.isFinished) {
+      await this.saveMatchResults(room, match);
+      this.changed(room);
+    }
+
     this.notify.snapshots(match);
     return next;
   }

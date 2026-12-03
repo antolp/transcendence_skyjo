@@ -25,6 +25,7 @@ export function Profile() {
 
           {session?.kind === "account" ? (
             //if account exists and registered
+            
         <div className="mx-auto mt-8 w-full max-w-xl rounded-3xl border border-amber-200 bg-white p-6 shadow-lg">
             <div className="flex flex-col items-center gap-4">
                 <Avatar id={session.profile.avatarId} size={160} className="rounded-full border-6 border-grey-500 shadow-lg"/>
@@ -41,14 +42,20 @@ export function Profile() {
         {session.email}
             </p>
             </div>
-
+            <div className="mt-4 text-center">
+              <p className="text-sm text-gray-500">
+                  XP
+                <br />  
+                {session.xp}
+             </p>
+             </div>
             <AccountProfile
                 profile={session.profile}
                 onChange={browser.changed}/>
             </div>
-    
+            
             </div>
-
+            
         //if guest 
           ) : session?.kind === "guest" ? (
             <p className="mt-6 text-gray-600">

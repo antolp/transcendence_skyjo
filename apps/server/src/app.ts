@@ -1,3 +1,4 @@
+import type { PrismaClient } from "@prisma/client";
 import express, { type Request, type Response, type ErrorRequestHandler } from "express";
 import { rateLimit } from "express-rate-limit";
 import { ZodError } from "zod";
@@ -24,8 +25,12 @@ function membershipId(req: Request) {
 const bearer = (req: Request) => /^Bearer (\S+)$/.exec(req.header("Authorization") ?? "")?.[1];
 const cookieOptions = { httpOnly: true, secure: true, sameSite: "strict", path: "/" } as const;
 
-export function createApp(lobby: LobbyService, auth: Accounts, disconnectSession: (tokenHash: string) => void) {
-  const app = express();
+export function createApp(
+  lobby: LobbyService,
+  auth: Accounts,
+  db: PrismaClient,
+  disconnectSession: (tokenHash: string) => void
+) {  const app = express();
   const origins = allowedOrigins();
   app.disable("x-powered-by");
   // The only published entry point is the web proxy. Use its immediate peer for login throttling.
@@ -58,6 +63,7 @@ function sessionInfo(identity: Identity): SessionInfo {
         kind: "account",
         email: identity.email,
         profile: identity.profile,
+        xp: identity.xp,
         membership,
       }
     : {
@@ -81,6 +87,41 @@ function sessionInfo(identity: Identity): SessionInfo {
     const identity = await auth.resolve(req.headers.cookie, bearer(req), "session");
     res.json(sessionInfo(identity));
   });
+
+  app.get("/api/leaderboard", async (_req, res) => {
+  const accounts = await db.account.findMany({
+    select: {
+      username: true,
+      avatarId: true,
+      xp: true,
+    },
+    orderBy: [
+      { xp: "desc" },
+      { username: "asc" },
+    ],
+  });
+
+  let previousXp: number | null = null;
+  let previousRank = 0;
+
+  const leaderboard = accounts.map((account, index) => {
+    const rank = account.xp === previousXp
+      ? previousRank
+      : index + 1;
+
+    previousXp = account.xp;
+    previousRank = rank;
+
+    return {
+      rank,
+      username: account.username,
+      avatarId: account.avatarId,
+      xp: account.xp,
+    };
+  });
+
+  res.json(leaderboard);
+});
 
   const loginLimit = rateLimit({
     windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: "draft-8", legacyHeaders: false,

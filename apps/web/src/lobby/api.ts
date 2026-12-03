@@ -3,6 +3,13 @@ import type {
   LobbyMembership, LobbySnapshot, LoginInput, RegistrationInput, StartMatchResult, UpdateLobbyOptions,
 } from "@ft/contracts";
 
+export type LeaderboardEntry = {
+  rank: number;
+  username: string;
+  avatarId: AvatarId;
+  xp: number;
+};
+
 export class LobbyApiError extends Error {
   constructor(public readonly code: string, message: string) { super(message); }
 }
@@ -56,3 +63,9 @@ export const kickPlayer = (ref: LobbyMembership, token: string | undefined, play
   request<void>(`lobbies/${ref.code}/kick`, { method: "POST", token, playerId: ref.playerId, body: { playerId } });
 export const leaveLobby = (ref: LobbyMembership, token: string | undefined) =>
   request<void>(`lobbies/${ref.code}/leave`, { method: "POST", token, playerId: ref.playerId });
+
+export const fetchLeaderboard = (signal?: AbortSignal) =>
+  request<LeaderboardEntry[]>(
+    "leaderboard",
+    signal ? { signal } : {}
+  );

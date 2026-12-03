@@ -8,6 +8,7 @@ import { LobbyPage } from "./lobby/LobbyPage";
 import { Header } from "./front/components/Header";
 import { Footer } from "./front/components/Footer";
 import { useLanguage, useDirection} from "./context/LanguageContext";
+import { Leaderboard } from "./front/pages/Leaderboard";
 import "./front/about.css";
 
 function NotFound() {
@@ -51,6 +52,7 @@ function AppRoutes() {
       <Route path="/" element={<Home browser={browser} />} />
       <Route path="/lobby/:code" element={<LobbyRoute browser={browser} />} />
       <Route path="*" element={<NotFound />} />
+      <Route path="/leaderboard" element={<Leaderboard />} />
     </Routes>
      </main>
 
