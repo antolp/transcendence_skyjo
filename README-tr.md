@@ -102,6 +102,11 @@ npx prisma generate
 -Developers: hmimouni, thantoni, anle-pag, yansquer, assabich
 
 #Project Management
+-Project was managed through a ounce to twice a week meeting or call 
+and endless discord texts through a dedicated discord channel devided to many subchannels 
+(front, back, assets, notes, edge cases, ressources...)
+-Notes of meetings and discussions as well as all ressources were stored on a Notion folder.
+-Code, files, assets were pushed to a group repository on github created by anle-pag.
 
 #Technical Stack
 
