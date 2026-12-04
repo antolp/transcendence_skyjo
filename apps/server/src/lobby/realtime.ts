@@ -61,15 +61,21 @@ export function lobbyNotifications(io: LobbyIo, auth: Accounts): LobbyNotificati
   };
 }
 
-function reply<T>(ack: (result: Acknowledgement<T>) => void, action: () => T) {
-  if (typeof ack !== "function") 
-	return;
-  try { ack({ ok: true, data: action() }); }
+async function reply<T>(
+  ack: (result: Acknowledgement<T>) => void,
+  action: () => T | Promise<T>
+): Promise<void> {
+  if (typeof ack !== "function")
+    return;
+
+  try {
+    ack({ ok: true, data: await action() });
+  }
   catch (error) {
-    if (error instanceof LobbyError) 
-		ack({ ok: false, error: { code: error.code, message: error.message } });
-    else if (error instanceof ZodError) 
-		ack({ ok: false, error: { code: "INVALID_INPUT", message: "Invalid socket request" } });
+    if (error instanceof LobbyError)
+      ack({ ok: false, error: { code: error.code, message: error.message } });
+    else if (error instanceof ZodError)
+      ack({ ok: false, error: { code: "INVALID_INPUT", message: "Invalid socket request" } });
     else {
       console.error("Socket request failed", error);
       ack({ ok: false, error: { code: "INTERNAL_ERROR", message: "Socket request failed" } });
@@ -118,36 +124,72 @@ export function attachLobbySockets(io: LobbyIo, httpServer: HttpServer, lobby: L
     }
     socket.on("disconnect", detach);
     socket.on(EVENTS.LOBBY_JOIN, (input, ack) => {
-      if (typeof ack !== "function") { detach(); return; }
-      reply(ack, () => {
+      if (typeof ack !== "function") {
+        detach();
+        return;
+      }
+
+      void reply(ack, () => {
         try {
           const ref = joinLobbySchema.parse(input);
           auth.requireActive(identity);
           const old = socket.data.membership;
-          if (old && (old.playerId !== ref.playerId || old.roomId !== ref.roomId || old.code !== ref.code)) detach();
-          // Check the current membership on every join, including reconnections.
+
+          if (old && (
+            old.playerId !== ref.playerId ||
+            old.roomId !== ref.roomId ||
+            old.code !== ref.code
+          ))
+            detach();
+
           const activeMatchId = lobby.connect(identity.principal, ref, socket.id);
           socket.data.membership = ref;
           void socket.join(lobbyChannel(ref.roomId));
           return { ...ref, activeMatchId };
-        } catch (error) { detach(); throw error; }
+        } catch (error) {
+          detach();
+          throw error;
+        }
       });
     });
-    socket.on(EVENTS.GAME_SUBSCRIBE, (input, ack) => reply(ack, () => {
-      const ref = membership();
-      const { matchId } = gameSubscribeSchema.parse(input);
-      return lobby.subscribe(ref, socket.id, matchId);
-    }));
-    socket.on(EVENTS.GAME_COMMAND, (input, ack) => reply(ack, () => {
-      const ref = membership();
-      const { matchId, expectedRevision, command } = gameCommandSchema.parse(input);
-      try { return { revision: lobby.command(ref, socket.id, matchId, expectedRevision, command) }; }
-      catch (error) {
-        if (error instanceof LobbyError && ["STALE_REVISION", "ILLEGAL_MOVE", "FORBIDDEN"].includes(error.code)) {
-          socket.emit(EVENTS.GAME_SNAPSHOT, lobby.subscribe(ref, socket.id, matchId));
+
+    socket.on(EVENTS.GAME_SUBSCRIBE, (input, ack) => {
+      void reply(ack, () => {
+        const ref = membership();
+        const { matchId } = gameSubscribeSchema.parse(input);
+        return lobby.subscribe(ref, socket.id, matchId);
+      });
+    });
+
+    socket.on(EVENTS.GAME_COMMAND, (input, ack) => {
+      void reply(ack, async () => {
+        const ref = membership();
+        const { matchId, expectedRevision, command } =
+          gameCommandSchema.parse(input);
+
+        try {
+          return {
+            revision: await lobby.command(
+              ref,
+              socket.id,
+              matchId,
+              expectedRevision,
+              command
+            )
+          };
+        } catch (error) {
+          if (
+            error instanceof LobbyError &&
+            ["STALE_REVISION", "ILLEGAL_MOVE", "FORBIDDEN"].includes(error.code)
+          ) {
+            socket.emit(
+              EVENTS.GAME_SNAPSHOT,
+              lobby.subscribe(ref, socket.id, matchId)
+            );
+          }
+          throw error;
         }
-        throw error;
-      }
-    }));
+      });
+    });
   });
 }

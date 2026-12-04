@@ -1,3 +1,4 @@
+import type { Prisma, PrismaClient } from "@prisma/client";
 import { randomInt } from "node:crypto";
 import {
   CARD_VALUES, type AvatarId, type PlayerProfile, type CreateLobbyInput, type CurrentMembership, type Departure, type JoinRoomInput,
@@ -22,6 +23,11 @@ const newCode = () => Array.from({ length: 8 }, () => alphabet.charAt(randomInt(
 const missing = () => new LobbyError("LOBBY_NOT_FOUND", "This lobby no longer exists", 404);
 const notMember = () => new LobbyError("NOT_A_MEMBER", "This membership is no longer active", 403);
 type Entry = { room: Lobby; member: Member };
+type PendingMatchResult = {
+  finishedAt: Date;
+  players: Prisma.MatchPlayerResultCreateManyMatchInput[];
+  saving: boolean;
+};
 
 export type LobbyApplicant = {
   principal: string;
@@ -35,9 +41,14 @@ export class LobbyService {
   // Retire the pending admission as well as the membership on a guest-to-account switch.
   private readonly admitting = new Map<string, Member>();
   private readonly defaultSettings;
+  private readonly pendingResults = new Map<string, PendingMatchResult>();
 
-  constructor(private readonly notify: LobbyNotifications, private readonly now = Date.now,
-    disconnectGraceMs: number = DEFAULT_LOBBY_SETTINGS.disconnectGraceMs) {
+  constructor(
+    private readonly notify: LobbyNotifications,
+    private readonly db: PrismaClient,
+    private readonly now = Date.now,
+    disconnectGraceMs: number = DEFAULT_LOBBY_SETTINGS.disconnectGraceMs,
+  ) {
     if (!Number.isSafeInteger(disconnectGraceMs) || disconnectGraceMs <= 0) throw new Error("Invalid disconnection grace period");
     this.defaultSettings = Object.freeze({ ...DEFAULT_LOBBY_SETTINGS, disconnectGraceMs });
   }
@@ -257,11 +268,67 @@ export class LobbyService {
   subscribe(ref: LobbyMembership, socketId: string, matchId: string) {
     return this.socketMatch(ref, socketId, matchId).match.snapshotFor(ref.playerId);
   }
-  command(ref: LobbyMembership, socketId: string, matchId: string, revision: number, move: SkyjoCommand) {
+
+  private completedResult(room: Lobby, match: ActiveMatch): PendingMatchResult {
+    const results = match.results();
+    const players = results.flatMap(result => {
+      const member = room.members.get(result.playerId);
+      // Guests affect the ranking but do not earn persistent XP.
+      if (!member?.principal.startsWith("account:")) return [];
+
+      return [{
+        accountId: member.principal.slice("account:".length),
+        score: result.score,
+        rank: 1 + results.filter(other => other.score < result.score).length,
+        xpAwarded: Math.max(0, 100 - result.score),
+      }];
+    });
+    return { finishedAt: new Date(this.now()), players, saving: false };
+  }
+
+  private async saveMatchResults(matchId: string, result: PendingMatchResult) {
+    if (result.saving) return;
+    result.saving = true;
+    try {
+      await this.db.$transaction(async tx => {
+        // The match ID makes retries safe even if a previous commit was not acknowledged.
+        const { count } = await tx.matchResult.createMany({
+          data: { id: matchId, finishedAt: result.finishedAt }, skipDuplicates: true,
+        });
+        if (count === 0) return;
+
+        for (const player of result.players) {
+          await tx.matchPlayerResult.create({ data: { matchId, ...player } });
+          await tx.account.update({
+            where: { id: player.accountId }, data: { xp: { increment: player.xpAwarded } },
+          });
+        }
+      });
+      this.pendingResults.delete(matchId);
+    } catch (error) {
+      console.error("Could not save match results", matchId, error);
+    } finally {
+      result.saving = false;
+    }
+  }
+
+  async retryMatchResults() {
+    await Promise.all([...this.pendingResults].map(([id, result]) => this.saveMatchResults(id, result)));
+  }
+
+  async command(ref: LobbyMembership, socketId: string, matchId: string, revision: number, move: SkyjoCommand): Promise<number> {
     const { room, match } = this.socketMatch(ref, socketId, matchId);
+    const wasFinished = match.isFinished;
     const next = match.command(ref.playerId, revision, move);
-    if (match.isFinished) this.changed(room);
+    const result = !wasFinished && match.isFinished ? this.completedResult(room, match) : null;
+
+    if (result) {
+      this.pendingResults.set(matchId, result);
+      this.changed(room);
+    }
     this.notify.snapshots(match);
+
+    if (result) await this.saveMatchResults(matchId, result);
     return next;
   }
 }

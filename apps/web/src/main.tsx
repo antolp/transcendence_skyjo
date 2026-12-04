@@ -51,6 +51,7 @@ switch (currentPath) {
         page = <Profile />;
         break;
 
+    case "/leaderboard":
     case "/Leaderboard":
         page = <Leaderboard />;
         break;

@@ -12,6 +12,7 @@ export const playerProfileSchema = z.object({
   avatarId: avatarIdSchema.default(DEFAULT_AVATAR),
 });
 export type PlayerProfile = z.infer<typeof playerProfileSchema>;
+export type LeaderboardEntry = PlayerProfile & { rank: number; xp: number };
 
 const emailSchema = z.string().trim().email("Enter a valid email address").max(254).toLowerCase();
 export const loginSchema = z.object({

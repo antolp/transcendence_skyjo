@@ -1,10 +1,11 @@
+import type { PrismaClient } from "@prisma/client";
 import express, { type Request, type Response, type ErrorRequestHandler } from "express";
 import { rateLimit } from "express-rate-limit";
 import { ZodError } from "zod";
 import {
   DEFAULT_AVATAR, avatarUpdateSchema, createLobbySchema, emptyBodySchema, joinRoomSchema, kickPlayerSchema, lobbyCodeSchema,
   loginSchema, playerIdSchema, registrationSchema, updateLobbyOptionsSchema, usernameSchema,
-  type ApiError, type HealthResponse, type SessionInfo,
+  type ApiError, type HealthResponse, type LeaderboardEntry, type SessionInfo,
 } from "@ft/contracts";
 import { SESSION_COOKIE, SESSION_LIFETIME_MS, type Accounts, type Identity } from "./auth/accounts.js";
 import { allowedOrigins } from "./auth/origins.js";
@@ -24,7 +25,12 @@ function membershipId(req: Request) {
 const bearer = (req: Request) => /^Bearer (\S+)$/.exec(req.header("Authorization") ?? "")?.[1];
 const cookieOptions = { httpOnly: true, secure: true, sameSite: "strict", path: "/" } as const;
 
-export function createApp(lobby: LobbyService, auth: Accounts, disconnectSession: (tokenHash: string) => void) {
+export function createApp(
+  lobby: LobbyService,
+  auth: Accounts,
+  db: PrismaClient,
+  disconnectSession: (tokenHash: string) => void
+) {
   const app = express();
   const origins = allowedOrigins();
   app.disable("x-powered-by");
@@ -52,7 +58,9 @@ export function createApp(lobby: LobbyService, auth: Accounts, disconnectSession
     };
   function sessionInfo(identity: Identity): SessionInfo {
     const membership = lobby.current(identity.principal);
-    return identity.kind === "account" ? { kind: "account", profile: identity.profile, membership } : { kind: "guest", membership };
+    return identity.kind === "account"
+      ? { kind: "account", email: identity.email, profile: identity.profile, xp: identity.xp, membership }
+      : { kind: "guest", membership };
   }
   function applicant(identity: Identity, guestName?: string): LobbyApplicant {
     return {
@@ -69,6 +77,24 @@ export function createApp(lobby: LobbyService, auth: Accounts, disconnectSession
   app.get("/api/session", async (req, res) => {
     const identity = await auth.resolve(req.headers.cookie, bearer(req), "session");
     res.json(sessionInfo(identity));
+  });
+
+  app.get("/api/leaderboard", async (_req, res) => {
+    const accounts = await db.account.findMany({
+      select: { username: true, avatarId: true, xp: true },
+      orderBy: [{ xp: "desc" }, { username: "asc" }],
+    });
+
+    let previousXp: number | null = null;
+    let previousRank = 0;
+    const leaderboard = accounts.map((account, index): LeaderboardEntry => {
+      const rank = account.xp === previousXp ? previousRank : index + 1;
+      previousXp = account.xp;
+      previousRank = rank;
+      return { rank, username: account.username, avatarId: account.avatarId, xp: account.xp };
+    });
+
+    res.json(leaderboard);
   });
 
   const loginLimit = rateLimit({

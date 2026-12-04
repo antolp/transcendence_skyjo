@@ -1,5 +1,5 @@
 import type {
-  ApiError, AvatarId, CreateLobbyInput, SessionInfo, JoinRoomInput, LobbyAdmission, LobbyMetadata,
+  ApiError, AvatarId, CreateLobbyInput, SessionInfo, JoinRoomInput, LeaderboardEntry, LobbyAdmission, LobbyMetadata,
   LobbyMembership, LobbySnapshot, LoginInput, RegistrationInput, StartMatchResult, UpdateLobbyOptions,
 } from "@ft/contracts";
 
@@ -56,3 +56,9 @@ export const kickPlayer = (ref: LobbyMembership, token: string | undefined, play
   request<void>(`lobbies/${ref.code}/kick`, { method: "POST", token, playerId: ref.playerId, body: { playerId } });
 export const leaveLobby = (ref: LobbyMembership, token: string | undefined) =>
   request<void>(`lobbies/${ref.code}/leave`, { method: "POST", token, playerId: ref.playerId });
+
+export const fetchLeaderboard = (signal?: AbortSignal) =>
+  request<LeaderboardEntry[]>(
+    "leaderboard",
+    signal ? { signal } : {}
+  );

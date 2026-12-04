@@ -1,6 +1,7 @@
 
 export const translations = {
     en: {
+        email: "Email address",
         publicLobbies: "Public lobbies",
         searchLobbyName: "Search by name",
         matchStatus: "Match status",
@@ -278,6 +279,7 @@ Example: Player A reveals all their cards and ends the round. At the end of the 
 
 
     fr: {
+        email: "Adresse e-mail",
         publicLobbies: "Salons publics",
         searchLobbyName: "Rechercher par nom",
         matchStatus: "État de la partie",
@@ -559,6 +561,7 @@ Exemple : le joueur A révèle toutes ses cartes et termine la manche. À la fin
 
 
     ar: {
+        email: "البريد الإلكتروني",
         publicLobbies: "الردهات العامة",
         searchLobbyName: "البحث بالاسم",
         matchStatus: "حالة المباراة",

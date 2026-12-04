@@ -33,7 +33,10 @@ export function Profile() {
                         <br/>
                         {session.profile.username}
                     </h2>
-
+                <div className="text-center text-sm text-gray-500">
+                    <p>{t("email")}<br /><bdi>{session.email}</bdi></p>
+                    <p className="mt-4">XP<br />{session.xp}</p>
+                </div>
             <AccountProfile
                 profile={session.profile}
                 onChange={browser.changed}/>

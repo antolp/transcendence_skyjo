@@ -13,6 +13,7 @@ export type ActiveMatch = {
   readonly matchId: string;
   readonly roomId: string;
   readonly isFinished: boolean;
+  results(): { playerId: string; score: number }[];
   hasSeat(playerId: string): boolean;
   snapshotFor(playerId: string): SkyjoSnapshot;
   command(playerId: string, expectedRevision: number, command: SkyjoCommand): number;
