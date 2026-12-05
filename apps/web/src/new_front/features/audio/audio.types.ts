@@ -4,7 +4,7 @@ export type AmbienceTrack = {
   volume: number;
 };
 
-export type EffectName = "card" | "pop";
+export type EffectName = "card" | "pop" | "turnStart";
 
 export type Effect = {
   // Variants of the same sound: one is picked at random each time.

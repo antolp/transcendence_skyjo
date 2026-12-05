@@ -2,10 +2,13 @@ import birds from "../../assets/audio/ambiance_birds.wav";
 import wind from "../../assets/audio/ambiance_wind.wav";
 import ost1 from "../../assets/audio/ost_1.mp3";
 import ost2 from "../../assets/audio/ost_2.mp3";
+import ost3 from "../../assets/audio/ost_3.mp3";
+import ost4 from "../../assets/audio/ost_4.mp3";
 import card1 from "../../assets/audio/card_1.wav";
 import card2 from "../../assets/audio/card_2.wav";
 import card3 from "../../assets/audio/card_3.wav";
 import pop from "../../assets/audio/pop.wav";
+import turnStart from "../../assets/audio/turn_start.wav";
 import type { AmbienceTrack, Effect, EffectName } from "./audio.types";
 
 // Background sounds, each looped forever on its own.
@@ -15,7 +18,7 @@ export const AMBIENCE_TRACKS: readonly AmbienceTrack[] = [
 ];
 
 // Songs, played one after the other in this order, starting with a random one.
-export const MUSIC_TRACKS: readonly string[] = [ost1, ost2];
+export const MUSIC_TRACKS: readonly string[] = [ost1, ost2, ost3, ost4];
 export const MUSIC_VOLUME = 0.5;
 
 // The first song starts with the sound; the next ones each wait a random silence,
@@ -42,6 +45,8 @@ export const MASTER_VOLUME = 0.8;
 export const EFFECTS: Readonly<Record<EffectName, Effect>> = {
   card: { urls: [card1, card2, card3], volume: 0.7, pitchSpread: 3 },
   pop: { urls: [pop], volume: 0.5, pitchSpread: 2 },
+  // A signal, not a noise: always at its own pitch.
+  turnStart: { urls: [turnStart], volume: 0.6, pitchSpread: 0 },
 };
 
 // What makes the interface pop when clicked. Cards are left out: they have their own sound.

@@ -5,7 +5,7 @@ import { loadSound } from "./loadSound";
 // Every variant of every effect, decoded and ready to play.
 export type EffectBank = ReadonlyMap<EffectName, readonly AudioBuffer[]>;
 
-const EFFECT_NAMES: readonly EffectName[] = ["card", "pop"];
+const EFFECT_NAMES: readonly EffectName[] = ["card", "pop", "turnStart"];
 
 export async function loadEffectBank(context: BaseAudioContext): Promise<EffectBank> {
   const bank = new Map<EffectName, readonly AudioBuffer[]>();

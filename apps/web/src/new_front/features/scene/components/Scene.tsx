@@ -1,5 +1,5 @@
 import { useTranslation } from "../../../shared/hooks/useTranslation";
-import { AudioControls, useCardSounds } from "../../audio";
+import { AudioControls, useMatchSounds } from "../../audio";
 import { RoomContext } from "../../room";
 import { useScene } from "../hooks/useScene";
 import { castMembers } from "../lib/castMembers";
@@ -15,7 +15,7 @@ import "../scene.css";
 export function Scene() {
   const { t } = useTranslation();
   const scene = useScene();
-  useCardSounds(scene.match);
+  useMatchSounds(scene.match);
 
   const label = sceneLabel(scene);
   const isAtTable = scene.isInRoom && scene.phase !== "lobby";
