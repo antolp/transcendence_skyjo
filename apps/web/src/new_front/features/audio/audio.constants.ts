@@ -12,9 +12,10 @@ import turnStart from "../../assets/audio/turn_start.wav";
 import type { AmbienceTrack, Effect, EffectName } from "./audio.types";
 
 // Background sounds, each looped forever on its own.
+// The wind was recorded very low (about -44 dB): it is boosted to be heard under the birds.
 export const AMBIENCE_TRACKS: readonly AmbienceTrack[] = [
-  { url: wind, volume: 0.35 },
-  { url: birds, volume: 0.45 },
+  { url: wind, volume: 1.75 },
+  { url: birds, volume: 0.54 },
 ];
 
 // Songs, played one after the other in this order, starting with a random one.

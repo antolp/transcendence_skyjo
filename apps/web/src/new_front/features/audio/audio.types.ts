@@ -1,6 +1,6 @@
 export type AmbienceTrack = {
   url: string;
-  // 0 to 1.
+  // 1 is the level of the file; above 1 boosts a quiet recording.
   volume: number;
 };
 
