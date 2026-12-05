@@ -1,0 +1,49 @@
+/* Sound controls: in the top corner, under the logo (and under the screen label on a
+   phone, where that label goes under the logo). Same width rule as the corner logo. */
+.nf-audio {
+  --logo-width: clamp(110px, 30vw, 180px);
+  position: absolute;
+  inset-block-start: calc(var(--logo-width) * 0.36 + 14px);
+  inset-inline-start: 8px;
+  z-index: var(--z-brand);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.nf-audio__buttons {
+  display: flex;
+  gap: 6px;
+}
+
+/* Smaller than the other wooden squares: it must not compete with the game. */
+.nf-audio .nf-wood-square {
+  inline-size: 42px;
+  block-size: 44px;
+}
+
+.nf-audio__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--nf-paper);
+  border: 2px solid var(--nf-ink);
+  border-radius: 12px;
+}
+
+.nf-volume {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nf-volume__input {
+  inline-size: 150px;
+  accent-color: var(--nf-wood-text);
+}
+
+@media (max-width: 700px) {
+  .nf-audio { inset-block-start: calc(var(--logo-width) * 0.36 + 44px); }
+}

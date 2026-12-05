@@ -12,6 +12,9 @@ const ICON_PATHS: Readonly<Record<IconName, string>> = {
   leave: "M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9",
   warning: "M12 4l9 16H3zM12 10v4M12 17.5v.5",
   refresh: "M19 12a7 7 0 1 1-2.1-5M19 4v4h-4",
+  sound: "M4 9h4l5-4v14l-5-4H4zM16.5 9.5a3.5 3.5 0 0 1 0 5M19 7a7 7 0 0 1 0 10",
+  muted: "M4 9h4l5-4v14l-5-4H4zM16 9.5l5 5M21 9.5l-5 5",
+  sliders: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4",
 };
 
 const MIRRORED_ICONS: readonly IconName[] = ["back", "leave"];

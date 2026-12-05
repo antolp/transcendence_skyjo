@@ -134,4 +134,10 @@ export const AR: Record<TranslationKey, string> = {
   winners: "الفائزون",
   winnerLine: "{name} · {total} نقطة",
   backToField: "العودة إلى الحقل",
+  soundOn: "تشغيل الصوت",
+  soundOff: "كتم الصوت",
+  soundSettings: "إعدادات الصوت",
+  ambienceVolume: "الأجواء",
+  musicVolume: "الموسيقى",
+  effectsVolume: "المؤثرات",
 };

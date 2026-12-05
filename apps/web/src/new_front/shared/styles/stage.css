@@ -9,6 +9,32 @@
   background: var(--nf-grass) url("../../assets/ui/bg_tile_grass.svg") 0 0 / 128px 128px repeat;
 }
 
+/* Clouds drifting from one side of the stage to the other, the same slow pace for all,
+   over the game world (grass, tables, cards, characters, piles) but under the interface:
+   seen from above, only their shadow shows. They never catch a click. */
+@keyframes nf-cloud-drift {
+  from { translate: calc(-1 * var(--cloud-width)) 0; }
+  to { translate: 100vw 0; }
+}
+
+.nf-clouds {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-clouds);
+  /* Wind blows the same way in every language. */
+  direction: ltr;
+  pointer-events: none;
+}
+
+.nf-cloud {
+  position: absolute;
+  inset-block-start: var(--cloud-top);
+  inset-inline-start: 0;
+  inline-size: var(--cloud-width);
+  opacity: 0.15;
+  animation: nf-cloud-drift var(--cloud-duration) linear var(--cloud-delay) infinite;
+}
+
 /* The old front styles every <section>; ours must stay bare. */
 .nf-stage section {
   border: 0;
@@ -160,6 +186,7 @@
 .nf-fade-in--late { animation-delay: 1.1s; }
 
 @media (prefers-reduced-motion: reduce) {
+  .nf-clouds { display: none; }
   .nf-pin, .nf-stage button { transition: none; }
   .nf-pop-in, .nf-fade-in, .nf-attention, .nf-float { animation: none; }
   .nf-arrive, .nf-arrive.nf-jump, .nf-leap { animation: none; }

@@ -13,4 +13,13 @@ export type CardSize = "mine" | "opponent" | "pile" | "held" | "hand";
 export type PinLayer = "field" | "table" | "cards" | "heads" | "center" | "hud";
 export type PinMotion = { durationS: number; easing: "linear" | "ease-in-out" };
 
-export type IconName = "close" | "back" | "copy" | "leave" | "warning" | "refresh";
+export type IconName =
+  | "close"
+  | "back"
+  | "copy"
+  | "leave"
+  | "warning"
+  | "refresh"
+  | "sound"
+  | "muted"
+  | "sliders";

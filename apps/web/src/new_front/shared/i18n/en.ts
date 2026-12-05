@@ -132,4 +132,10 @@ export const EN = {
   winners: "WINNERS",
   winnerLine: "{name} · {total} pts",
   backToField: "Back to the field",
+  soundOn: "Turn the sound on",
+  soundOff: "Mute the sound",
+  soundSettings: "Sound settings",
+  ambienceVolume: "Ambience",
+  musicVolume: "Music",
+  effectsVolume: "Effects",
 };

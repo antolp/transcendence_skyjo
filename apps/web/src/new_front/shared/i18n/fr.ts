@@ -134,4 +134,10 @@ export const FR: Record<TranslationKey, string> = {
   winners: "VAINQUEURS",
   winnerLine: "{name} · {total} pts",
   backToField: "Retour au pré",
+  soundOn: "Remettre le son",
+  soundOff: "Couper le son",
+  soundSettings: "Réglages du son",
+  ambienceVolume: "Ambiance",
+  musicVolume: "Musique",
+  effectsVolume: "Effets",
 };

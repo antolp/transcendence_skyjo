@@ -7,6 +7,8 @@
   --z-cards: 300;
   --z-heads: 400;
   --z-center: 500;
+  /* Cloud shadows fall on the whole game world, never on the interface above it. */
+  --z-clouds: 550;
   --z-hud: 600;
   --z-brand: 700;
 
