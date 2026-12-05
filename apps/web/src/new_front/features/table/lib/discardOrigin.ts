@@ -3,6 +3,7 @@ import {
   BOARD_COLUMNS,
   CARD_GAP_PX,
   CARD_HEIGHT_RATIO,
+  DISCARD_OFFSET_X_PX,
   MY_CARD_WIDTH_PX,
   OPPONENT_CARD_WIDTH_PX,
 } from "../table.constants";
@@ -33,8 +34,10 @@ export function discardOrigin(
   const before = previousMatch?.public.phase;
   if (before?.kind !== "turn" || before.step !== "resolve-draw" || !previousMatch) return null;
   const now = match.public.phase;
+  const discardX = DISCARD_OFFSET_X_PX * layout.featuredScale;
   if (now.kind === "turn" && now.step === "reveal") {
-    return heldOrigin(history, match.you?.playerId ?? null, layout.featuredScale);
+    const held = heldOrigin(history, layout);
+    return { x: Math.round(held.x - discardX), y: held.y };
   }
   const seat = layout.seats.find(placed => placed.playerId === before.playerId);
   if (!seat) return null;
@@ -42,7 +45,7 @@ export function discardOrigin(
   const placed = findPlacedSlot(match, history);
   const slot = placed ? slotOffset(placed.slotIndex, seat) : { x: 0, y: 0 };
   return {
-    x: Math.round(seat.table.x + slot.x),
+    x: Math.round(seat.table.x + slot.x - discardX),
     y: Math.round(seat.table.y + slot.y - layout.centerY),
   };
 }

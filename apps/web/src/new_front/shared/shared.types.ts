@@ -8,7 +8,7 @@ export type CardFace = SkyjoPublicCard | { kind: "back" } | { kind: "empty" };
 // placed from where it was held.
 export type CardArrival = { kind: "deal" } | { kind: "place"; slotIndex: number } | null;
 
-export type CardSize = "mine" | "opponent" | "pile" | "held";
+export type CardSize = "mine" | "opponent" | "pile" | "held" | "hand";
 
 export type PinLayer = "field" | "table" | "cards" | "heads" | "center" | "hud";
 export type PinMotion = { durationS: number; easing: "linear" | "ease-in-out" };

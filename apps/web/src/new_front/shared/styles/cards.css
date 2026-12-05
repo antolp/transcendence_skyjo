@@ -13,8 +13,9 @@
 .nf-card--mine, .nf-card-grid--mine { --card-width: 50px; }
 .nf-card--opponent, .nf-card-grid--opponent { --card-width: 34px; }
 .nf-card--pile { --card-width: 66px; }
-/* The card in hand is the subject of the turn: it is drawn bigger than the piles. */
-.nf-card--held { --card-width: 88px; }
+/* A card held beside a head: the viewer's own is the subject of the turn, so it is bigger. */
+.nf-card--held { --card-width: 76px; }
+.nf-card--hand { --card-width: 46px; }
 
 .nf-card--removed,
 .nf-card--empty {
@@ -118,20 +119,29 @@ button.nf-card:disabled { cursor: default; }
   animation-delay: calc(var(--deal-start, 1.1s) + var(--deal-rank) * var(--deal-step, 0.03s));
 }
 
-/* Placing: the card put on a slot travels from where it was held (--held-x / --held-y: the
-   viewer's hand, or the pile another player took it from) and lands on the slot. It passes
-   over the other cards. */
-@keyframes nf-place {
-  from { translate: var(--from-x) var(--from-y); scale: 1.6; }
-  to { translate: 0 0; scale: 1; }
+/* Placing: the card stays in the hand of its player while they leap to the slot (nf-carry,
+   same beats as nf-leap: it waits during the crouch, then follows the head), and is then
+   smashed on the slot (nf-smash). --held-x / --held-y: where it was held, from the middle of
+   the board. --carry-x / --carry-y: where the hand is once the player has landed. */
+@keyframes nf-carry {
+  0%, 22% { translate: var(--from-x) var(--from-y); scale: var(--smash-scale); }
+  60% { translate: var(--half-x) var(--half-y); scale: var(--smash-scale); }
+  100% { translate: var(--smash-x) var(--smash-y); scale: var(--smash-scale); }
 }
 
 .nf-card-grid__arrival {
   --from-x: calc(var(--held-x) * var(--deal-side, 1) + var(--to-middle-x));
   --from-y: calc(var(--held-y) + var(--to-middle-y));
+  --smash-x: calc(var(--carry-x) * var(--deal-side, 1));
+  /* Raised above the hand before the blow, and at the size of a card in hand. */
+  --smash-y: calc(var(--carry-y) - 50px);
+  --smash-scale: 1.5;
+  /* Top of the arc, half-way. */
+  --half-x: calc((var(--from-x) + var(--smash-x)) / 2);
+  --half-y: calc((var(--from-y) + var(--carry-y)) / 2 - 40px);
   position: relative;
   z-index: 1;
-  animation: nf-place 0.35s cubic-bezier(0.3, 0, 0.3, 1);
+  animation: nf-carry 0.4s linear, nf-smash 0.3s ease-in 0.4s;
 }
 
 /* The piles and the hand are on the other side of the middle when the page is mirrored. */

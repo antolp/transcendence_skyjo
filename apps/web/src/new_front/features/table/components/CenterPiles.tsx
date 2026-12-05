@@ -8,7 +8,6 @@ import { useDiscardArrival } from "../hooks/useDiscardArrival";
 import { useTurn } from "../hooks/useTurn";
 import { actionTextClass } from "../lib/actionText";
 import { pileCaptions } from "../lib/pileCaptions";
-import { HeldCard } from "./HeldCard";
 import { PileSlot } from "./PileSlot";
 
 type CenterPilesProps = {
@@ -19,17 +18,13 @@ function faceOf(value: number | null | undefined): CardFace {
   return typeof value === "number" ? { kind: "revealed", value } : { kind: "empty" };
 }
 
-// Deck, discard and the card the viewer is holding.
+// Deck and discard. The card a player holds is drawn beside their head (HandCard).
 export function CenterPiles({ match }: CenterPilesProps) {
   const { t } = useTranslation();
   const { turn, sendCommand } = useTurn(match);
   const arrival = useDiscardArrival(match);
 
   const discardFace = faceOf(match.public.discardTop);
-  const heldFace = faceOf(match.you?.drawnCard?.value);
-  const isHolding = heldFace.kind === "revealed";
-  const heldLabel = isHolding ? cardLabel(heldFace, t) : t("noCardInHand");
-  const heldSource = match.you?.drawnCard?.source ?? "deck";
   const captions = pileCaptions(turn);
   const canUseDiscard = turn.canDrawDiscard || turn.canDiscardHeld;
 
@@ -64,9 +59,6 @@ export function CenterPiles({ match }: CenterPilesProps) {
               onClick={useDiscard}
             />
           </div>
-        </PileSlot>
-        <PileSlot caption={t("inHand")}>
-          <HeldCard face={heldFace} label={heldLabel} source={heldSource} />
         </PileSlot>
       </div>
     </div>

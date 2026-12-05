@@ -85,7 +85,15 @@
 }
 
 .nf-character--above { flex-direction: column-reverse; }
-.nf-character--inline { flex-direction: row; }
+.nf-character--before { position: relative; }
+
+/* Name written before the head, out of the flow: the head stays on its point. */
+.nf-character--before > .nf-character__name {
+  position: absolute;
+  inset-inline-end: calc(100% + 6px);
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}
 
 .nf-character__head { display: block; }
 

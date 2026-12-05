@@ -14,17 +14,10 @@
 /* The piles breathe one after the other, like the cards of a board. */
 .nf-pile + .nf-pile { --pulse-index: 2; }
 
-/* A card taken in hand slides in from its pile. The distances are those between the
-   middles of the piles; they follow the scale of the centre and mirror in RTL. */
-@keyframes nf-take {
-  from { translate: calc(var(--take-x) * var(--take-side, 1) * var(--scale, 1)) 0; }
-  to { translate: 0 0; }
-}
-
-.nf-take { animation: nf-take 0.35s ease-out backwards; }
-.nf-take--deck { --take-x: -190px; }
-.nf-take--discard { --take-x: -100px; }
-.nf-take:dir(rtl) { --take-side: -1; }
+/* A held card leans away from the head it stands beside. The lean is its own property
+   (rotate), so it adds to the arrival (translate) and to the float (transform). */
+.nf-hand { rotate: calc(var(--hand-side, 1) * 10deg); }
+.nf-hand:dir(rtl) { rotate: calc(var(--hand-side, 1) * -10deg); }
 
 .nf-hud {
   position: absolute;
@@ -53,8 +46,4 @@
 
   .nf-hud--start { inset-inline-start: 8px; }
   .nf-hud--end { inset-inline-end: 8px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nf-take { animation: none; }
 }

@@ -1,17 +1,13 @@
-import { DECK_OFFSET_X_PX, HAND_OFFSET_X_PX, HAND_OFFSET_Y_PX } from "../table.constants";
-import type { MatchHistory, Point } from "../table.types";
+import type { MatchHistory, Point, TableLayout } from "../table.types";
+import { handPoint } from "./handPoint";
 
-// Where the card a player was just holding stood on screen, in pixels from the middle of
-// the piles. The viewer's card was shown in hand. Another player's card is never shown,
-// so it leaves from the pile it was taken from: the deck if the deck got smaller.
-export function heldOrigin(history: MatchHistory, viewerId: string | null, scale: number): Point {
-  const { previousMatch, olderMatch } = history;
-  const holder = previousMatch?.public.phase;
-  if (holder?.kind === "turn" && holder.playerId === viewerId) {
-    return { x: Math.round(HAND_OFFSET_X_PX * scale), y: Math.round(HAND_OFFSET_Y_PX * scale) };
-  }
-  const countBefore = olderMatch?.public.drawPileCount;
-  const countAfter = previousMatch?.public.drawPileCount;
-  const tookFromDiscard = countBefore !== undefined && countBefore === countAfter;
-  return { x: tookFromDiscard ? 0 : Math.round(DECK_OFFSET_X_PX * scale), y: 0 };
+// Where the card a player was just holding stood: beside that player's head.
+// In pixels from the middle of the centre (the point between the two piles).
+export function heldOrigin(history: MatchHistory, layout: TableLayout): Point {
+  const holder = history.previousMatch?.public.phase;
+  const holderId = holder?.kind === "turn" ? holder.playerId : null;
+  const seat = layout.seats.find(placed => placed.playerId === holderId);
+  if (!seat) return { x: 0, y: 0 };
+  const hand = handPoint(seat);
+  return { x: hand.x, y: hand.y - layout.centerY };
 }

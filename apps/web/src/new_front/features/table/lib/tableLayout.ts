@@ -52,7 +52,7 @@ function featuredSeat(playerId: string, table: Point, scale: number): SeatPlacem
     table,
     head,
     scale,
-    nameSide: "inline",
+    nameSide: "before",
     tableDepth: depthOf(table.y),
     headDepth: depthOf(head.y),
   };

@@ -6,9 +6,9 @@ import { useTableLayout } from "../hooks/useTableLayout";
 import { useTurn } from "../hooks/useTurn";
 import { usePreviousMatch } from "../hooks/usePreviousMatch";
 import { boardVars } from "../lib/boardVars";
-import { heldOrigin } from "../lib/heldOrigin";
 import { boardArrival, findPlacedSlot } from "../lib/placedSlot";
 import { ScoreHud } from "./ScoreHud";
+import { HandCard } from "./HandCard";
 import { SeatTable } from "./SeatTable";
 import "../table.css";
 
@@ -25,10 +25,9 @@ export function TableView({ match, children }: TableViewProps) {
 
   const viewerId = match.you?.playerId ?? null;
   const placed = findPlacedSlot(match, history);
-  const held = heldOrigin(history, viewerId, layout.featuredScale);
   const placedSeats = layout.seats.flatMap((placement, index) => {
     const seat = seats.find(candidate => candidate.playerId === placement.playerId);
-    const vars = boardVars(placement, { layout, seatIndex: index, held });
+    const vars = boardVars(placement, { layout, seatIndex: index });
     const arrival = boardArrival(match, placed, placement.playerId);
     return seat ? [{ seat, placement, board: { vars, arrival } }] : [];
   });
@@ -58,6 +57,7 @@ export function TableView({ match, children }: TableViewProps) {
           {children}
         </div>
       </Pin>
+      <HandCard match={match} layout={layout} />
       <ScoreHud match={match} turn={turn} />
     </>
   );

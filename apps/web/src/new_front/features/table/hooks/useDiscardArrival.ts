@@ -25,7 +25,7 @@ export function useDiscardArrival(match: SkyjoSnapshot): DiscardArrival {
 
   return {
     arrivalKey: `from-${previousMatch.revision}`,
-    className: "nf-arrive",
+    className: "nf-arrive nf-jump",
     style: cssVars({ "from-x": `${origin.x}px`, "from-y": `${origin.y}px` }),
   };
 }

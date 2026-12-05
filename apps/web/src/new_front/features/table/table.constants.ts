@@ -44,12 +44,20 @@ export const PHONE_TOP_BAND_PX = 120;
 export const DEPTH_OFFSET_PX = 500;
 export const DEPTH_STEP_PX = 10;
 
-// Middles of the deck and of the card in hand, measured from the middle of the three
-// piles (before scaling).
-export const DECK_OFFSET_X_PX = -86;
-export const HAND_OFFSET_X_PX = 97;
-// The card in hand is taller than the piles and stands on the same line: its middle is higher.
-export const HAND_OFFSET_Y_PX = -12;
+// Middles of the two piles, measured from the middle of the centre (before scaling).
+export const DECK_OFFSET_X_PX = -43;
+export const DISCARD_OFFSET_X_PX = 43;
+
+// A held card stands beside the holder's head, on the side given by handPoint().
+// Distances from the middle of the head to the middle of the card, before scaling.
+export const MY_HAND_REACH_PX = 100;
+export const HAND_REACH_PX = 86;
+export const HAND_DROP_PX = 14;
+
+// A player who leaps to a slot lands just under it, so that the slot stays visible:
+// distance from the middle of the slot to the middle of the head, before scaling.
+export const MY_LEAP_LANDING_PX = 78;
+export const LEAP_LANDING_PX = 54;
 
 // The sentences that tell the viewer what to do are hidden (still read by screen readers):
 // the breathing cards and the contextual pile names carry the message alone.
