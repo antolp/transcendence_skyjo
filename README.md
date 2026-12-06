@@ -95,9 +95,9 @@ npx prisma generate
 # Ctrl+shift+P -> Restart Typescript Engine 
 ```
 #Team Information
--PO: thantoni
--PM: assabich
--Tech Lead: anle-pag
+-Technical Lead: anle-pag
+-Product Owner: thantoni
+-Project Manager: assabich
 -Developers: hmimouni, thantoni, anle-pag, yansquer, assabich
 
 #Project Management
@@ -142,13 +142,37 @@ and endless discord texts through a dedicated discord channel devided to many su
 **Total** 21 points 
 
 #Individual Contributions
+Each team member contributed to the design, development, and implementation of SKYJO, taking responsibility for different aspects of the project.
+
+## anle-pag - Tech Lead 
+Led the backend development and architecture, including server-side logic, database design and implementation, ORM integration, and Docker/containerization infrastructure helped also with the documentation.
+
+## thantoni - PO
+Designed the visual and interactive gaming experience, including player avatars, sound effects, gameplay animations, and card movements.
+
+## assabich - PM 
+Designed and implemented the website's header, footer, and language selector. Created and translated informational and legal pages, including the Privacy Policy, About the Game, and Terms and Conditions. Contributed to interface translations, including buttons and UI text, and wrote the project README documentation.
+
+## hmimouni - Developer 
+Designed and implemented the advanced search functionality and contributed to the creation and design of visual assets used throughout the application.
+
+## yansquer
 
 #Resources
+- ft_transcendence subject
+- React Documentation : https://react.dev/
+- TypeScript Documentation: https://www.typescriptlang.org/docs/
+- Vite Documentation: https://vite.dev/guide/
+- Socket.IO Documentation: https://socket.io/docs/v4/
+- Prisma Documentation: https://www.prisma.io/docs
+- PostgreSQL Documentation: https://www.postgresql.org/docs/
+- For game inspiration and rules:
+  * https://magilano.com/en/products/skyjo
+  * http://jeuxstrategieter.free.fr/Skyjo_complet.php
+  * https://skyjoo.fr/
 
 **AI Use**
-- For proofreading and translating some texts of the pages.
+- Proofreading and translating some texts of the pages.
 - Assisting with the design of certain visual assets.
-- To add repetitive code lines.
+- Generating repetitive code structures.
 - For explanations and troubleshooting during development.
-
-
