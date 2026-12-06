@@ -1,15 +1,11 @@
-*This project has been created as part of the 42 curriculum by anle-pag, 
-thantoni, assabich, hmimouni, yansquer*
+# Skyjo
 
-#Description
--Project Name: 
-ft_transcendence: Skyjo
-
--Key features:
 Multiplayer Skyjo for 2–8 players, with guest and registered players (only through browser dev console). Express and Socket.IO handle lobbies and matches in memory. PostgreSQL+Prisma store accounts and sessions.
 
-#Instructions
+- [Rules](docs/skyjo-rules.md)
+
 ## First-time setup
+
 ```bash
 cp .env.example .env
 # Edit .env : set POSTGRES_PASSWORD
@@ -17,7 +13,9 @@ docker compose up --build -d
 ```
 Open https://localhost:8080. `docker compose down` shuts down the app.
 
+
 ### Play a game
+
 1. Create a lobby and share its invitation code. Guests enter a username when joining. Tabs in the same browser profile share an identity.
 2. The lobby creator is the administrator and can click **Start match** once at least two players are connected.
 3. Each player reveals any two own cards, server selects the first turn.
@@ -25,6 +23,7 @@ Open https://localhost:8080. `docker compose down` shuts down the app.
 5. After the finisher and the other players' last turns, inspect scores and click **Next round** if the match is not over. Play until a win. The admin can start another match after the previous one finishes.
 
 ### Host-side dev (vite)
+
 The Vite development server is localhost-only.
 Same thing with `POSTGRES_PASSWORD`, except the password placeholder must also be replaced in `DATABASE_URL`. 
 ```
@@ -35,13 +34,16 @@ npm run dev
 db:up script also publish PostgreSQL, see docker-compose.dev.yml
 
 ### TEST public lobby search
+
 With the host-side dev server running, start the demo from the repository root in a second terminal.
 
 ```bash
 NODE_EXTRA_CA_CERTS=.skyjo/tls/cert.pem node apps/server/scripts/demo-lobbies.mjs
 ```
 
+
 ### commands
+
 | Command | Purpose |
 | --- | --- |
 | `npm run dev` | Start the frontend and backend |
@@ -55,6 +57,7 @@ explore prisma :
 `npm exec -w @ft/server -- prisma studio`
 
 When changing the Prisma schema, create a migration with `npm exec -w @ft/server -- prisma migrate dev --name <name>` and commit it. Do not run `docker compose down -v` unless you want to delete the entire database.
+
 ### project files/directories
 
 ```text
@@ -87,6 +90,7 @@ ALLOWED_ORIGINS in .env lists the browser origins allowed to change state over H
 Use the exact scheme, hostname and port of the frontend.
 
 ### misc
+
 to fix VSCode error linter :
 ```
 npm ci
@@ -95,54 +99,3 @@ npm run db:generate
 npx prisma generate
 # Ctrl+shift+P -> Restart Typescript Engine 
 ```
-#Team Information
--PO: thantoni
--PM: assabich
--Tech Lead: anle-pag
--Developers: hmimouni, thantoni, anle-pag, yansquer, assabich
-
-#Project Management
--Project was managed through a ounce to twice a week meeting or call 
-and endless discord texts through a dedicated discord channel devided to many subchannels 
-(front, back, assets, notes, edge cases, ressources...)
--Notes of meetings and discussions as well as all ressources were stored on a Notion folder.
--Code, files, assets were pushed to a group repository on github created by anle-pag.
-
-#Technical Stack
-
-#Database Schema
-
-#Features List
-
-#Modules
-
-**Web**
-- Frontend and backend frameworks (2)
-- Real-time features (2)
-- ORM database (1)
-- Custom-made design system (1)
-
-**Accessibility & Internationalization** 
-- Multiple language support (1)
-- Right-to-left (RTL) language support (1)
-
-**User Management** 
-- Standard user management and authentication (2)
-
-**Gaming & User Experience** 
-- Web-based game (2)
-- Remote players (2)
-- Multiplayer game (2)
-- Game customization options (1)
-- Spectator mode (1)
-
-**Total** 17 points 
-
-#Individual Contributions
-
-#Resources
-
-**AI Use**
-- For proofreading and translating some texts of the pages.
-- For some assets design
-- To add repetitive code lines.
