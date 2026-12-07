@@ -1,0 +1,19 @@
+.nf-settings__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* A link dressed as a wood button. */
+.nf-settings__link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nf-settings__link:active { transform: scale(0.9); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-settings__link { transition: none; }
+}

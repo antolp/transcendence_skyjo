@@ -1,0 +1,119 @@
+/* A page to read. The stage itself never scrolls, so the page scrolls inside it, above the
+   cloud shadows like the rest of the interface. */
+.nf-info {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-hud);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 16px 12px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.nf-info__brand {
+  flex: none;
+  inline-size: min(260px, 60%);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nf-info__brand:hover { transform: translateY(-2px); }
+
+.nf-info__brand img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.nf-info__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+/* The sheet of paper: same ink border and flat shadow as the form fields. */
+.nf-info__paper {
+  box-sizing: border-box;
+  inline-size: min(760px, 100%);
+  padding: 8px 28px 28px;
+  border: 3px solid var(--nf-ink);
+  border-radius: 18px;
+  background: var(--nf-paper);
+  box-shadow: 0 6px 0 var(--nf-ink);
+  color: var(--nf-ink);
+  text-align: start;
+}
+
+.nf-info__title {
+  margin: 0;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--nf-wood-text);
+}
+
+.nf-info__section--2 { margin-block-start: 28px; }
+.nf-info__section--3 { margin-block-start: 18px; }
+
+.nf-info__section--2 > .nf-info__title { font-size: 1.5rem; }
+.nf-info__section--3 > .nf-info__title { font-size: 1.15rem; }
+
+/* A chapter starts under a dashed line, except the first one. */
+.nf-info__section--2 + .nf-info__section--2,
+.nf-info__section--3 + .nf-info__section--2 {
+  padding-block-start: 24px;
+  border-block-start: 3px dashed color-mix(in srgb, var(--nf-wood-text) 35%, transparent);
+}
+
+/* Long text is read in a plain face: the game font is kept for titles. */
+.nf-info__paper p,
+.nf-info__paper li {
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.65;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.nf-info__paper p { margin: 10px 0 0; }
+
+.nf-info__paper ul {
+  margin: 10px 0 0;
+  padding: 0;
+  padding-inline-start: 22px;
+  list-style: disc;
+}
+
+.nf-info__paper li { margin-block-start: 4px; }
+.nf-info__paper li::marker { color: var(--nf-wood-text); }
+
+.nf-info__paper strong { font-weight: 700; }
+
+.nf-info__paper a {
+  color: var(--nf-wood-text);
+  text-decoration: underline;
+}
+
+/* A link dressed as a wood button. */
+.nf-info__back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nf-info__back:active { transform: scale(0.9); }
+
+@media (max-width: 700px) {
+  .nf-info { gap: 14px; }
+  .nf-info__paper { padding: 4px 16px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-info__brand, .nf-info__back { transition: none; }
+}

@@ -1,42 +1,77 @@
-import { useState, type FormEvent } from "react";
-import { usernameSchema } from "@ft/contracts";
-import { TextField } from "../../../shared/components/TextField";
-import { WoodButton } from "../../../shared/components/WoodButton";
+import { useState } from "react";
+import { DEFAULT_AVATAR } from "@ft/contracts";
+import type { AuthMode, PlayerSession } from "../../../server";
+import { Avatar } from "../../../shared/components/Avatar";
+import { OutlinedText } from "../../../shared/components/OutlinedText";
 import { useTranslation } from "../../../shared/hooks/useTranslation";
-import { AvatarShuffle } from "./AvatarShuffle";
+import { AccountPanel, AuthCorner, AuthForm } from "../../account";
+import { GuestNameForm } from "./GuestNameForm";
 import "../join.css";
 
 type JoinPanelProps = {
-  onSubmit: (username: string) => void;
+  session: PlayerSession;
+  guestName: string;
+  onGuestName: (username: string) => void;
+  onPlay: () => void;
+  onSessionChange: () => Promise<void>;
 };
 
-// First screen: the player picks the name shown to the others.
-export function JoinPanel({ onSubmit }: JoinPanelProps) {
+// First screen. A guest picks a name, or logs in or registers; an account sees its profile.
+export function JoinPanel({
+  session,
+  guestName,
+  onGuestName,
+  onPlay,
+  onSessionChange,
+}: JoinPanelProps) {
   const { t } = useTranslation();
-  const [name, setName] = useState("");
-  const [isInvalid, setIsInvalid] = useState(false);
+  const [authMode, setAuthMode] = useState<AuthMode | null>(null);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    // Same schema as the server: what passes here passes there.
-    const result = usernameSchema.safeParse(name);
-    setIsInvalid(!result.success);
-    if (result.success) onSubmit(result.data);
+  // Once signed in the form is over: logging out later must show the guest screen again.
+  async function handleSignedIn() {
+    await onSessionChange();
+    setAuthMode(null);
+  }
+
+  if (session.kind === "account") {
+    return (
+      <div className="nf-join">
+        <AccountPanel profile={session.profile} onPlay={onPlay} onChange={onSessionChange} />
+      </div>
+    );
+  }
+
+  // Signing in turns this guest into an account: without a guest token it cannot.
+  const corner = session.guestToken && <AuthCorner onPick={setAuthMode} />;
+
+  if (authMode) {
+    return (
+      <>
+        {corner}
+        <div className="nf-join">
+          <AuthForm
+            key={authMode}
+            mode={authMode}
+            guestToken={session.guestToken}
+            onSignedIn={handleSignedIn}
+            onBack={() => setAuthMode(null)}
+          />
+        </div>
+      </>
+    );
   }
 
   return (
-    <div className="nf-join">
-      <AvatarShuffle />
-      <form className="nf-join__form" onSubmit={handleSubmit} noValidate>
-        <TextField
-          label={t("usernameLabel")}
-          value={name}
-          onChange={setName}
-          placeholder={t("usernamePlaceholder")}
-          error={isInvalid ? t("usernameInvalid") : undefined}
-        />
-        <WoodButton type="submit" size="lg">{t("play")}</WoodButton>
-      </form>
-    </div>
+    <>
+      {corner}
+      <div className="nf-join">
+        {/* A guest always wears the default head: only an account can pick another. */}
+        <div className="nf-join__head">
+          <Avatar avatarId={DEFAULT_AVATAR} alt="" motion="bob" />
+        </div>
+        <GuestNameForm initialName={guestName} onSubmit={onGuestName} />
+        <OutlinedText size="sm" as="p">{t("guestNotice")}</OutlinedText>
+      </div>
+    </>
   );
 }

@@ -17,6 +17,8 @@
   --nf-white: #ffffff;
   --nf-grass: #bbed46;
   --nf-paper: #fff6de;
+  /* Dark wood of the panels (popups, bubbles). */
+  --nf-wood: #9f603d;
   --nf-wood-text: #703526;
   --nf-wood-alt-text: #5e4126;
   --nf-online: #22a04b;

@@ -3,7 +3,7 @@ import "../styles/text.css";
 
 type OutlinedTextProps = {
   size?: "sm" | "md" | "lg" | "xl";
-  as?: "span" | "p" | "h2";
+  as?: "span" | "p" | "h1" | "h2" | "h3";
   children: ReactNode;
 };
 

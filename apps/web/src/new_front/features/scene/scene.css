@@ -32,6 +32,12 @@
   animation-delay: 0.5s;
 }
 
+/* While the logo is big in the middle, the label takes its place in the corner. */
+.nf-brand__label--corner {
+  inset-block-start: 16px;
+  inset-inline-start: 12px;
+}
+
 .nf-site-bar {
   position: absolute;
   inset-block-start: 8px;
@@ -42,7 +48,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px 14px;
+  gap: 6px 10px;
 }
 
 .nf-site-bar__item {
@@ -53,17 +59,10 @@
   gap: 4px 12px;
 }
 
-.nf-site-bar__link { text-decoration: none; }
-.nf-site-bar__link:hover { text-decoration: underline; }
-
-.nf-site-bar__select {
-  font-family: system-ui, sans-serif;
-  font-size: 0.9rem;
-  color: var(--nf-ink);
-  background: var(--nf-paper);
-  border: 2px solid var(--nf-ink);
-  border-radius: 8px;
-  padding: 2px 6px;
+/* Smaller than the other wooden squares: the bar must not compete with the game. */
+.nf-site-bar .nf-wood-square {
+  inline-size: 42px;
+  block-size: 44px;
 }
 
 .nf-loading {
@@ -126,6 +125,8 @@
     inset-block-start: calc(var(--brand-width) * 0.36 + 8px);
     inset-inline-start: 8px;
   }
+
+  .nf-brand__label--corner { inset-block-start: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

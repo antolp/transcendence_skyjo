@@ -1,0 +1,49 @@
+.nf-account {
+  inline-size: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.nf-account__form {
+  inline-size: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nf-account__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* Top corner, where the logo sits on the other screens: above the sound controls. */
+.nf-account__corner {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  z-index: var(--z-brand);
+  display: flex;
+  gap: 6px;
+}
+
+/* Smaller than the buttons of the page: they must fit above the sound controls. */
+.nf-account__corner .nf-wood {
+  font-size: 1rem;
+  min-block-size: 48px;
+  padding: 0 6px;
+}
+
+.nf-picker {
+  --avatar-size: min(130px, 32vw);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Level with the face rather than the middle of the bobbing head. */
+.nf-picker .nf-wood-square { margin-block-start: calc(var(--avatar-size) * 0.3); }

@@ -28,17 +28,6 @@
   display: grid;
 }
 
-.nf-choice {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding-block: 14px;
-}
-
-.nf-choice__title { font-size: 1.6rem; }
-.nf-choice__hint { font-size: 0.9rem; }
-
 .nf-choose__form,
 .nf-choose__list {
   inline-size: 100%;
@@ -64,16 +53,32 @@
   gap: 6px 18px;
 }
 
-.nf-choose__radio {
-  display: inline-flex;
+/* Tools of the lobby list, on one grid so every control lines up: the search and its
+   refresh button on the first row, then status, order and the "hide full" tick. */
+.nf-choose__filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
   align-items: center;
-  gap: 6px;
-  cursor: pointer;
+  gap: 10px;
 }
 
-.nf-choose__radio input {
-  inline-size: 22px;
-  block-size: 22px;
-  margin: 0;
-  accent-color: var(--nf-wood-text);
+.nf-choose__search {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nf-choose__search > .nf-field { flex: 1; }
+
+.nf-choose__filters .nf-field__input {
+  min-block-size: 48px;
+  font-size: 1rem;
+}
+
+.nf-choose__filters > .nf-check { padding-inline: 4px; }
+
+@media (max-width: 460px) {
+  .nf-choose__filters { grid-template-columns: 1fr 1fr; }
+  .nf-choose__filters > .nf-check { grid-column: 1 / -1; }
 }

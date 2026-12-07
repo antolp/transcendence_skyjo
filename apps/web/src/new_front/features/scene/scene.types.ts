@@ -22,6 +22,8 @@ export type SceneState = {
   username: string;
   match: SkyjoSnapshot | null;
   setGuestName: (name: string) => void;
+  openWelcome: () => void;
+  openLobbyMenu: () => void;
   dismissMatch: () => void;
 };
 

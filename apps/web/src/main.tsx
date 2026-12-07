@@ -5,13 +5,10 @@ import { lobbyCodeSchema } from "@ft/contracts";
 import { App as OldFront } from "./App";
 import "./style.css";
 import { LanguageProvider } from "./context/LanguageContext";
-import { About } from "./front/pages/About";
 import { Home } from "./front/pages/Home";
 import { Leaderboard } from "./front/pages/Leaderboard";
-import { PrivacyPolicy } from "./front/pages/PrivacyPolicy";
 import { Profile } from "./front/pages/Profile";
-import { TermsOfUse } from "./front/pages/TermsOfUse";
-import { App as NewFront } from "./new_front";
+import { App as NewFront, InfoPage } from "./new_front";
 
 const oldFront = import.meta.env.VITE_ENABLE_OLDFRONT === "1"
   && !!matchPath({ path: "/oldfront/*", caseSensitive: true }, window.location.pathname);
@@ -44,9 +41,9 @@ createRoot(element).render(
           {!oldFront && <>
             <Route path="lobby" element={<GameRoute />} />
             <Route caseSensitive path="Home" element={<Home />} />
-            <Route caseSensitive path="About" element={<About />} />
-            <Route caseSensitive path="PrivacyPolicy" element={<PrivacyPolicy />} />
-            <Route caseSensitive path="TermsOfUse" element={<TermsOfUse />} />
+            <Route caseSensitive path="About" element={<InfoPage page="about" />} />
+            <Route caseSensitive path="PrivacyPolicy" element={<InfoPage page="privacy" />} />
+            <Route caseSensitive path="TermsOfUse" element={<InfoPage page="terms" />} />
             <Route caseSensitive path="Profile" element={<Profile />} />
             <Route caseSensitive path="Leaderboard" element={<Leaderboard />} />
             <Route caseSensitive path="leaderboard" element={<Leaderboard />} />

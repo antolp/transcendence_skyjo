@@ -18,8 +18,11 @@ export type IconName =
   | "back"
   | "copy"
   | "leave"
-  | "warning"
   | "refresh"
   | "sound"
   | "muted"
-  | "sliders";
+  | "sliders"
+  | "plus"
+  | "minus"
+  | "previous"
+  | "next";

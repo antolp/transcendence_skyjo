@@ -24,6 +24,3 @@ export const MIN_SEAT_AVATAR_PX = 44;
 
 // Walking from the field to a seat.
 export const SEAT_WALK_S = 1.6;
-
-export const PRIVACY_PATH = "/PrivacyPolicy";
-export const TERMS_PATH = "/TermsOfUse";

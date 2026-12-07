@@ -15,7 +15,7 @@ type ChoosePanelProps = {
   username: string;
   noticeKey: TranslationKey | null;
   onEntered: () => Promise<void>;
-  onRename: () => void;
+  onHome: () => void;
 };
 
 // Second screen: host a game or join one.
@@ -24,7 +24,7 @@ export function ChoosePanel({
   username,
   noticeKey,
   onEntered,
-  onRename,
+  onHome,
 }: ChoosePanelProps) {
   const { t } = useTranslation();
   const { code, mode, chooseMode } = useLobbyEntry();
@@ -51,7 +51,9 @@ export function ChoosePanel({
   return (
     <div className="nf-choose">
       {noticeKey && <Notice tone="info">{t(noticeKey)}</Notice>}
-      {mode === "menu" && <ChooseMenu onPick={chooseMode} onRename={isGuest ? onRename : null} />}
+      {mode === "menu" && (
+        <ChooseMenu onPick={chooseMode} onHome={onHome} />
+      )}
       {mode === "host" && (
         <HostForm
           enter={enter}

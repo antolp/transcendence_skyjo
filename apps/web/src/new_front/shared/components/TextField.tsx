@@ -9,7 +9,11 @@ type TextFieldProps = {
   onChange: (value: string) => void;
   error?: string | undefined;
   placeholder?: string;
+  kind?: "text" | "email" | "search";
   isSecret?: boolean;
+  // A compact field keeps its label for screen readers only: the placeholder must say it.
+  isLabelHidden?: boolean;
+  autoComplete?: string;
 };
 
 export function TextField({
@@ -18,7 +22,10 @@ export function TextField({
   onChange,
   error,
   placeholder,
+  kind = "text",
   isSecret = false,
+  isLabelHidden = false,
+  autoComplete = "off",
 }: TextFieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
@@ -29,16 +36,19 @@ export function TextField({
 
   return (
     <div className="nf-field">
-      <label htmlFor={id}>
-        <OutlinedText size="md">{label}</OutlinedText>
-      </label>
+      {!isLabelHidden && (
+        <label htmlFor={id}>
+          <OutlinedText size="md">{label}</OutlinedText>
+        </label>
+      )}
       <input
         id={id}
         className="nf-field__input"
-        type={isSecret ? "password" : "text"}
+        type={isSecret ? "password" : kind}
         value={value}
         placeholder={placeholder}
-        autoComplete="off"
+        autoComplete={autoComplete}
+        aria-label={isLabelHidden ? label : undefined}
         aria-invalid={error !== undefined}
         aria-describedby={error ? errorId : undefined}
         onChange={handleChange}

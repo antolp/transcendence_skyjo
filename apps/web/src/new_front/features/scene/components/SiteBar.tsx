@@ -1,35 +1,30 @@
 import type { RoomConnection } from "../../../server";
 import { OutlinedText } from "../../../shared/components/OutlinedText";
-import { useTranslation } from "../../../shared/hooks/useTranslation";
 import { LeaveButton } from "../../lobby";
-import { PRIVACY_PATH, TERMS_PATH } from "../scene.constants";
+import { SettingsButton } from "../../settings";
 import { ConnectionBadge } from "./ConnectionBadge";
-import { LanguageSwitch } from "./LanguageSwitch";
 
 type SiteBarProps = {
+  // Who is playing, or null inside a lobby where the characters already say it.
+  identity: string | null;
   connection: RoomConnection | null;
   canLeave: boolean;
 };
 
-// Always on screen: connection state, language, and the two legal pages.
-// During a match it also carries the way out, which the lobby bar holds otherwise.
-// The links open a new tab so a running game is never left by accident.
-export function SiteBar({ connection, canLeave }: SiteBarProps) {
-  const { t } = useTranslation();
-
+// Always on screen: who is playing, connection state, the way out of a lobby and the
+// settings. The two buttons close the bar, so they never move: the texts before them
+// are the only part that changes width.
+export function SiteBar({ identity, connection, canLeave }: SiteBarProps) {
   return (
     <div className="nf-site-bar">
-      {canLeave && <LeaveButton />}
+      {identity && (
+        <span className="nf-site-bar__item">
+          <OutlinedText size="sm"><bdi>{identity}</bdi></OutlinedText>
+        </span>
+      )}
       {connection && <ConnectionBadge connection={connection} />}
-      <LanguageSwitch />
-      <nav className="nf-site-bar__item" aria-label={t("legalLinks")}>
-        <a className="nf-site-bar__link" href={PRIVACY_PATH} target="_blank" rel="noreferrer">
-          <OutlinedText size="sm">{t("privacy")}</OutlinedText>
-        </a>
-        <a className="nf-site-bar__link" href={TERMS_PATH} target="_blank" rel="noreferrer">
-          <OutlinedText size="sm">{t("terms")}</OutlinedText>
-        </a>
-      </nav>
+      {canLeave && <LeaveButton />}
+      <SettingsButton />
     </div>
   );
 }

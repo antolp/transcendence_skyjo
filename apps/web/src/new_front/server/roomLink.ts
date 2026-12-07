@@ -151,16 +151,19 @@ export function openRoomLink(
 }
 
 // Runs one request for this room and reports its failure instead of throwing.
+// Answers whether the request succeeded.
 export async function performRoomRequest(
   link: RoomLink,
   work: (link: RoomLink) => Promise<unknown>,
-): Promise<void> {
+): Promise<boolean> {
   try {
     await work(link);
     link.handlers.onError(null);
+    return true;
   } catch (cause) {
-    if (link.abort.signal.aborted) return;
+    if (link.abort.signal.aborted) return false;
     reportFailure(link, cause);
     void refreshRoom(link);
+    return false;
   }
 }

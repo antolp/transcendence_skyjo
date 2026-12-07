@@ -42,3 +42,20 @@
 }
 
 .nf-status-dot--on { background: var(--nf-online); }
+
+select.nf-field__input { cursor: pointer; }
+
+/* A tick box or radio button with its text beside it. */
+.nf-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.nf-check input {
+  inline-size: 22px;
+  block-size: 22px;
+  margin: 0;
+  accent-color: var(--nf-wood-text);
+}

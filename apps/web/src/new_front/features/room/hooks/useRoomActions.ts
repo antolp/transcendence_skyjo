@@ -5,6 +5,7 @@ import {
   commandRequest,
   kickRequest,
   leaveRequest,
+  optionsRequest,
   startRequest,
   type RoomRequest,
 } from "../lib/roomRequests";
@@ -17,12 +18,13 @@ export function useRoomActions(
 ): RoomActions {
   const [isBusy, setIsBusy] = useState(false);
 
-  async function run(request: RoomRequest): Promise<void> {
+  async function run(request: RoomRequest): Promise<boolean> {
     const link = linkRef.current;
-    if (!link || isBusy) return;
+    if (!link || isBusy) return false;
     setIsBusy(true);
-    await performRoomRequest(link, request);
+    const hasSucceeded = await performRoomRequest(link, request);
     setIsBusy(false);
+    return hasSucceeded;
   }
 
   function sendCommand(command: SkyjoCommand) {
@@ -33,6 +35,7 @@ export function useRoomActions(
     isBusy,
     kick: playerId => void run(kickRequest(playerId)),
     start: () => void run(startRequest()),
+    saveOptions: options => run(optionsRequest(options)),
     leave: () => void run(leaveRequest()),
     sendCommand,
   };

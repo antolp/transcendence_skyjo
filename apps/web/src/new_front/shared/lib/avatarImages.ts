@@ -16,3 +16,8 @@ export const AVATAR_IMAGES: Readonly<Record<AvatarId, string>> = {
   pigeon,
   pinkPanda: pink,
 };
+
+// The heads offered in a gallery: one per drawing, so the blue panda is left out.
+export const AVATAR_CHOICES: readonly AvatarId[] = [
+  "panda", "fox", "frog", "pinkPanda", "pigeon", "monkey",
+];

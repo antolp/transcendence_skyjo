@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Icon } from "./Icon";
 import { OutlinedText } from "./OutlinedText";
 import "../styles/forms.css";
 
@@ -9,13 +8,10 @@ type NoticeProps = {
   children: ReactNode;
 };
 
-// A short message announced to screen readers. Errors add an icon, not only a colour.
+// A short message announced to screen readers: plain text only, errors interrupt.
 export function Notice({ tone, id, children }: NoticeProps) {
-  const isError = tone === "error";
-
   return (
-    <p id={id} className="nf-notice" role={isError ? "alert" : "status"}>
-      {isError && <Icon name="warning" />}
+    <p id={id} className="nf-notice" role={tone === "error" ? "alert" : "status"}>
       <OutlinedText size="sm">{children}</OutlinedText>
     </p>
   );

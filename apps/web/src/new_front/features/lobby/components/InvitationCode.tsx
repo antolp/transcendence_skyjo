@@ -33,20 +33,22 @@ export function InvitationCode({ code }: InvitationCodeProps) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-1">
-      <div className="flex items-center gap-2">
-        <OutlinedText size="lg">
-          <bdi dir="ltr">{t("invitationCode", { code })}</bdi>
-        </OutlinedText>
-        <SquareButton
-          icon="copy"
-          label={t("copyCode")}
-          variant="alt"
-          onClick={() => void handleCopy()}
-        />
-      </div>
-      {copyState === "copied" && <Notice tone="info">{t("codeCopied")}</Notice>}
-      {copyState === "failed" && <Notice tone="error">{t("codeNotCopied")}</Notice>}
+    <div className="nf-invitation">
+      <OutlinedText size="lg">
+        <bdi dir="ltr">{t("invitationCode", { code })}</bdi>
+      </OutlinedText>
+      <SquareButton
+        icon="copy"
+        label={t("copyCode")}
+        variant="alt"
+        onClick={() => void handleCopy()}
+      />
+      {copyState !== "idle" && (
+        <div className="nf-invitation__notice">
+          {copyState === "copied" && <Notice tone="info">{t("codeCopied")}</Notice>}
+          {copyState === "failed" && <Notice tone="error">{t("codeNotCopied")}</Notice>}
+        </div>
+      )}
     </div>
   );
 }

@@ -25,7 +25,7 @@ export { useSession } from "../../account/useSession";
 export type { BrowserSession } from "../../account/useSession";
 export { useDirection, useLanguage } from "../../context/LanguageContext";
 export type { Direction } from "../../context/LanguageContext";
-export type { Language } from "../../context/translations";
+export type { Language, TranslationKey as SiteTextKey } from "../../context/translations";
 export { joinLobbyChannel, openLobbySocket, sendGameCommand } from "./lobbySocket";
 export type { LobbySocket } from "./lobbySocket";
 export { closeRoomLink, openRoomLink, performRoomRequest, refreshRoom } from "./roomLink";

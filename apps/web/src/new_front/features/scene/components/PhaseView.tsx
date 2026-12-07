@@ -23,7 +23,15 @@ export function PhaseView({ scene }: PhaseViewProps) {
         <LoadingNotice hasFailed={browser.error !== ""} onRetry={() => void browser.refresh()} />
       );
     case "join":
-      return <JoinPanel onSubmit={scene.setGuestName} />;
+      return session && (
+        <JoinPanel
+          session={session}
+          guestName={scene.username}
+          onGuestName={scene.setGuestName}
+          onPlay={scene.openLobbyMenu}
+          onSessionChange={browser.changed}
+        />
+      );
     case "choose":
       return session && (
         <ChoosePanel
@@ -31,7 +39,7 @@ export function PhaseView({ scene }: PhaseViewProps) {
           username={scene.username}
           noticeKey={exitNoticeKey(room.lastExit?.reason)}
           onEntered={browser.changed}
-          onRename={() => scene.setGuestName("")}
+          onHome={scene.openWelcome}
         />
       );
     case "lobby":

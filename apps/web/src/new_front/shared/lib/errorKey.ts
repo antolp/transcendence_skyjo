@@ -11,6 +11,13 @@ const ERROR_KEYS: Readonly<Record<string, TranslationKey>> = {
   DECK_TOO_SMALL: "errorDeckTooSmall",
   ILLEGAL_MOVE: "errorIllegalMove",
   STALE_REVISION: "errorStale",
+  ACCOUNT_TAKEN: "errorAccountTaken",
+  INVALID_CREDENTIALS: "errorInvalidCredentials",
+  TOO_MANY_ATTEMPTS: "errorTooManyAttempts",
+  ALREADY_SIGNED_IN: "errorAlreadySignedIn",
+  STALE_SETTINGS: "errorStaleSettings",
+  MATCH_IN_PROGRESS: "errorMatchInProgress",
+  FORBIDDEN: "errorForbidden",
 };
 
 // The server answers in English only: its error code picks our translated sentence.

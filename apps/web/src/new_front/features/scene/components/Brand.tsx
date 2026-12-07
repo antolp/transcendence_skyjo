@@ -21,7 +21,7 @@ export function Brand({ isCentered, label }: BrandProps) {
         <img src={titleImage} alt={t("brandAlt")} />
       </h1>
       {label && (
-        <div className="nf-brand__label nf-fade-in">
+        <div className={`nf-brand__label nf-fade-in ${isCentered ? "nf-brand__label--corner" : ""}`}>
           <OutlinedText size="md">{label}</OutlinedText>
         </div>
       )}

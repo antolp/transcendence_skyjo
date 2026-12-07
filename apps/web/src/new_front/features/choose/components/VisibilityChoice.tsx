@@ -21,7 +21,7 @@ export function VisibilityChoice({ value, onChange }: VisibilityChoiceProps) {
     <fieldset className="nf-choose__fieldset">
       <legend><OutlinedText size="md">{t("visibilityLabel")}</OutlinedText></legend>
       {OPTIONS.map(option => (
-        <label key={option.visibility} className="nf-choose__radio">
+        <label key={option.visibility} className="nf-check">
           <input
             type="radio"
             name="visibility"

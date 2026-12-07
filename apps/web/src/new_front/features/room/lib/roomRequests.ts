@@ -1,9 +1,10 @@
-import type { SkyjoCommand, SkyjoSnapshot } from "@ft/contracts";
+import type { SkyjoCommand, SkyjoSnapshot, UpdateLobbyOptions } from "@ft/contracts";
 import {
   kickPlayer,
   leaveLobby,
   LobbyApiError,
   refreshRoom,
+  saveLobbyOptions,
   sendGameCommand,
   startMatch,
   type RoomLink,
@@ -21,6 +22,14 @@ export function kickRequest(playerId: string): RoomRequest {
 export function startRequest(): RoomRequest {
   return async link => {
     await startMatch(link.membership, link.guestToken);
+    await refreshRoom(link);
+  };
+}
+
+// The revision in the options proves they were edited from the settings the server still has.
+export function optionsRequest(options: UpdateLobbyOptions): RoomRequest {
+  return async link => {
+    await saveLobbyOptions(link.membership, link.guestToken, options);
     await refreshRoom(link);
   };
 }

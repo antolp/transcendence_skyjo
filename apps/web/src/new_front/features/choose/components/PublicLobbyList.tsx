@@ -1,36 +1,42 @@
+import { useState } from "react";
 import { ROOM_CAPACITY, type LobbyMetadata } from "@ft/contracts";
 import { Notice } from "../../../shared/components/Notice";
 import { OutlinedText } from "../../../shared/components/OutlinedText";
-import { SquareButton } from "../../../shared/components/SquareButton";
 import { WoodButton } from "../../../shared/components/WoodButton";
 import { useTranslation } from "../../../shared/hooks/useTranslation";
+import { DEFAULT_LOBBY_SEARCH, STATUS_KEYS } from "../choose.constants";
 import { usePublicLobbies } from "../hooks/usePublicLobbies";
+import { isFull, searchLobbies } from "../lib/lobbySearch";
+import { LobbyFilters } from "./LobbyFilters";
 
 type PublicLobbyListProps = {
   isDisabled: boolean;
   onPick: (lobby: LobbyMetadata) => void;
 };
 
-// Open public lobbies: one tap joins.
+// Open public lobbies, searched and sorted as the player asks: one tap joins.
 export function PublicLobbyList({ isDisabled, onPick }: PublicLobbyListProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { lobbies, status, reload } = usePublicLobbies();
+  const [search, setSearch] = useState(DEFAULT_LOBBY_SEARCH);
 
-  const isEmpty = status === "ready" && lobbies.length === 0;
+  const matches = searchLobbies(lobbies, search, language);
+  const isReady = status === "ready";
 
   return (
     <section className="nf-choose__list" aria-busy={status === "loading"}>
-      <div className="nf-choose__actions">
-        <OutlinedText size="md" as="h2">{t("publicLobbies")}</OutlinedText>
-        <SquareButton icon="refresh" label={t("refreshLobbies")} variant="alt" onClick={reload} />
-      </div>
-      {isEmpty && <Notice tone="info">{t("noPublicLobbies")}</Notice>}
+      <OutlinedText size="md" as="h2">{t("publicLobbies")}</OutlinedText>
+      <LobbyFilters search={search} onChange={setSearch} onRefresh={reload} />
+      {isReady && lobbies.length === 0 && <Notice tone="info">{t("noPublicLobbies")}</Notice>}
+      {isReady && lobbies.length > 0 && matches.length === 0 && (
+        <Notice tone="info">{t("noMatchingLobbies")}</Notice>
+      )}
       {status === "failed" && <Notice tone="error">{t("errorGeneric")}</Notice>}
-      {lobbies.map(lobby => (
+      {matches.map(lobby => (
         <WoodButton
           key={lobby.roomId}
           variant="alt"
-          isDisabled={isDisabled || lobby.playerCount >= ROOM_CAPACITY}
+          isDisabled={isDisabled || isFull(lobby)}
           onClick={() => onPick(lobby)}
         >
           <bdi>
@@ -38,6 +44,7 @@ export function PublicLobbyList({ isDisabled, onPick }: PublicLobbyListProps) {
               name: lobby.name,
               count: lobby.playerCount,
               capacity: ROOM_CAPACITY,
+              status: t(STATUS_KEYS[lobby.matchStatus]),
             })}
           </bdi>
         </WoodButton>

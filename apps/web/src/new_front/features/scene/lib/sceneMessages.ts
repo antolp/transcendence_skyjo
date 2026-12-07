@@ -1,14 +1,15 @@
 import type { RoomExit } from "../../../server";
+import type { Translate } from "../../../shared/hooks/useTranslation";
 import type { TranslationKey } from "../../../shared/i18n/translations";
 import { phaseMessage, type Message } from "../../table";
 import type { SceneState } from "../scene.types";
 
-// The short label next to the logo, or null when the screen needs none.
+// The short label of the screen, in the top corner: every screen has one.
 export function sceneLabel(scene: SceneState): Message | null {
   switch (scene.phase) {
     case "loading":
     case "join":
-      return null;
+      return { key: "phaseJoin" };
     case "choose":
       return { key: "phaseChoose" };
     case "lobby":
@@ -18,6 +19,14 @@ export function sceneLabel(scene: SceneState): Message | null {
     case "match-end":
       return scene.match ? phaseMessage(scene.match) : null;
   }
+}
+
+// Who is playing, for the corner of the screen: a guest, or the name of the account.
+// Null while loading, and inside a lobby where the characters already say it.
+export function sceneIdentity(scene: SceneState, t: Translate): string | null {
+  const session = scene.browser.session;
+  if (!session || scene.isInRoom) return null;
+  return session.kind === "guest" ? t("guestTag") : session.profile.username;
 }
 
 // What to tell a player who has just lost a seat. Leaving on purpose needs no message.
