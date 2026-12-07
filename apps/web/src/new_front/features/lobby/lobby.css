@@ -1,0 +1,21 @@
+.nf-lobby-bar {
+  position: absolute;
+  inset-block-end: 20px;
+  inset-inline: 0;
+  margin-inline: auto;
+  z-index: var(--z-hud);
+  box-sizing: border-box;
+  inline-size: min(900px, calc(100% - 32px));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.nf-lobby-bar__info {
+  flex: 1 1 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

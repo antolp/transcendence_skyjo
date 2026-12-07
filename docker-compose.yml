@@ -3,6 +3,8 @@ services:
     build:
       context: .
       target: web
+      args:
+        VITE_ENABLE_OLDFRONT: "${VITE_ENABLE_OLDFRONT:-0}"
     restart: unless-stopped
     ports:
       - "${WEB_PORT:-8080}:443"

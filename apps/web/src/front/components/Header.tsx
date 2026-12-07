@@ -1,16 +1,18 @@
 
+import { useHref } from "react-router-dom";
 import { LanguageSelector } from "./LanguageSelector";
 import { useLanguage } from "../../context/LanguageContext";
 
 export function Header() {
   const { t } = useLanguage();
+  const gameHref = useHref("/");
   return (
     <header className="w-full border-b border-gray-200 bg-white shadow-sm">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
 
         {/* Logo */}
         <a
-          href="/"
+          href={gameHref}
           className="text-2xl font-bold text-purple-700"
         >
           Skyjo
@@ -25,7 +27,7 @@ export function Header() {
             {t("home")}
           </a>
           <a
-            href="/"
+            href={gameHref}
             className="text-gray-700 transition hover:text-purple-700"
           >
             {t("game")}

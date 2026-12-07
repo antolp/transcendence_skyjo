@@ -13,6 +13,7 @@ COPY tsconfig.base.json ./
 COPY packages/contracts packages/contracts
 COPY apps/server apps/server
 COPY apps/web apps/web
+ARG VITE_ENABLE_OLDFRONT=0
 RUN npm run build
 
 FROM workspace AS server

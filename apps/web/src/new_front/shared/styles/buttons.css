@@ -1,0 +1,63 @@
+.nf-wood,
+.nf-wood-square {
+  background: none;
+  border-style: solid;
+  box-sizing: border-box;
+  color: var(--nf-wood-text);
+  font-family: var(--nf-font);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.nf-wood {
+  border-width: 12px 18px 17px;
+  border-image: url("../../assets/ui/wood_plank.svg") 24 36 34 36 fill / 12px 18px 17px stretch;
+  font-size: 1.25rem;
+  padding: 0 14px;
+  min-block-size: 56px;
+}
+
+.nf-wood--lg {
+  font-size: 1.5rem;
+  min-block-size: 64px;
+}
+
+.nf-wood--alt {
+  border-image-source: url("../../assets/ui/wood_plank_alt.svg");
+  color: var(--nf-wood-alt-text);
+}
+
+.nf-wood-square {
+  border-width: 10px 11px 13px;
+  border-image: url("../../assets/ui/wood_square.svg") 20 22 26 22 fill / 10px 11px 13px stretch;
+  inline-size: 52px;
+  block-size: 55px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nf-wood-square--alt {
+  border-image-source: url("../../assets/ui/wood_square_alt.svg");
+  color: var(--nf-wood-alt-text);
+}
+
+.nf-wood:hover,
+.nf-wood-square:hover { transform: translateY(-2px); }
+
+.nf-wood:disabled,
+.nf-wood-square:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+  transform: none;
+}
+
+.nf-icon {
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  flex: none;
+}
+
+/* Arrows point the other way when the reading direction is mirrored. */
+.nf-icon--mirrored:dir(rtl) { transform: scaleX(-1); }

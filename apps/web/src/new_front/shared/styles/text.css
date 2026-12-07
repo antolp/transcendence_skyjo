@@ -1,0 +1,15 @@
+.nf-text {
+  color: var(--nf-white);
+  -webkit-text-stroke: var(--stroke) var(--nf-ink);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 var(--drop) 0 var(--nf-ink));
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  margin: 0;
+  font-weight: 400;
+}
+
+.nf-text--sm { font-size: 0.9rem; --stroke: 4px; --drop: 2px; }
+.nf-text--md { font-size: 1.1rem; --stroke: 5px; --drop: 3px; }
+.nf-text--lg { font-size: clamp(1.15rem, 3.4vw, 1.4rem); --stroke: 6px; --drop: 4px; }
+.nf-text--xl { font-size: clamp(1.4rem, 5vw, 2rem); --stroke: 8px; --drop: 6px; }

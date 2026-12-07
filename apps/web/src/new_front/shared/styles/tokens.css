@@ -1,0 +1,27 @@
+@import url("https://fonts.googleapis.com/css2?family=Lilita+One&display=swap");
+
+:root {
+  /* Layers, back to front. Table layers add a 0-99 depth: lower on screen = in front. */
+  --z-field: 100;
+  --z-table: 200;
+  --z-cards: 300;
+  --z-heads: 400;
+  --z-center: 500;
+  --z-hud: 600;
+  --z-brand: 700;
+
+  --nf-font: "Lilita One", system-ui, sans-serif;
+  --nf-ink: #19111c;
+  --nf-white: #ffffff;
+  --nf-grass: #bbed46;
+  --nf-paper: #fff6de;
+  --nf-wood-text: #703526;
+  --nf-wood-alt-text: #5e4126;
+  --nf-online: #22a04b;
+  --nf-offline: #9aa3b2;
+  --nf-focus: #2563eb;
+}
+
+body {
+  margin: 0;
+}

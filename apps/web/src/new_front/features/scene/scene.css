@@ -1,0 +1,125 @@
+.nf-brand__title {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-start: 8px;
+  z-index: var(--z-brand);
+  margin: 0;
+  inline-size: var(--brand-width);
+  line-height: 1;
+  transform-origin: top left;
+  transform: translate(var(--brand-x), var(--brand-y)) scale(var(--brand-scale));
+  transition: transform 0.9s ease;
+  pointer-events: none;
+}
+
+/* Mirrored: the corner is the top right one, so the move to the centre goes the other way. */
+.nf-brand__title:dir(rtl) {
+  transform-origin: top right;
+  transform: translate(calc(-1 * var(--brand-x)), var(--brand-y)) scale(var(--brand-scale));
+}
+
+.nf-brand__title img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.nf-brand__label {
+  position: absolute;
+  inset-block-start: 24px;
+  inset-inline-start: calc(var(--brand-width) + 20px);
+  z-index: var(--z-brand);
+  animation-delay: 0.5s;
+}
+
+.nf-site-bar {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  z-index: var(--z-brand);
+  max-inline-size: 55%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 14px;
+}
+
+.nf-site-bar__item {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 12px;
+}
+
+.nf-site-bar__link { text-decoration: none; }
+.nf-site-bar__link:hover { text-decoration: underline; }
+
+.nf-site-bar__select {
+  font-family: system-ui, sans-serif;
+  font-size: 0.9rem;
+  color: var(--nf-ink);
+  background: var(--nf-paper);
+  border: 2px solid var(--nf-ink);
+  border-radius: 8px;
+  padding: 2px 6px;
+}
+
+.nf-loading {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline: 0;
+  z-index: var(--z-hud);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.nf-character {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.nf-character--above { flex-direction: column-reverse; }
+.nf-character--inline { flex-direction: row; }
+
+.nf-character__head { display: block; }
+
+.nf-character__pick {
+  padding: 2px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.nf-character__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .nf-site-bar {
+    inset-block-start: 4px;
+    max-inline-size: 64%;
+    gap: 2px 8px;
+  }
+
+  .nf-site-bar__item { gap: 2px 8px; }
+
+  /* No room beside the logo on a phone: the label goes under it. */
+  .nf-brand__label {
+    inset-block-start: calc(var(--brand-width) * 0.36 + 8px);
+    inset-inline-start: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-brand__title { transition: none; }
+}
