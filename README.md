@@ -1,5 +1,3 @@
-# ft_transcendence – Jojo's Sky
-
 *This project has been created as part of the 42 curriculum by anle-pag, thantoni, assabich, hmimouni, and yansquer.*
 
 ## Description
@@ -300,10 +298,6 @@ erDiagram
 - Multiple language support (1)
 - Right-to-left (RTL) language support (1)
 
-### User Management
-
-- Standard user management and authentication (2)
-
 ### Artificial Intelligence
 
 - AI opponent (2)
@@ -316,7 +310,7 @@ erDiagram
 - Game customization options (1)
 - Spectator mode (1)
 
-**Total: 21 points**
+**Total: 19 points**
 
 ## Team Information
 
@@ -357,6 +351,10 @@ Designed and implemented the website's header, footer, and language selector. Cr
 #### hmimouni – Developer
 
 Designed and implemented the advanced search functionality and contributed to the creation and design of visual assets used throughout the application.
+
+#### yansquer – Developer
+
+Did the AI bots. (should add more here)
 
 ## Resources
 
