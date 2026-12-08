@@ -24,7 +24,7 @@ export function ScoreHud({ match, turn }: ScoreHudProps) {
   return (
     <>
       <div className="nf-hud nf-hud--start">
-        {me && <OutlinedText size="md">{t("hudTotal", { total: me.totalScore })}</OutlinedText>}
+        {me && <OutlinedText size="md">{t("hudTotal", { total: me.currentTotal })}</OutlinedText>}
         <span className={actionTextClass(turn, "")}>
           <OutlinedText size="sm">{t(turn.hint.key, turn.hint.values)}</OutlinedText>
         </span>

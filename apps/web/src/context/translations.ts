@@ -66,7 +66,7 @@ export const translations = {
         lobby: "Lobby",
         about: "About the game",
         privacy: "Privacy Policy",
-        terms: "Terms of Use",
+        terms: "Terms of Service",
         back: "Back to Lobby",
         home: "Home",
         board: "Leaderboard",
@@ -83,10 +83,10 @@ export const translations = {
         pp5: "Data Security",
         pp6: "Your Rights and Requests",
         pp7: "Changes to This Policy",
-        pp1p: `Skyjo is an online card game developed as part of an educational and evaluation project ft_transcendence by students at 42 Paris.
+        pp1p: `Jojo's Sky is an online card game developed as part of an educational and evaluation project ft_transcendence by students at 42 Paris.
 The platform allows users to play the Skyjo card game online with other users through their registered accounts.
 This Privacy Policy explains what information is collected and processed by the web application, who can access it, how long it is retained and what rights users have regarding their personal data.`,
-        pp21p: `When you register, Skyjo collects the following information:
+        pp21p: `When you register, Jojo's Sky collects the following information:
 - Display name (username).
 - Email address.
 - Password.
@@ -101,28 +101,17 @@ Passwords are not stored in plain text.`,
         pp22p: `Skyjo also stores information related to your gaming activity, including:
 - Game history.
 - Game results and scores.
-- Player statistics.
-- XP (experience points).
-- Ranking information.
-- Tournament-related results.
-This information is used to calculate your ranking, track your progress and display relevant statistics during tournaments.
-Other players may be able to see your display name, XP and online status when using the platform.`,
-        pp3p: `We retain personal data only for as long as necessary for the purposes described in this policy, subject to applicable legal and security requirements.
+Other players may be able to see your display name and online status when using the platform.`,
+
+pp3p: `We retain personal data only for as long as necessary for the purposes described in this policy, subject to applicable legal and security requirements.
 The following retention periods apply under the service's standard configuration:
-- **Local backups and preferences:** Local backups and preferences remain stored until they are replaced or the local storage is cleared. Statistical preferences are requested again after 180 days.
-- **Game rooms:** Game rooms are automatically deleted after 24 hours of inactivity.
-- **Accounts and rankings:** Profile information, user entitlements and results required for rankings are retained to allow users to resume playing. They remain stored until deletion is requested, subject to any records required for security purposes or legal obligations.
-- **Statistical event queue:** Server-side statistical events expire after a maximum of seven days.
-- **Collected statistics and replays:** Statistics already received and game replays are retained according to the periods configured by our service providers. You may contact the email below to obtain information about these retention periods and request deletion where the data can be associated with your visit.
-- **Purchase records:** Proof of purchase is retained for as long as necessary to restore user entitlements or process refunds.
-- **Advertising data:** Advertising data processed by Google is subject to the retention periods described in Google's own policies.`,
-        pp4p: `Your personal information is handled by the Skyjo platform and may be processed by the technical service providers necessary to operate the application.
+- **Account authentication and session duration:** Account sessions remain valid for 14 days after the user's last activity on the website. Each time the user accesses the website while authenticated, the session expiration period is extended by another 14 days. If the user does not access the website for 14 consecutive days, their session expires automatically and they must log in again.
+`,
+        pp4p: `Your personal information is handled by the Jojo's Sky platform and may be processed by the technical service providers necessary to operate the application.
 
 Certain information is visible to other players, including:
 - Your display name.
-- Your XP.
 - Your online status.
-- Your ranking and relevant tournament statistics.
 Your password and private account credentials are not displayed to other players.
 We do not claim that all information is publicly accessible. Access depends on the functionality of the platform and the purpose of the processing.`,
         pp5p: `We take appropriate technical and organizational measures to protect user information against unauthorized access, alteration, disclosure or destruction.
@@ -156,7 +145,7 @@ https://www.cnil.fr/fr/plaintes`,
         ts8: `Changes to These Terms`,
         ts9: `Governing Law`,
         ts10: `Contact`,
-        ts1p: `Welcome to our online gaming platform Skyjo!
+        ts1p: `Welcome to our online gaming platform Jojo's Sky!
 
 These Terms of Service govern your access to and use of our website, including its features, games and online multiplayer services.
 
@@ -214,7 +203,7 @@ Continued use of the platform after changes take effect constitutes acceptance o
         Any disputes shall be handled by the competent courts in accordance with applicable law.`,
         ts10p: `If you have any questions regarding these Terms of Service, please contact us:
 
-**Email: ft_skyjo@42.fr**`,
+**Email: Jojo's_Sky@42.fr**`,
 
         a1: `Game Inspiration`,
         a1p: `This game is inspired by the card game Skyjo [skiʒo], a German card game released in 2015. It was designed by Alexander Bernhardt and is published by his own publishing company, Magilano. The game is played by 2 to 8 players, aged 8 and above. A game lasts between 15 and 45 minutes.`,
@@ -355,78 +344,77 @@ Example: Player A reveals all their cards and ends the round. At the end of the 
         update: "Mis à jour : 15 Novembre 2026",
 
         // Politique de confidentialité
-        pp1: "À propos de cette politique",
-        pp2: "Informations collectées",
-        pp21: "Informations relatives aux comptes et aux utilisateurs",
-        pp22: "Historique des parties et statistiques",
-        pp3: "Durées de conservation des données",
-        pp4: "Partage et accès aux données",
-        pp5: "Sécurité des données",
-        pp6: "Vos droits et demandes",
-        pp7: "Modifications de cette politique",
-        pp1p: `Skyjo est un jeu de cartes en ligne développé dans le cadre duprojet ft_transcendence, un projet pédagogique et d'évaluation réalisé par des étudiants de l'école 42 Paris.
-La plateforme permet aux utilisateurs de jouer au jeu de cartes Skyjo en ligne avec d'autres joueurs à l'aide de leur compte utilisateur.
-La présente Politique de confidentialité explique quelles informations sont collectées et traitées par l'application web, qui peut y accéder, combien de temps elles sont conservées et quels sont les droits des utilisateurs concernant leurs données personnelles.`,
-        pp21p: `Lors de votre inscription, Skyjo collecte les informations suivantes :
-- Votre pseudonyme.
-- Votre adresse e-mail.
-- Votre mot de passe.
-Ces informations sont obligatoires pour créer un compte.
-L'application conserve :
+
+pp1: "À propos de cette politique",
+pp2: "Données collectées",
+pp21: "Informations du compte et de l'utilisateur",
+pp22: "Historique et statistiques des parties",
+pp3: "Conservation des données",
+pp4: "Partage et accès aux données",
+pp5: "Sécurité des données",
+pp6: "Vos droits et demandes",
+pp7: "Modifications de cette politique",
+
+pp1p: `Jojo's Sky est un jeu de cartes en ligne développé dans le cadre du projet pédagogique et d'évaluation ft_transcendence par des étudiants de 42 Paris.
+La plateforme permet aux utilisateurs de jouer en ligne au jeu de cartes Skyjo avec d'autres utilisateurs à l'aide de leurs comptes enregistrés.
+Cette politique de confidentialité explique quelles informations sont collectées et traitées par l'application web, qui peut y accéder, combien de temps elles sont conservées et quels sont les droits des utilisateurs concernant leurs données personnelles.`,
+
+pp21p: `Lors de votre inscription, Jojo's Sky collecte les informations suivantes :
+- Nom d'affichage (pseudo).
+- Adresse e-mail.
+- Mot de passe.
+Ces informations sont nécessaires à la création d'un compte.
+L'application enregistre :
 - Votre identifiant de compte.
-- Votre pseudonyme.
+- Votre nom d'affichage.
 - Votre adresse e-mail.
 - Les dates de création et de mise à jour de votre compte.
-- Une empreinte cryptographique de votre mot de passe (hash).
-Les mots de passe ne sont pas stockés en clair.`,
-        pp22p: `Skyjo conserve également des informations relatives à votre activité de jeu, notamment :
+- Une empreinte cryptographique de votre mot de passe.
+Les mots de passe ne sont jamais stockés en clair.`,
+
+pp22p: `Skyjo collecte également des informations relatives à votre activité de jeu, notamment :
 - L'historique de vos parties.
-- Les résultats et les scores des parties.
-- Les statistiques des joueurs.
-- Les XP (points d'expérience).
-- Les informations relatives aux classements.
-- Les résultats liés aux tournois.
-Ces informations permettent de calculer votre classement, de suivre votre progression et d'afficher les statistiques pertinentes pendant les tournois.
-Les autres joueurs peuvent consulter votre pseudonyme, vos XP et votre statut en ligne lorsqu'ils utilisent la plateforme.`,
-        pp3p: `Nous conservons les données personnelles uniquement pendant la durée nécessaire aux finalités décrites dans cette politique, sous réserve des obligations légales et des exigences de sécurité applicables.
-Les durées de conservation suivantes s'appliquent dans la configuration habituelle du service :
-- **Sauvegardes et préférences locales :** Les sauvegardes et préférences locales restent stockées jusqu'à leur remplacement ou à l'effacement du stockage local. Les choix relatifs aux statistiques sont redemandés après 180 jours.
-- **Salons de jeu :** Les salons sont automatiquement supprimés après 24 heures sans activité.
-- **Comptes et classements :** Les informations du profil, les droits des utilisateurs et les résultats nécessaires aux classements sont conservés afin de permettre aux utilisateurs de reprendre le jeu. Ils restent stockés jusqu'à une demande de suppression, sous réserve des éléments nécessaires à la sécurité ou au respect d'une obligation légale.
-- **File d'événements statistiques :** Les événements statistiques stockés côté serveur expirent au plus tard après sept jours.
-- **Statistiques collectées et replays :** Les statistiques déjà reçues et les replays suivent les durées de conservation configurées auprès de nos prestataires. Vous pouvez contacter l’email en bas pour connaître ces durées et demander leur suppression lorsqu'ils peuvent être associés à votre visite.
-- **Justificatifs d'achat :** Les preuves d'achat sont conservées aussi longtemps qu'elles sont nécessaires à la restauration des droits des utilisateurs ou à la gestion d'un remboursement.
-- **Données publicitaires :** Les données publicitaires traitées par Google suivent les durées de conservation décrites dans ses propres politiques.`,
-        pp4p: `Vos informations personnelles sont traitées par la plateforme Skyjo et peuvent être transmises aux prestataires techniques nécessaires au fonctionnement de l'application.
+- Les résultats et les scores de vos parties.
+Les autres joueurs peuvent être en mesure de voir votre nom d'affichage et votre statut en ligne lorsqu'ils utilisent la plateforme.`,
+
+pp3p: `Nous conservons les données personnelles uniquement pendant la durée nécessaire aux finalités décrites dans cette politique, sous réserve des obligations légales et des exigences de sécurité applicables.
+Les durées de conservation suivantes s'appliquent dans la configuration standard du service :
+- **Authentification et durée des sessions :** Les sessions des comptes restent actives pendant 14 jours après la dernière activité de l'utilisateur sur le site. Chaque fois que l'utilisateur accède au site tout en étant authentifié, la durée de validité de sa session est prolongée de 14 jours supplémentaires. Si l'utilisateur n'accède pas au site pendant 14 jours consécutifs, sa session expire automatiquement et il doit se reconnecter.
+`,
+pp4p: `Vos informations personnelles sont traitées par la plateforme Jojo's Sky et peuvent être transmises aux prestataires techniques nécessaires au fonctionnement de l'application.
+
 Certaines informations sont visibles par les autres joueurs, notamment :
-- Votre pseudonyme.
-- Vos XP.
+- Votre nom d'affichage.
 - Votre statut en ligne.
-- Votre classement et les statistiques pertinentes liées aux tournois.
-Votre mot de passe et vos identifiants privés ne sont pas affichés aux autres joueurs.
-Toutes les informations ne sont pas accessibles publiquement. Leur visibilité dépend des fonctionnalités de la plateforme et des finalités du traitement.`,
-        pp5p: `Nous mettons en œuvre des mesures techniques et organisationnelles appropriées afin de protéger les informations des utilisateurs contre tout accès non autorisé, toute modification, divulgation ou destruction.
-Les mots de passe sont stockés sous forme d'empreintes cryptographiques et non en texte lisible.
-Cependant, aucun service en ligne ne peut garantir une sécurité absolue.`,
-        pp6p: `Conformément à la réglementation applicable, notamment au Règlement général sur la protection des données (RGPD), vous disposez, selon les traitements concernés, des droits suivants :
-- **Droit d'accès :** demander l'accès à vos données personnelles.
-- **Droit de rectification :** demander la correction des informations inexactes ou incomplètes.
-- **Droit à l'effacement :** demander la suppression de vos données personnelles.
-- **Droit à la limitation :** demander la limitation de certains traitements.
-- **Droit d'opposition :** vous opposer à certains traitements de vos données.
-- **Droit à la portabilité :** demander une copie de vos données personnelles dans un format structuré et couramment utilisé.
-- **Droit de retirer votre consentement :** retirer votre consentement à tout moment lorsque le traitement repose sur celui-ci.
-Pour exercer vos droits, vous pouvez nous contacter à l'adresse suivante :
+Votre mot de passe et vos identifiants privés ne sont jamais affichés aux autres joueurs.
+Nous ne prétendons pas que toutes les informations soient accessibles publiquement. Leur accès dépend des fonctionnalités de la plateforme et des finalités du traitement.`,
+
+pp5p: `Nous mettons en œuvre des mesures techniques et organisationnelles appropriées afin de protéger les informations des utilisateurs contre tout accès, toute modification, divulgation ou destruction non autorisés.
+Les mots de passe sont stockés sous forme d'empreintes cryptographiques et non sous forme de texte lisible.
+Toutefois, aucun service en ligne ne peut garantir une sécurité absolue.`,
+
+pp6p: `Selon les traitements de données applicables, vous pouvez disposer des droits suivants :
+- **Droit d'accès :** Demander l'accès à vos données personnelles.
+- **Droit de rectification :** Demander la correction des informations inexactes ou incomplètes.
+- **Droit à l'effacement :** Demander la suppression de vos données personnelles.
+- **Droit à la limitation :** Demander la limitation de certains traitements de vos données.
+- **Droit d'opposition :** Vous opposer à certains types de traitements de données.
+- **Droit à la portabilité :** Demander une copie de vos données personnelles dans un format structuré et couramment utilisé.
+- **Droit de retirer votre consentement :** Retirer votre consentement à tout moment lorsque le traitement repose sur celui-ci.
+
+Pour exercer ces droits, contactez-nous à l'adresse suivante :
 **E-mail :** assabich@student.42.fr
-Veuillez préciser votre demande et fournir les informations publiquement disponibles permettant de retrouver votre profil.
-Si nécessaire, nous conviendrons avec vous d'un moyen approprié de vérifier que le profil vous appartient. Nous ne vous demanderons jamais de transmettre votre code de récupération par e-mail.
-Veuillez noter que la suppression de votre profil peut entraîner la perte définitive des coins, du classement et des objets virtuels qui lui sont associés.
-Vous pouvez également introduire une réclamation auprès de la Commission nationale de l'informatique et des libertés (CNIL) :
+
+Veuillez préciser votre demande et fournir toute information publiquement disponible permettant de retrouver votre profil.
+Si nécessaire, nous conviendrons avec vous d'une méthode appropriée pour vérifier que vous êtes bien propriétaire du compte. Nous ne vous demanderons jamais d'envoyer votre code de récupération par e-mail.
+Veuillez noter que la suppression de votre profil peut entraîner la perte définitive des pièces virtuelles, classements et objets virtuels associés à votre compte.
+Vous avez également le droit d'introduire une réclamation auprès de la Commission nationale de l'informatique et des libertés (CNIL) :
 https://www.cnil.fr/fr/plaintes`,
-        pp7p: `La présente Politique de confidentialité peut être mise à jour lorsque nos activités de traitement des données ou les fonctionnalités de la plateforme évoluent.
+
+pp7p: `Cette politique de confidentialité peut être mise à jour lorsque nos activités de traitement des données ou les fonctionnalités de la plateforme évoluent.
 La date de la dernière mise à jour sera toujours indiquée en haut de cette page.
-Nous encourageons les utilisateurs à consulter régulièrement cette politique.`, 
-    
+Nous encourageons les utilisateurs à consulter régulièrement cette politique.`,
+
 //terms
         ts1: `Introduction`,
         ts2: `Conditions d'accès et comptes utilisateurs`,
@@ -495,7 +483,8 @@ La poursuite de l'utilisation de la plateforme après l'entrée en vigueur des m
         ts9p: `Les présentes Conditions d'utilisation sont soumises au droit français, sans préjudice des dispositions impératives de protection des consommateurs éventuellement applicables.
 
 Tout litige sera soumis aux juridictions compétentes conformément à la législation applicable.`,
-        ts10p: `Pour toute question concernant les présentes Conditions d'utilisation, vous pouvez nous contacter à l'adresse suivante :`,
+        ts10p: `Pour toute question concernant les présentes Conditions d'utilisation, vous pouvez nous contacter à l'adresse suivante :
+        Email: Jojo's_Sky@42.fr`,
 
         a1: `Inspiration du jeu`,
         a1p: `Ce jeu est inspiré du jeu de cartes Skyjo [skiʒo], un jeu de cartes d'origine allemande sorti en 2015. Il a été imaginé par Alexander Bernhardt et est édité par sa propre maison d'édition, Magilano. Il se joue de 2 à 8 joueurs, à partir de 8 ans. Une partie dure entre 15 et 45 minutes.`,
@@ -640,77 +629,76 @@ Exemple : le joueur A révèle toutes ses cartes et termine la manche. À la fin
         update: "آخر تحديث: 15 نوفمبر 2026",
     
         // سياسة الخصوصية
-        pp1: "نبذة عن هذه السياسة",
-        pp2: "المعلومات المجمعة",
-        pp21: "معلومات الحساب والمستخدم",
-        pp22: "سجل المباريات والإحصائيات",
-        pp3: "مدة الاحتفاظ بالبيانات",
-        pp4: "مشاركة البيانات وإمكانية الوصول إليها",
-        pp5: "أمن البيانات",
-        pp6: "حقوق المستخدمين والطلبات",
-        pp7: "التعديلات على سياسة الخصوصية",
-        pp1p: `لعبة Skyjo هي لعبة ورق عبر الإنترنت تم تطويرها في إطار المشروع ft_transcendence مشروع تعليمي وتقييمي من قِبل طلاب مدرسة 42 باريس.
-تتيح المنصة للمستخدمين لعب لعبة الورق Skyjo عبر الإنترنت مع مستخدمين آخرين باستخدام حساباتهم المسجلة.
-توضح سياسة الخصوصية هذه المعلومات التي يجمعها تطبيق الويب ويعالجها، والجهات التي يمكنها الوصول إليها، ومدة الاحتفاظ بها، والحقوق التي يتمتع بها المستخدمون فيما يتعلق ببياناتهم الشخصية.`,
-        pp21p: `عند التسجيل، تقوم منصة Skyjo بجمع المعلومات التالية:
+
+pp1: "حول سياسة الخصوصية هذه",
+pp2: "البيانات التي يتم جمعها",
+pp21: "معلومات الحساب والمستخدم",
+pp22: "سجل المباريات والإحصائيات",
+pp3: "الاحتفاظ بالبيانات",
+pp4: "مشاركة البيانات وإمكانية الوصول إليها",
+pp5: "أمن البيانات",
+pp6: "حقوقك وطلباتك",
+pp7: "التعديلات على هذه السياسة",
+
+pp1p: `Jojo's Sky هي لعبة ورق عبر الإنترنت تم تطويرها في إطار المشروع التعليمي والتقييمي ft_transcendence من قِبل طلاب مدرسة 42 Paris.
+تتيح المنصة للمستخدمين لعب لعبة الورق Skyjo عبر الإنترنت مع مستخدمين آخرين من خلال حساباتهم المسجلة.
+توضح سياسة الخصوصية هذه المعلومات التي يجمعها تطبيق الويب ويعالجها، والجهات التي يمكنها الوصول إليها، ومدة الاحتفاظ بها، وحقوق المستخدمين المتعلقة ببياناتهم الشخصية.`,
+
+pp21p: `عند التسجيل، تقوم منصة Jojo's Sky بجمع المعلومات التالية:
 - اسم العرض (اسم المستخدم).
 - عنوان البريد الإلكتروني.
 - كلمة المرور.
 هذه المعلومات ضرورية لإنشاء حساب.
-يحتفظ التطبيق بالبيانات التالية:
-- معرّف الحساب.
-- اسم العرض.
-- عنوان البريد الإلكتروني.
-- تاريخ إنشاء الحساب وتاريخ آخر تحديث له.
-- البصمة المشفرة لكلمة المرور (Hash).
-لا يتم تخزين كلمات المرور كنصوص واضحة قابلة للقراءة.`,
-        pp22p: `تحتفظ منصة Skyjo أيضًا بالمعلومات المتعلقة بنشاطك داخل اللعبة، بما في ذلك:
-- سجل المباريات السابقة.
+يقوم التطبيق بتخزين المعلومات التالية:
+- معرّف حسابك.
+- اسم العرض الخاص بك.
+- عنوان بريدك الإلكتروني.
+- تاريخ إنشاء حسابك وتواريخ تحديثه.
+- بصمة تشفيرية لكلمة المرور الخاصة بك.
+لا يتم تخزين كلمات المرور بصيغتها النصية المقروءة مطلقاً.`,
+
+pp22p: `تقوم المنصة أيضاً بتخزين معلومات تتعلق بنشاطك في اللعب، بما في ذلك:
+- سجل المباريات.
 - نتائج المباريات والنقاط.
-- إحصائيات اللاعبين.
-- نقاط الخبرة (XP).
-- معلومات الترتيب والتصنيف.
-- النتائج المتعلقة بالبطولات.
-تُستخدم هذه المعلومات لحساب ترتيبك، ومتابعة تقدمك، وعرض الإحصائيات ذات الصلة أثناء البطولات.
-يمكن للاعبين الآخرين الاطلاع على اسم العرض الخاص بك ونقاط الخبرة (XP) وحالة اتصالك عند استخدام المنصة.`,
-        pp3p: `نحتفظ بالبيانات الشخصية فقط للمدة اللازمة لتحقيق الأغراض الموضحة في هذه السياسة، مع مراعاة المتطلبات القانونية والأمنية المعمول بها.
-تُطبق مدد الاحتفاظ التالية وفقًا للإعدادات المعتادة للخدمة:
-- **النسخ الاحتياطية والتفضيلات المحلية:** تظل النسخ الاحتياطية والتفضيلات المحلية محفوظة إلى حين استبدالها أو مسح مساحة التخزين المحلية. تتم مطالبة المستخدمين بتحديد تفضيلاتهم المتعلقة بالإحصائيات مرة أخرى بعد 180 يومًا.
-- **غرف اللعب:** يتم حذف غرف اللعب تلقائيًا بعد مرور 24 ساعة دون أي نشاط.
-- **الحسابات والتصنيفات:** يتم الاحتفاظ بمعلومات الملف الشخصي وحقوق المستخدمين والنتائج اللازمة للتصنيفات، حتى يتمكن المستخدمون من استئناف اللعب. وتظل هذه البيانات محفوظة إلى حين طلب حذفها، مع مراعاة السجلات الضرورية لأغراض الأمان أو للوفاء بالالتزامات القانونية.
-- **قائمة الأحداث الإحصائية:** تنتهي صلاحية الأحداث الإحصائية المخزنة على الخادم بعد مدة أقصاها سبعة أيام.
-- **الإحصائيات المجمّعة وإعادات المباريات:** تخضع الإحصائيات التي تم استلامها بالفعل وإعادات المباريات لمدد الاحتفاظ المحددة لدى مزودي الخدمات. يمكنكم التواصل معنا عبر الايميل تحت لمعرفة هذه المدد وطلب حذف البيانات عندما يكون من الممكن ربطها بزيارتكم.
-- **إثباتات الشراء:** يتم الاحتفاظ بإثباتات الشراء طالما كانت ضرورية لاستعادة حقوق المستخدمين أو معالجة طلبات استرداد الأموال.
-- **البيانات الإعلانية:** تخضع البيانات الإعلانية التي تعالجها Google لمدد الاحتفاظ الموضحة في سياساتها الخاصة.`,
-        pp4p: `تتم معالجة معلوماتكم الشخصية من خلال منصة Skyjo، وقد تتم معالجتها من قِبل مزودي الخدمات التقنية الضروريين لتشغيل التطبيق.
+قد يتمكن اللاعبون الآخرون من رؤية اسم العرض الخاص بك وحالة اتصالك بالإنترنت عند استخدام المنصة.`,
+
+pp3p: `نحتفظ بالبيانات الشخصية فقط للمدة اللازمة لتحقيق الأغراض الموضحة في هذه السياسة، مع مراعاة المتطلبات القانونية ومتطلبات الأمان المعمول بها.
+تُطبق فترات الاحتفاظ التالية وفقاً للإعدادات القياسية للخدمة:
+- **المصادقة ومدة الجلسات:** تظل جلسات الحسابات نشطة لمدة 14 يوماً بعد آخر نشاط للمستخدم على الموقع. في كل مرة يدخل فيها المستخدم إلى الموقع وهو مسجل الدخول، يتم تمديد صلاحية جلسته لمدة 14 يوماً إضافية. إذا لم يدخل المستخدم إلى الموقع لمدة 14 يوماً متتالياً، تنتهي صلاحية جلسته تلقائياً ويتعين عليه تسجيل الدخول مجدداً.
+`,
+pp4p: `تتم معالجة معلوماتك الشخصية من خلال منصة Jojo's Sky، وقد تتم معالجتها أيضاً من قِبل مزودي الخدمات التقنية الضروريين لتشغيل التطبيق.
+
 يمكن للاعبين الآخرين الاطلاع على بعض المعلومات، بما في ذلك:
-- اسم العرض الخاص بكم.
-- نقاط الخبرة (XP).
-- حالة الاتصال بالمنصة.
-- ترتيبكم والإحصائيات المتعلقة بالبطولات.
-لا يتم عرض كلمات المرور أو بيانات تسجيل الدخول الخاصة بكم على اللاعبين الآخرين.
-لا يعني ذلك أن جميع المعلومات متاحة للعامة، إذ تعتمد إمكانية الوصول إلى البيانات على وظائف المنصة والغرض من معالجتها.`,
-        pp5p: `نتخذ التدابير التقنية والتنظيمية المناسبة لحماية معلومات المستخدمين من الوصول غير المصرح به أو التعديل أو الإفصاح أو الإتلاف.
-يتم تخزين كلمات المرور على شكل بصمات مشفرة، وليس كنصوص واضحة قابلة للقراءة.
-ومع ذلك، لا يمكن لأي خدمة عبر الإنترنت ضمان الأمان المطلق للبيانات.`,
-        pp6p: `وفقًا للقوانين المعمول بها، ولا سيما اللائحة العامة لحماية البيانات (GDPR)، يتمتع المستخدمون، بحسب طبيعة معالجة البيانات، بالحقوق التالية:
-- **حق الوصول:** طلب الاطلاع على البيانات الشخصية الخاصة بكم.
-- **حق التصحيح:** طلب تصحيح البيانات غير الدقيقة أو غير المكتملة.
-- **حق الحذف:** طلب حذف البيانات الشخصية.
-- **حق تقييد المعالجة:** طلب تقييد بعض عمليات معالجة البيانات.
-- **حق الاعتراض:** الاعتراض على بعض عمليات معالجة البيانات الشخصية.
-- **حق نقل البيانات:** طلب الحصول على نسخة من البيانات الشخصية بصيغة منظمة وشائعة الاستخدام وقابلة للقراءة آليًا.
-- **حق سحب الموافقة:** سحب موافقتكم في أي وقت عندما تستند معالجة البيانات إلى موافقتكم.
-لممارسة هذه الحقوق، يمكنكم التواصل معنا عبر البريد الإلكتروني التالي:
+- اسم العرض الخاص بك.
+- حالة اتصالك بالإنترنت.
+لا يتم عرض كلمة المرور أو بيانات اعتماد حسابك الخاصة على اللاعبين الآخرين.
+لا ندّعي أن جميع المعلومات متاحة للعامة، إذ تعتمد إمكانية الوصول إليها على وظائف المنصة والغرض من معالجة البيانات.`,
+
+pp5p: `نتخذ التدابير التقنية والتنظيمية المناسبة لحماية معلومات المستخدمين من الوصول غير المصرح به أو التعديل أو الإفصاح أو الإتلاف.
+يتم تخزين كلمات المرور على شكل بصمات تشفيرية بدلاً من تخزينها كنصوص مقروءة.
+ومع ذلك، لا يمكن لأي خدمة عبر الإنترنت ضمان الأمان المطلق.`,
+
+pp6p: `وفقاً لعمليات معالجة البيانات المعمول بها، قد تتمتع بالحقوق التالية:
+- **حق الوصول:** طلب الاطلاع على بياناتك الشخصية.
+- **حق التصحيح:** طلب تصحيح المعلومات غير الدقيقة أو غير المكتملة.
+- **حق المحو:** طلب حذف بياناتك الشخصية.
+- **حق تقييد المعالجة:** طلب تقييد بعض عمليات معالجة بياناتك.
+- **حق الاعتراض:** الاعتراض على أنواع معينة من معالجة البيانات.
+- **حق نقل البيانات:** طلب نسخة من بياناتك الشخصية بصيغة منظمة وشائعة الاستخدام.
+- **حق سحب الموافقة:** سحب موافقتك في أي وقت عندما تستند معالجة البيانات إلى موافقتك.
+
+لممارسة هذه الحقوق، يمكنك التواصل معنا عبر البريد الإلكتروني التالي:
 **البريد الإلكتروني:** assabich@student.42.fr
-يرجى توضيح طلبكم وتقديم المعلومات المتاحة للعامة التي تساعدنا على تحديد ملفكم الشخصي.
-إذا لزم الأمر، سنتفق معكم على طريقة مناسبة للتحقق من أن الحساب يعود إليكم. ولن نطلب منكم أبدًا إرسال رمز الاسترداد الخاص بكم عبر البريد الإلكتروني.
-يرجى العلم أن حذف ملفكم الشخصي قد يؤدي إلى الفقدان النهائي للعملات الافتراضية (Coins) والترتيب والعناصر الافتراضية المرتبطة بالحساب.
-كما يحق لكم تقديم شكوى إلى الهيئة الفرنسية لحماية البيانات الشخصية (CNIL) عبر الرابط التالي:
+
+يرجى توضيح طلبك وتقديم أي معلومات متاحة للعموم يمكن أن تساعدنا في تحديد ملفك الشخصي.
+عند الضرورة، سنتفق معك على طريقة مناسبة للتحقق من ملكيتك للحساب. لن نطلب منك أبداً إرسال رمز استرداد الحساب عبر البريد الإلكتروني.
+يرجى العلم أن حذف ملفك الشخصي قد يؤدي إلى الفقدان النهائي للعملات الافتراضية والتصنيفات والعناصر الافتراضية المرتبطة بحسابك.
+كما يحق لك تقديم شكوى إلى الهيئة الفرنسية لحماية البيانات الشخصية (CNIL):
 https://www.cnil.fr/fr/plaintes`,
-        pp7p: `قد يتم تحديث سياسة الخصوصية هذه كلما طرأت تغييرات على أنشطة معالجة البيانات أو على وظائف المنصة.
-سيتم دائمًا عرض تاريخ آخر تحديث في أعلى هذه الصفحة.
-ننصح المستخدمين بمراجعة هذه السياسة بشكل دوري للاطلاع على أي تعديلات.`, 
+
+pp7p: `قد يتم تحديث سياسة الخصوصية هذه عند حدوث تغييرات في أنشطة معالجة البيانات أو في وظائف المنصة.
+سيتم دائماً عرض تاريخ آخر تحديث في أعلى هذه الصفحة.
+ننصح المستخدمين بمراجعة هذه السياسة بشكل دوري.`,
 
 //terms
         ts1: `مقدمة`,
@@ -782,7 +770,7 @@ https://www.cnil.fr/fr/plaintes`,
 تتم معالجة أي نزاعات أمام المحاكم المختصة وفقًا للقوانين المعمول بها.`,
         ts10p: `إذا كانت لديكم أي أسئلة بخصوص شروط الاستخدام هذه، يمكنكم التواصل معنا عبر البريد الإلكتروني التالي:
 
-**البريد الالكتروني: ft_skyjo@42.fr**`,
+**البريد الالكتروني: Jojo's_Sky@42.fr**`,
 
         a1: `نبذة عن اللعبة`,
         a1p: `هذه اللعبة مستوحاة من لعبة الورق Skyjo [skiʒo]، وهي لعبة ألمانية صدرت سنة 2015. ابتكرها Alexander Bernhardt، وتتولى دار النشر الخاصة به Magilano إصدارها. يمكن لعبها من طرف 2 إلى 8 لاعبين، ابتداءً من سن 8 سنوات. وتتراوح مدة اللعب بين 15 و45 دقيقة.`,
@@ -840,7 +828,6 @@ https://www.cnil.fr/fr/plaintes`,
         a4: `المصادر`,
         a4p: `- الموقع الرسمي للعبة
 - القواعد الكاملة للعبة Skyjo`,
-
 },
 };
 

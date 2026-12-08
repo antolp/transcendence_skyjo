@@ -48,6 +48,7 @@ export type SkyjoPublicSeat = SkyjoSeat & {
   // Row-major slots. A removed card keeps its slot.
   board: readonly SkyjoPublicCard[];
   totalScore: number;
+  currentTotal: number;
 };
 
 export type SkyjoRoundResult = {

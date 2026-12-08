@@ -21,7 +21,9 @@ function shuffle(cards: number[]): number[] {
 }
 const hidden = (seat: Seat) => seat.board.filter(card => card && !card.revealed).length;
 const sum = (seat: Seat) => seat.board.reduce((total, card) => total + (card?.value ?? 0), 0);
-
+const currentTotal = (seat: Seat) =>
+  seat.board.reduce((total, card) =>
+    total + (card?.revealed ? card.value : 0), 0);
 //Represents a single game of Skyjo
 //Owns the game state and handles the match from the initial deal to final scoring
 //
@@ -204,8 +206,9 @@ class SkyjoMatch implements ActiveMatch {
       matchId: this.state.matchId, roomId: this.state.roomId, revision: this.state.revision,
       public: {
         roundNumber: this.state.roundNumber, phase: { ...this.state.phase },
-        seats: this.state.seats.map(({ playerId, profile, totalScore, board }) => ({
+        seats: this.state.seats.map(({ playerId, profile, totalScore, board, ...seat }) => ({
           playerId, ...profile, totalScore,
+          currentTotal: currentTotal({ ...seat, playerId, profile, totalScore, board }),
           board: board.map((card): SkyjoPublicCard =>
             !card ? { kind: "removed" } : card.revealed ? { kind: "revealed", value: card.value } : { kind: "hidden" }),
         })),
