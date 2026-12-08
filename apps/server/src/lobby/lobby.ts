@@ -12,7 +12,7 @@ export class Member {
   readonly id = randomUUID();
   readonly sockets = new Set<string>();
   expiresAt: number | null = null;
-  // Only human members have an authenticated principal
+  // Only human members have an authenticated principal.
   constructor(readonly principal: string | null, readonly profile: PlayerProfile) {}
   get isBot() { return this.principal === null; }
   get connected() { return this.sockets.size > 0; }
@@ -62,7 +62,8 @@ export class Lobby {
 
   snapshot(viewer: Member): LobbySnapshot {
     const publicPlayer = (member: Member): LobbyPlayer => ({
-      id: member.id, ...member.profile, isAdmin: member === this.admin, isBot: member.isBot, connected: member.connected,
+      id: member.id, ...member.profile, isAdmin: member === this.admin, isBot: member.isBot,
+      connected: member.isBot || member.connected,
     });
     return {
       roomId: this.id, revision: this.revision, adminPlayerId: this.admin.id,

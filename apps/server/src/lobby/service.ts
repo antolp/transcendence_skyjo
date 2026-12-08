@@ -5,6 +5,7 @@ import {
   type LobbyAdmission, type LobbyMembership, type MatchTermination, type SkyjoCommand, type UpdateLobbyOptions,
 } from "@ft/contracts";
 import { createMatch } from "../game/match.js";
+import { chooseBotCommand } from "../game/bot.js";
 import type { ActiveMatch } from "../game/types.js";
 import { LobbyError } from "./errors.js";
 import { DEFAULT_LOBBY_SETTINGS, Lobby, Member } from "./lobby.js";
@@ -47,6 +48,8 @@ export class LobbyService {
   private readonly admitting = new Map<string, Member>();
   private readonly defaultSettings;
   private readonly pendingResults = new Map<string, PendingMatchResult>();
+  // Only practice matches have an entry. Their starting seats determine XP eligibility.
+  private readonly botsByMatch = new WeakMap<ActiveMatch, readonly string[]>();
 
   constructor(
     private readonly notify: LobbyNotifications,
@@ -95,6 +98,22 @@ export class LobbyService {
   expireDue() {
     const now = this.now();
     for (const room of this.rooms.values()) this.expireRoom(room, now);
+  }
+
+  tick() {
+    this.expireDue();
+    for (const room of this.rooms.values()) {
+      const match = room.match;
+      const botId = match?.turnPlayerId;
+      if (!match || !botId || !this.botsByMatch.get(match)?.includes(botId)) continue;
+      try {
+        const view = match.snapshotFor(botId);
+        const move = chooseBotCommand(view, room.settings.deckCounts);
+        if (move) this.playCommand(room, match, botId, view.revision, move);
+      } catch (error) {
+        console.error("Could not play bot turn", match.matchId, error);
+      }
+    }
   }
 
   private liveRoom(code: string): Lobby {
@@ -259,15 +278,32 @@ export class LobbyService {
     if (member !== room.admin) throw new LobbyError("FORBIDDEN", "Only the administrator can start a match", 403);
     if (room.match && !room.match.isFinished) return { matchId: room.match.matchId };
     if (room.members.size < 2) throw new LobbyError("PLAYER_COUNT", "At least two players are required", 409);
-    if ([...room.members.values()].some(player => !player.connected)) {
-      throw new LobbyError("PLAYERS_OFFLINE", "Every player must be connected to start", 409);
+    const players = [...room.members.values()];
+    if (players.some(player => !player.isBot && !player.connected)) {
+      throw new LobbyError("PLAYERS_OFFLINE", "Every human player must be connected to start", 409);
     }
-    const seats = Array.from(room.members.values(), member => ({ playerId: member.id, profile: member.profile }));
+    const seats = players.map(member => ({ playerId: member.id, profile: member.profile }));
     room.match = createMatch({ roomId: room.id, seats, deckCounts: room.settings.deckCounts });
+    const bots = players.filter(player => player.isBot).map(player => player.id);
+    if (bots.length) {
+      this.botsByMatch.set(room.match, bots);
+      this.revealBotSetup(room, room.match);
+    }
     room.termination = null;
     this.changed(room);
     this.notify.snapshots(room.match);
     return { matchId: room.match.matchId };
+  }
+
+  // Finish bot setup before broadcasting a new deal so humans see one playable revision.
+  private revealBotSetup(room: Lobby, match: ActiveMatch) {
+    for (const botId of this.botsByMatch.get(match) ?? []) {
+      for (let i = 0; i < 2; i++) {
+        const view = match.snapshotFor(botId);
+        const reveal = chooseBotCommand(view, room.settings.deckCounts);
+        if (reveal) match.command(botId, view.revision, reveal);
+      }
+    }
   }
 
   private socketMatch(ref: LobbyMembership, socketId: string, matchId: string) {
@@ -327,18 +363,23 @@ export class LobbyService {
     await Promise.all([...this.pendingResults].map(([id, result]) => this.saveMatchResults(id, result)));
   }
 
-  async command(ref: LobbyMembership, socketId: string, matchId: string, revision: number, move: SkyjoCommand): Promise<number> {
-    const { room, match } = this.socketMatch(ref, socketId, matchId);
-    const wasFinished = match.isFinished;
-    const next = match.command(ref.playerId, revision, move);
-    const result = !wasFinished && match.isFinished ? this.completedResult(room, match) : null;
-
-    if (result) {
-      this.pendingResults.set(matchId, result);
+  private playCommand(room: Lobby, match: ActiveMatch, playerId: string, revision: number, move: SkyjoCommand) {
+    match.command(playerId, revision, move);
+    if (move.type === "next-round") this.revealBotSetup(room, match);
+    if (match.isFinished) {
+      if (!this.botsByMatch.has(match)) {
+        this.pendingResults.set(match.matchId, this.completedResult(room, match));
+      }
       this.changed(room);
     }
     this.notify.snapshots(match);
+    return match.revision;
+  }
 
+  async command(ref: LobbyMembership, socketId: string, matchId: string, revision: number, move: SkyjoCommand): Promise<number> {
+    const { room, match } = this.socketMatch(ref, socketId, matchId);
+    const next = this.playCommand(room, match, ref.playerId, revision, move);
+    const result = this.pendingResults.get(matchId);
     if (result) await this.saveMatchResults(matchId, result);
     return next;
   }

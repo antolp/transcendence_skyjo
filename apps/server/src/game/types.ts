@@ -12,6 +12,8 @@ export type StartMatchInput = {
 export type ActiveMatch = {
   readonly matchId: string;
   readonly roomId: string;
+  readonly revision: number;
+  readonly turnPlayerId: string | null;
   readonly isFinished: boolean;
   results(): { playerId: string; score: number }[];
   hasSeat(playerId: string): boolean;

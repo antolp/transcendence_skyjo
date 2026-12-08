@@ -14,16 +14,16 @@ export function createSkyjoServer(options: { db: PrismaClient; signingKey: Buffe
     lobby, auth, options.db, hash => io.in(sessionChannel(hash)).disconnectSockets(true),
   ));
   attachLobbySockets(io, httpServer, lobby, auth, options.now);
-  const cleanup = setInterval(() => lobby.expireDue(), 1000);
+  const lobbyTick = setInterval(() => lobby.tick(), 500);
   const saveResults = setInterval(() => { void lobby.retryMatchResults(); }, 10_000);
   const prune = setInterval(() => {
     void auth.pruneExpired().catch(error => console.error("Session cleanup failed", error));
   }, 60 * 60 * 1000);
-  cleanup.unref();
+  lobbyTick.unref();
   saveResults.unref();
   prune.unref();
   httpServer.once("close", () => {
-    clearInterval(cleanup);
+    clearInterval(lobbyTick);
     clearInterval(saveResults);
     clearInterval(prune);
   });

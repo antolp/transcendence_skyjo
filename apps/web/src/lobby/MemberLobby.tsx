@@ -253,6 +253,7 @@ export function MemberLobby({ membership, guestToken, onExit }: {
   }
 
   const deckTooSmall = snapshot !== null && deckSize(snapshot.settings.deckCounts) < minimumDeckSize(snapshot.players.length);
+  const betweenMatches = !snapshot?.match || snapshot.match.public.phase.kind === "match-end";
   return <>
     <section><h2>Players</h2>
       <p className="connection" role="status">Live connection: {connection}</p>
@@ -264,19 +265,20 @@ export function MemberLobby({ membership, guestToken, onExit }: {
         <ol className="players">{snapshot.players.map(player => <li key={player.id}>
           <Avatar id={player.avatarId} />{" "}
           <span>{player.username}{player.isAdmin ? " (admin)" : ""}{player.id === membership.playerId ? " (you)" : ""}</span>
-          {" · "}{player.isBot ? /*MISSING TRANSLATION*/ "Bot (not implemented yet)" : t(player.connected ? "joined" : "disconnected")}
-          {snapshot.you.isAdmin && player.id !== membership.playerId && !player.isBot && <button disabled={busy}
+          {" · "}{player.isBot ? t("computerPlayer") : t(player.connected ? "joined" : "disconnected")}
+          {snapshot.you.isAdmin && player.id !== membership.playerId && (!player.isBot || betweenMatches) && <button disabled={busy}
             onClick={() => void act(() => kickPlayer(membership, guestToken, player.id))}>{t("kick")}</button>}
         </li>)}</ol>
+        {snapshot.players.some(player => player.isBot) && <p className="hint">{t("botPractice")}</p>}
         {snapshot.termination && <p role="status">Match ended because {snapshot.termination.username} {departureText[snapshot.termination.reason]}. No winner was declared.</p>}
-        {snapshot.you.isAdmin && (!snapshot.match || snapshot.match.public.phase.kind === "match-end") && <>
+        {snapshot.you.isAdmin && betweenMatches && <>
           <button onClick={() => void act(() => addBot(membership, guestToken))}
-            disabled={busy || connection !== "joined" || snapshot.players.length >= snapshot.settings.capacity}>{ /*MISSING TRANSLATION*/ "Add bot"}</button>{" "}
+            disabled={busy || connection !== "joined" || snapshot.players.length >= snapshot.settings.capacity}>{t("addBot")}</button>{" "}
           {deckTooSmall && <p className="hint">
             This deck has {deckSize(snapshot.settings.deckCounts)} cards. {snapshot.players.length} players need at least {minimumDeckSize(snapshot.players.length)}.
           </p>}
           <button onClick={() => void act(() => startMatch(membership, guestToken))}
-            disabled={busy || connection !== "joined" || deckTooSmall || snapshot.players.length < 2 || snapshot.players.some(p => !p.connected)}>
+            disabled={busy || connection !== "joined" || deckTooSmall || snapshot.players.length < 2 || snapshot.players.some(p => !p.isBot && !p.connected)}>
             Start match (2–8 players)
           </button>{" "}
         </>}

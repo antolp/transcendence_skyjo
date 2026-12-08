@@ -59,6 +59,12 @@ class SkyjoMatch implements ActiveMatch {
     return this.state.matchId;
   }
 
+  get revision() { return this.state.revision; }
+  get turnPlayerId() {
+    const { phase } = this.state;
+    return phase.kind === "turn" ? phase.playerId : null;
+  }
+
   get isFinished(): boolean {
     return this.state.phase.kind === "match-end";
   }
