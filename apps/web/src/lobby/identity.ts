@@ -38,14 +38,12 @@ export type PlayerSession = SessionInfo & { guestToken: string | undefined };
 export async function readBrowserSession(): Promise<PlayerSession> {
   // An account cookie still works when guest storage is unavailable.
   let token = await guestCredential().catch(() => undefined);
-  let session: SessionInfo;
-  try {
-    session = await fetchSession(token);
-  } catch (error) {
-    if (!(error instanceof LobbyApiError) || error.code !== "UNAUTHORIZED") throw error;
+  let session = await fetchSession(token);
+  if (!session) {
     // Replace a rejected guest credential once, using the same token across tabs.
     token = await guestCredential(token);
     session = await fetchSession(token);
+    if (!session) throw new LobbyApiError("UNAUTHORIZED", "A valid guest credential is required");
   }
   return { ...session, guestToken: session.kind === "guest" ? token : undefined };
 }

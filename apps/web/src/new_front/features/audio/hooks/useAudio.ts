@@ -1,23 +1,31 @@
 import { useEffect } from "react";
-import { resumeAudio, startAudio, stopAudio } from "../lib/audioManager";
+import { startAudio, stopAudio } from "../lib/audioManager";
 
-const UNLOCK_EVENTS = ["pointerdown", "keydown"] as const;
+const UNLOCK_EVENTS = ["pointerup", "keydown", "click"] as const;
 
-// Plays the game's sound for as long as the page is open, from the moment it opens.
-// Browsers may refuse sound until the visitor has touched the page: it then starts at the
-// first click or key press.
+// Wait for a user gesture before creating the audio context
+// (fixes a warning in chromium's dev tab)
 export function useAudio() {
   useEffect(() => {
-    startAudio();
+    const listeners = new AbortController();
 
-    function unlock() {
-      UNLOCK_EVENTS.forEach(name => window.removeEventListener(name, unlock));
-      resumeAudio();
+    function unlock(event: Event) {
+      if (!event.isTrusted || navigator.userActivation?.hasBeenActive === false)
+		return;
+      listeners.abort();
+      startAudio();
     }
 
-    UNLOCK_EVENTS.forEach(name => window.addEventListener(name, unlock));
+    if (navigator.userActivation?.hasBeenActive)
+		startAudio();
+    else {
+      for (const name of UNLOCK_EVENTS) {
+        window.addEventListener(name, unlock, { signal: listeners.signal });
+      }
+    }
+
     return () => {
-      UNLOCK_EVENTS.forEach(name => window.removeEventListener(name, unlock));
+      listeners.abort();
       stopAudio();
     };
   }, []);

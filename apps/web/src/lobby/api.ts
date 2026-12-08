@@ -32,7 +32,8 @@ async function request<T>(path: string, options: {
 }
 
 export const issueGuest = () => request<{ token: string }>("guests", { method: "POST" });
-export const fetchSession = (guestToken?: string) => request<SessionInfo>("session", { token: guestToken });
+export const fetchSession = (guestToken?: string) =>
+  request<SessionInfo | undefined>("session?bootstrap=1", { token: guestToken });
 export type AuthMode = "login" | "register";
 export const signIn = (mode: AuthMode, body: LoginInput | RegistrationInput, guestToken: string) =>
   request<SessionInfo>(`accounts/${mode}`, { method: "POST", body, token: guestToken });

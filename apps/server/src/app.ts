@@ -75,7 +75,16 @@ export function createApp(
     res.status(201).json({ token: auth.guests.issue() });
   });
   app.get("/api/session", async (req, res) => {
-    const identity = await auth.resolve(req.headers.cookie, bearer(req), "session");
+    const identity = await auth.resolve(req.headers.cookie, bearer(req), "session").catch((error: unknown) => {
+      //The browser can obtain new guest credentials when session recovery finds no valid identity
+	  //	(fix error in dev tab on reconnection after browser crash)
+      if (req.query.bootstrap === "1" && error instanceof LobbyError && error.code === "UNAUTHORIZED") return null;
+      throw error;
+    });
+    if (!identity) {
+      res.status(204).end();
+      return;
+    }
     res.json(sessionInfo(identity));
   });
 
