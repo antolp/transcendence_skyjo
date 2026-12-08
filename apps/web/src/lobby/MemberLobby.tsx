@@ -6,8 +6,9 @@ import {
 } from "@ft/contracts";
 import { MatchView } from "../game/MatchView";
 import { Avatar } from "../account/Avatar";
+import { useLanguage } from "../context/LanguageContext";
 import { LobbyOptions } from "./LobbyOptions";
-import { fetchLobbyState, kickPlayer, leaveLobby, LobbyApiError, membershipLost, messageFor, saveLobbyOptions, startMatch } from "./api";
+import { addBot, fetchLobbyState, kickPlayer, leaveLobby, LobbyApiError, membershipLost, messageFor, saveLobbyOptions, startMatch } from "./api";
 
 type LobbySocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 const departureText: Record<Departure, string> = { left: "left", kicked: "was removed", expired: "timed out" };
@@ -33,6 +34,7 @@ export function MemberLobby({ membership, guestToken, onExit }: {
   const [commandBusy, setCommandBusy] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const { roomId, playerId, code } = membership;
+  const { t } = useLanguage();
 
   useEffect(() => {
     const abort = new AbortController();
@@ -262,12 +264,14 @@ export function MemberLobby({ membership, guestToken, onExit }: {
         <ol className="players">{snapshot.players.map(player => <li key={player.id}>
           <Avatar id={player.avatarId} />{" "}
           <span>{player.username}{player.isAdmin ? " (admin)" : ""}{player.id === membership.playerId ? " (you)" : ""}</span>
-          {" · "}{player.connected ? "Connected" : "Disconnected"}
-          {snapshot.you.isAdmin && player.id !== membership.playerId && <button disabled={busy}
-            onClick={() => void act(() => kickPlayer(membership, guestToken, player.id))}>Kick</button>}
+          {" · "}{player.isBot ? /*MISSING TRANSLATION*/ "Bot (not implemented yet)" : t(player.connected ? "joined" : "disconnected")}
+          {snapshot.you.isAdmin && player.id !== membership.playerId && !player.isBot && <button disabled={busy}
+            onClick={() => void act(() => kickPlayer(membership, guestToken, player.id))}>{t("kick")}</button>}
         </li>)}</ol>
         {snapshot.termination && <p role="status">Match ended because {snapshot.termination.username} {departureText[snapshot.termination.reason]}. No winner was declared.</p>}
         {snapshot.you.isAdmin && (!snapshot.match || snapshot.match.public.phase.kind === "match-end") && <>
+          <button onClick={() => void act(() => addBot(membership, guestToken))}
+            disabled={busy || connection !== "joined" || snapshot.players.length >= snapshot.settings.capacity}>{ /*MISSING TRANSLATION*/ "Add bot"}</button>{" "}
           {deckTooSmall && <p className="hint">
             This deck has {deckSize(snapshot.settings.deckCounts)} cards. {snapshot.players.length} players need at least {minimumDeckSize(snapshot.players.length)}.
           </p>}

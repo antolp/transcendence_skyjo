@@ -152,6 +152,11 @@ export function createApp(
     emptyBodySchema.parse(req.body ?? {});
     res.json(lobby.start(who.principal, res.locals.code, membershipId(req)));
   }));
+  rooms.post("/:code/bots", authorized((req, res, who) => {
+    emptyBodySchema.parse(req.body ?? {});
+    lobby.addBot(who.principal, res.locals.code, membershipId(req));
+    res.sendStatus(204);
+  }));
   rooms.post("/:code/kick", authorized((req, res, who) => {
     const { playerId } = kickPlayerSchema.parse(req.body);
     lobby.kick(who.principal, res.locals.code, membershipId(req), playerId);

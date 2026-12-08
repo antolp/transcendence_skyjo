@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { ROOM_CAPACITY, STANDARD_DECK_COUNTS, type CreateLobbyInput, type DeckCounts,
   type PlayerProfile, type LobbyMetadata, type LobbyPlayer, type LobbySettings, type LobbySnapshot, type MatchTermination } from "@ft/contracts";
 import type { ActiveMatch } from "../game/types.js";
+import { LobbyError } from "./errors.js";
 
 export const DEFAULT_LOBBY_SETTINGS: LobbySettings = Object.freeze({
   capacity: ROOM_CAPACITY, disconnectGraceMs: 120_000, deckCounts: STANDARD_DECK_COUNTS,
@@ -11,7 +12,9 @@ export class Member {
   readonly id = randomUUID();
   readonly sockets = new Set<string>();
   expiresAt: number | null = null;
-  constructor(readonly principal: string, readonly profile: PlayerProfile) {}
+  // Only human members have an authenticated principal
+  constructor(readonly principal: string | null, readonly profile: PlayerProfile) {}
+  get isBot() { return this.principal === null; }
   get connected() { return this.sockets.size > 0; }
 }
 
@@ -33,6 +36,17 @@ export class Lobby {
     this.settings = Object.freeze({ ...defaults, deckCounts: Object.freeze({ ...defaults.deckCounts }) });
   }
 
+  hasUsername(username: string) {
+    const name = username.toLowerCase();
+    return [...this.members.values()].some(member => member.profile.username.toLowerCase() === name);
+  }
+
+  addMember(member: Member) {
+    if (this.members.size >= this.settings.capacity) throw new LobbyError("ROOM_FULL", "This lobby is full", 409);
+    if (this.hasUsername(member.profile.username)) throw new LobbyError("USERNAME_TAKEN", "That username is already in use", 409);
+    this.members.set(member.id, member);
+  }
+
   setDeckCounts(counts: DeckCounts) {
     this.settings = Object.freeze({ ...this.settings, deckCounts: Object.freeze({ ...counts }) });
     this.settingsRevision++;
@@ -48,7 +62,7 @@ export class Lobby {
 
   snapshot(viewer: Member): LobbySnapshot {
     const publicPlayer = (member: Member): LobbyPlayer => ({
-      id: member.id, ...member.profile, isAdmin: member === this.admin, connected: member.connected,
+      id: member.id, ...member.profile, isAdmin: member === this.admin, isBot: member.isBot, connected: member.connected,
     });
     return {
       roomId: this.id, revision: this.revision, adminPlayerId: this.admin.id,

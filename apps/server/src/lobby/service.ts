@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { randomInt } from "node:crypto";
 import {
-  CARD_VALUES, type AvatarId, type PlayerProfile, type CreateLobbyInput, type CurrentMembership, type Departure, type JoinRoomInput,
+  CARD_VALUES, DEFAULT_AVATAR, type AvatarId, type PlayerProfile, type CreateLobbyInput, type CurrentMembership, type Departure, type JoinRoomInput,
   type LobbyAdmission, type LobbyMembership, type MatchTermination, type SkyjoCommand, type UpdateLobbyOptions,
 } from "@ft/contracts";
 import { createMatch } from "../game/match.js";
@@ -22,6 +22,11 @@ const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const newCode = () => Array.from({ length: 8 }, () => alphabet.charAt(randomInt(alphabet.length))).join("");
 const missing = () => new LobbyError("LOBBY_NOT_FOUND", "This lobby no longer exists", 404);
 const notMember = () => new LobbyError("NOT_A_MEMBER", "This membership is no longer active", 403);
+function requireBotChangesAllowed(room: Lobby) {
+  if (room.match && !room.match.isFinished) {
+    throw new LobbyError("MATCH_IN_PROGRESS", "Bots can only be added or removed between matches", 409);
+  }
+}
 type Entry = { room: Lobby; member: Member };
 type PendingMatchResult = {
   finishedAt: Date;
@@ -60,7 +65,7 @@ export class LobbyService {
       if (reason === "kicked") throw new LobbyError("CANNOT_KICK_SELF", "Use Leave and disband to close your lobby", 409);
       this.rooms.delete(room.code);
       for (const player of room.members.values()) {
-        this.byPrincipal.delete(player.principal);
+        if (player.principal !== null) this.byPrincipal.delete(player.principal);
         player.sockets.clear();
       }
       room.members.clear();
@@ -73,7 +78,7 @@ export class LobbyService {
     const ended = match && !match.isFinished && match.hasSeat(member.id)
       ? { matchId: match.matchId, username: member.profile.username, reason } : null;
     room.members.delete(member.id);
-    this.byPrincipal.delete(member.principal);
+    if (member.principal !== null) this.byPrincipal.delete(member.principal);
     member.sockets.clear();
     if (ended) { room.match = null; room.termination = ended; }
     this.notify.revoked(room.id, member.id, reason);
@@ -164,7 +169,7 @@ export class LobbyService {
       while (this.rooms.has(code)) code = newCode();
       const room = new Lobby(code, input.name, input.visibility, hash, member, this.now(), this.defaultSettings);
       this.rooms.set(code, room);
-      this.byPrincipal.set(member.principal, { room, member });
+      this.byPrincipal.set(applicant.principal, { room, member });
       return { ...this.describe(room, member), revision: room.revision };
     });
   }
@@ -179,12 +184,8 @@ export class LobbyService {
       // principal must all still be valid in the same synchronous commit.
       if (this.liveRoom(code) !== room) throw missing();
       const member = claimSeat();
-      if (room.members.size >= room.settings.capacity) throw new LobbyError("ROOM_FULL", "This lobby is full", 409);
-      if ([...room.members.values()].some(other => other.profile.username.toLowerCase() === member.profile.username.toLowerCase())) {
-        throw new LobbyError("USERNAME_TAKEN", "That username is already in use", 409);
-      }
-      room.members.set(member.id, member);
-      this.byPrincipal.set(member.principal, { room, member });
+      room.addMember(member);
+      this.byPrincipal.set(applicant.principal, { room, member });
       this.changed(room);
       return { ...this.describe(room, member), revision: room.revision };
     });
@@ -205,11 +206,21 @@ export class LobbyService {
     const { room, member } = this.requireMember(principal, code, playerId);
     this.remove(room, member, "left");
   }
+  addBot(principal: string, code: string, playerId: string) {
+    const { room, member } = this.requireMember(principal, code, playerId);
+    if (member !== room.admin) throw new LobbyError("FORBIDDEN", "Only the administrator can add bots", 403);
+    requireBotChangesAllowed(room);
+    let number = 1;
+    while (room.hasUsername(`Bot ${number}`)) number++;
+    room.addMember(new Member(null, { username: `Bot ${number}`, avatarId: DEFAULT_AVATAR }));
+    this.changed(room);
+  }
   kick(principal: string, code: string, playerId: string, targetId: string) {
     const { room, member } = this.requireMember(principal, code, playerId);
     if (member !== room.admin) throw new LobbyError("FORBIDDEN", "Only the administrator can kick players", 403);
     const target = room.members.get(targetId);
     if (!target) throw new LobbyError("PLAYER_NOT_FOUND", "Player is not in this lobby", 404);
+    if (target.isBot) requireBotChangesAllowed(room);
     this.remove(room, target, "kicked");
   }
 
@@ -274,7 +285,7 @@ export class LobbyService {
     const players = results.flatMap(result => {
       const member = room.members.get(result.playerId);
       // Guests affect the ranking but do not earn persistent XP.
-      if (!member?.principal.startsWith("account:")) return [];
+      if (!member?.principal?.startsWith("account:")) return [];
 
       return [{
         accountId: member.principal.slice("account:".length),

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { usernameSchema, type PlayerProfile } from "./profile.js";
 import { deckCountsSchema, type DeckCounts, type SkyjoSnapshot } from "./skyjo.js";
 
-export const ROOM_CAPACITY = 9;
+export const ROOM_CAPACITY = 8;
 export const lobbyCodeSchema = z.string().trim()
   .regex(/^[A-Za-z0-9]{8}$/, "Enter the eight-character lobby code").toUpperCase();
 const nameSchema = z.string().trim().min(1).max(60).regex(/^[^\p{Cc}]+$/u, "Use a single-line lobby name");
@@ -46,7 +46,7 @@ export type LobbyMetadata = {
   playerCount: number;
   matchStatus: "waiting" | "playing" | "finished";
 };
-export type LobbyPlayer = PlayerProfile & { id: string; isAdmin: boolean; connected: boolean };
+export type LobbyPlayer = PlayerProfile & { id: string; isAdmin: boolean; isBot: boolean; connected: boolean };
 export type LobbyChangedEvent = { revision: number };
 export type LobbySettings = Readonly<{
   capacity: number;

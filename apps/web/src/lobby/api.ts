@@ -52,6 +52,8 @@ export const saveLobbyOptions = (ref: LobbyMembership, token: string | undefined
   request<void>(`lobbies/${ref.code}/options`, { method: "POST", token, playerId: ref.playerId, body });
 export const startMatch = (ref: LobbyMembership, token: string | undefined) =>
   request<StartMatchResult>(`lobbies/${ref.code}/start`, { method: "POST", token, playerId: ref.playerId });
+export const addBot = (ref: LobbyMembership, token: string | undefined) =>
+  request<void>(`lobbies/${ref.code}/bots`, { method: "POST", token, playerId: ref.playerId });
 export const kickPlayer = (ref: LobbyMembership, token: string | undefined, playerId: string) =>
   request<void>(`lobbies/${ref.code}/kick`, { method: "POST", token, playerId: ref.playerId, body: { playerId } });
 export const leaveLobby = (ref: LobbyMembership, token: string | undefined) =>
