@@ -203,6 +203,7 @@ export const AR: Record<TranslationKey, string> = {
 
   settings: "الإعدادات",
   theme: "المظهر",
-  darkTheme: "المظهر الداكن",
-  themeUnavailable: "قريبًا.",
+  themeGreen: "أخضر",
+  themeOcean: "محيط",
+  themeAutumn: "الْخَرِيف",
 };

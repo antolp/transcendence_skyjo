@@ -201,6 +201,7 @@ export const EN = {
 
   settings: "Settings",
   theme: "Theme",
-  darkTheme: "Dark theme",
-  themeUnavailable: "Coming soon.",
+  themeGreen: "Green",
+  themeOcean: "Ocean",
+  themeAutumn: "Autumn",
 };

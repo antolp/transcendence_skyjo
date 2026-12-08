@@ -1,19 +1,21 @@
-import { Notice } from "../../../shared/components/Notice";
-import { OutlinedText } from "../../../shared/components/OutlinedText";
+import { SelectField } from "../../../shared/components/SelectField";
 import { useTranslation } from "../../../shared/hooks/useTranslation";
+import { useTheme } from "../../../shared/lib/theme";
 
-// Where the player will pick the dark theme. It is not drawn yet, so the box stays off
-// and says why.
 export function ThemeChoice() {
   const { t } = useTranslation();
+  const { theme, setTheme } = useTheme();
 
   return (
-    <>
-      <label className="nf-check">
-        <input type="checkbox" checked={false} disabled readOnly />
-        <OutlinedText size="md">{t("darkTheme")}</OutlinedText>
-      </label>
-      <Notice tone="info">{t("themeUnavailable")}</Notice>
-    </>
+    <SelectField
+      label={t("theme")}
+      value={theme}
+      onChange={setTheme}
+      options={[
+        { value: "green", label: t("themeGreen" ) },
+        { value: "ocean", label: t("themeOcean" ) },
+        { value: "autumn", label: t("themeAutumn") },
+      ]}
+    />
   );
 }

@@ -203,6 +203,7 @@ export const FR: Record<TranslationKey, string> = {
 
   settings: "Réglages",
   theme: "Thème",
-  darkTheme: "Thème sombre",
-  themeUnavailable: "Bientôt disponible.",
+  themeGreen: "Vert",
+  themeOcean: "Océan",
+  themeAutumn: "Automne",
 };

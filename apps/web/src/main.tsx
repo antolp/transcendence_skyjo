@@ -9,6 +9,7 @@ import { Home } from "./front/pages/Home";
 import { Leaderboard } from "./front/pages/Leaderboard";
 import { Profile } from "./front/pages/Profile";
 import { App as NewFront, InfoPage } from "./new_front";
+import { ThemeProvider } from "./new_front/shared/lib/theme";
 
 const oldFront = import.meta.env.VITE_ENABLE_OLDFRONT === "1"
   && !!matchPath({ path: "/oldfront/*", caseSensitive: true }, window.location.pathname);
@@ -33,24 +34,26 @@ if (!element) throw new Error("Missing React mount element #root");
 
 createRoot(element).render(
   <StrictMode>
-    <LanguageProvider>
-      <BrowserRouter basename={oldFront ? "/oldfront" : "/"}>
-        <Routes>
-          <Route index element={<GameRoute />} />
-          <Route path="lobby/:code" element={<GameRoute />} />
-          {!oldFront && <>
-            <Route path="lobby" element={<GameRoute />} />
-            <Route caseSensitive path="Home" element={<Home />} />
-            <Route caseSensitive path="About" element={<InfoPage page="about" />} />
-            <Route caseSensitive path="PrivacyPolicy" element={<InfoPage page="privacy" />} />
-            <Route caseSensitive path="TermsOfUse" element={<InfoPage page="terms" />} />
-            <Route caseSensitive path="Profile" element={<Profile />} />
-            <Route caseSensitive path="Leaderboard" element={<Leaderboard />} />
-            <Route caseSensitive path="leaderboard" element={<Leaderboard />} />
-          </>}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </LanguageProvider>
+    <ThemeProvider>
+      <LanguageProvider>
+        <BrowserRouter basename={oldFront ? "/oldfront" : "/"}>
+          <Routes>
+            <Route index element={<GameRoute />} />
+            <Route path="lobby/:code" element={<GameRoute />} />
+            {!oldFront && <>
+              <Route path="lobby" element={<GameRoute />} />
+              <Route caseSensitive path="Home" element={<Home />} />
+              <Route caseSensitive path="About" element={<InfoPage page="about" />} />
+              <Route caseSensitive path="PrivacyPolicy" element={<InfoPage page="privacy" />} />
+              <Route caseSensitive path="TermsOfUse" element={<InfoPage page="terms" />} />
+              <Route caseSensitive path="Profile" element={<Profile />} />
+              <Route caseSensitive path="Leaderboard" element={<Leaderboard />} />
+              <Route caseSensitive path="leaderboard" element={<Leaderboard />} />
+            </>}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </LanguageProvider>
+    </ThemeProvider>
   </StrictMode>,
 );

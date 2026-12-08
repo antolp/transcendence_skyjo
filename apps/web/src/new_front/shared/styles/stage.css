@@ -9,6 +9,16 @@
   background: var(--nf-grass) url("../../assets/ui/bg_tile_grass.svg") 0 0 / 128px 128px repeat;
 }
 
+.nf-stage[data-theme="ocean"] {
+  background-color: #428dae;
+  background-image: url("../../assets/ui/bg_tile_ocean.svg");
+}
+
+.nf-stage[data-theme="autumn"] {
+  background-color: #d85147; /* doesnt matchred */
+  background-image: url("../../assets/ui/bg_tile_autumn.svg");
+}
+
 /* Clouds drifting from one side of the stage to the other, the same slow pace for all,
    over the game world (grass, tables, cards, characters, piles) but under the interface:
    seen from above, only their shadow shows. They never catch a click. */
