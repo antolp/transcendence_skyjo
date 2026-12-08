@@ -143,7 +143,7 @@ export const EN = {
   removeCard: "Remove a {value} card",
   botsTitle: "Bots",
   addBot: "Add a bot",
-  botsUnavailable: "The server cannot seat bots yet.",
+  botPractice: "Matches with bots are practice games and award 0 XP.",
 
   phaseSetup: "Round {round} · setup",
   phaseMyTurn: "Round {round} · your turn",

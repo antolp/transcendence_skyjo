@@ -1,5 +1,6 @@
 import type { SkyjoCommand, SkyjoSnapshot, UpdateLobbyOptions } from "@ft/contracts";
 import {
+  addBot,
   kickPlayer,
   leaveLobby,
   LobbyApiError,
@@ -11,6 +12,13 @@ import {
 } from "../../../server";
 
 export type RoomRequest = (link: RoomLink) => Promise<void>;
+
+export function addBotRequest(): RoomRequest {
+  return async link => {
+    await addBot(link.membership, link.guestToken);
+    await refreshRoom(link);
+  };
+}
 
 export function kickRequest(playerId: string): RoomRequest {
   return async link => {

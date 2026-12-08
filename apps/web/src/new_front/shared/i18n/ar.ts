@@ -145,7 +145,7 @@ export const AR: Record<TranslationKey, string> = {
   removeCard: "إزالة بطاقة {value}",
   botsTitle: "الروبوتات",
   addBot: "إضافة روبوت",
-  botsUnavailable: "الخادم لا يدعم الروبوتات بعد.",
+  botPractice: "المباريات مع الروبوتات تدريبية ولا تمنح نقاط خبرة.",
 
   phaseSetup: "الجولة {round} · التحضير",
   phaseMyTurn: "الجولة {round} · دورك",

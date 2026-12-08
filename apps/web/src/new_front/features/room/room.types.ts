@@ -6,6 +6,7 @@ export type RoomExitRecord = { playerId: string; reason: RoomExit };
 
 export type RoomActions = {
   isBusy: boolean;
+  addBot: () => void;
   kick: (playerId: string) => void;
   start: () => void;
   // Resolves to whether the server accepted the options.

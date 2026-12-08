@@ -2,6 +2,7 @@
 // Nothing else in new_front may import from outside new_front
 // (except npm packages and @ft/contracts).
 export {
+  addBot,
   createLobby,
   fetchLeaderboard,
   fetchLobby,

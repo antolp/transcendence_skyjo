@@ -16,7 +16,7 @@ export function LobbyOptions({ snapshot, onClose }: LobbyOptionsProps) {
   return (
     <Popup title={t("lobbyOptions")} onClose={onClose}>
       <DeckEditor snapshot={snapshot} onSaved={onClose} />
-      {snapshot.you.isAdmin && <BotsSection />}
+      {snapshot.you.isAdmin && <BotsSection snapshot={snapshot} />}
     </Popup>
   );
 }

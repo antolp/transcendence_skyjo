@@ -145,7 +145,7 @@ export const FR: Record<TranslationKey, string> = {
   removeCard: "Retirer une carte {value}",
   botsTitle: "Bots",
   addBot: "Ajouter un bot",
-  botsUnavailable: "Le serveur ne gère pas encore les bots.",
+  botPractice: "Les parties avec des bots sont des entraînements et rapportent 0 XP.",
 
   phaseSetup: "Manche {round} · mise en place",
   phaseMyTurn: "Manche {round} · ton tour",

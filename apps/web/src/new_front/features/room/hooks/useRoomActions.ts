@@ -2,6 +2,7 @@ import { useState, type RefObject } from "react";
 import type { SkyjoCommand, SkyjoSnapshot } from "@ft/contracts";
 import { performRoomRequest, type RoomLink } from "../../../server";
 import {
+  addBotRequest,
   commandRequest,
   kickRequest,
   leaveRequest,
@@ -33,6 +34,7 @@ export function useRoomActions(
 
   return {
     isBusy,
+    addBot: () => void run(addBotRequest()),
     kick: playerId => void run(kickRequest(playerId)),
     start: () => void run(startRequest()),
     saveOptions: options => run(optionsRequest(options)),
