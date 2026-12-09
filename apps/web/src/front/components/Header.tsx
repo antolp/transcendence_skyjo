@@ -6,6 +6,9 @@ import { useLanguage } from "../../context/LanguageContext";
 export function Header() {
   const { t } = useLanguage();
   const gameHref = useHref("/");
+  const homeHref = useHref("/Home");
+  const leaderboardHref = useHref("/Leaderboard");
+  const profileHref = useHref("/Profile");
   return (
     <header className="w-full border-b border-gray-200 bg-white shadow-sm">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
@@ -21,7 +24,7 @@ export function Header() {
         {/* Navigation */}
         <nav className="flex flex-wrap items-center gap-5">
           <a
-            href="/Home"
+            href={homeHref}
             className="text-gray-700 transition hover:text-purple-700"
           >
             {t("home")}
@@ -34,14 +37,14 @@ export function Header() {
           </a>
 
           <a
-            href="/Leaderboard"
+            href={leaderboardHref}
             className="text-gray-700 transition hover:text-purple-700"
           >
             {t("board")}
           </a>
 
           <a
-            href="/Profile"
+            href={profileHref}
             className="text-gray-700 transition hover:text-purple-700"
           >
             {t("profile")}

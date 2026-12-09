@@ -10,6 +10,8 @@ export const AR: Record<TranslationKey, string> = {
   privacy: "سياسة الخصوصية",
   terms: "شروط الاستخدام",
   legalLinks: "معلومات قانونية",
+  notFoundTitle: "الصفحة غير موجودة",
+  notFoundMessage: "تحقّق من العنوان ثم حاول مرة أخرى.",
   connectionJoined: "متصل",
   connectionJoining: "جارٍ الاتصال…",
   connectionDisconnected: "جارٍ إعادة الاتصال…",

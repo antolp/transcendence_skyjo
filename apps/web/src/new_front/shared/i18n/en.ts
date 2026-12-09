@@ -8,6 +8,8 @@ export const EN = {
   privacy: "Privacy Policy",
   terms: "Terms of Service",
   legalLinks: "Legal information",
+  notFoundTitle: "Page not found",
+  notFoundMessage: "Check the address and try again.",
   connectionJoined: "Connected",
   connectionJoining: "Connecting…",
   connectionDisconnected: "Reconnecting…",

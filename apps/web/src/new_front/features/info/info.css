@@ -114,6 +114,14 @@
   .nf-info__paper { padding: 4px 16px 20px; }
 }
 
+.nf-info__paper--compact {
+  inline-size: min(440px, 100%);
+  padding: 18px 20px;
+  text-align: center;
+}
+
+.nf-info__paper--compact p { margin: 0; }
+
 @media (prefers-reduced-motion: reduce) {
   .nf-info__brand, .nf-info__back { transition: none; }
 }

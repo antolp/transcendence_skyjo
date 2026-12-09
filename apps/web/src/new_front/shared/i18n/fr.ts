@@ -10,6 +10,8 @@ export const FR: Record<TranslationKey, string> = {
   privacy: "Politique de confidentialité",
   terms: "Conditions d'utilisation",
   legalLinks: "Informations légales",
+  notFoundTitle: "Page introuvable",
+  notFoundMessage: "Veuillez vérifier l’adresse.",
   connectionJoined: "Connecté",
   connectionJoining: "Connexion…",
   connectionDisconnected: "Reconnexion…",
