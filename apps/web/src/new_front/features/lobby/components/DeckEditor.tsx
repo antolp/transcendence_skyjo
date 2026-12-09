@@ -27,7 +27,7 @@ export function DeckEditor({ snapshot, onSaved }: DeckEditorProps) {
   const { t } = useTranslation();
   const room = useRoomContext();
   const { settings, settingsRevision, you, match } = snapshot;
-  const draft = useDeckDraft(settings.deckCounts, settingsRevision);
+  const draft = useDeckDraft(settings, settingsRevision);
 
   const isMatchRunning = match !== null && match.public.phase.kind !== "match-end";
   const isEditable = you.isAdmin && !isMatchRunning;
@@ -37,7 +37,7 @@ export function DeckEditor({ snapshot, onSaved }: DeckEditorProps) {
   const limits = { min: minimumDeckSize(MIN_MATCH_PLAYERS), max: MAX_DECK_SIZE };
 
   async function handleSave() {
-    const options = { deckCounts: draft.counts, expectedSettingsRevision: draft.revision };
+    const options = { deckCounts: draft.counts, deckPeek: draft.deckPeek, expectedSettingsRevision: draft.revision };
     if (await room.saveOptions(options)) onSaved();
   }
 
@@ -49,6 +49,15 @@ export function DeckEditor({ snapshot, onSaved }: DeckEditorProps) {
       </div>
       {!you.isAdmin && <Notice tone="info">{t("deckHostOnly")}</Notice>}
       {you.isAdmin && isMatchRunning && <Notice tone="info">{t("errorMatchInProgress")}</Notice>}
+      <label className="nf-check">
+        <input
+          type="checkbox"
+          checked={draft.deckPeek}
+          disabled={!isEditable || room.isBusy}
+          onChange={event => draft.setDeckPeek(event.target.checked)}
+        />
+        <OutlinedText size="sm">{t("deckPeek")}</OutlinedText>
+      </label>
       <div className="nf-deck__grid">
         {CARD_VALUES.map(value => (
           <DeckCount

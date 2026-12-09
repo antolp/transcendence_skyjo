@@ -37,12 +37,14 @@ class SkyjoMatch implements ActiveMatch {
   private readonly state: SkyjoPrivateState;
   private readonly shuffleCards: typeof shuffle;
   private readonly deckCounts: DeckCounts;
+  private readonly deckPeek: boolean;
 
   constructor(input: StartMatchInput, shuffleCards: typeof shuffle) {
     if (input.seats.length < 2 || input.seats.length > 8 || new Set(input.seats.map(s => s.playerId)).size !== input.seats.length) {
       throw new LobbyError("PLAYER_COUNT", "Skyjo requires 2–8 players.", 409);
     }
     // Keep the same distribution for every round of this match.
+    this.deckPeek = input.deckPeek ?? false;
     this.deckCounts = Object.freeze(deckCountsSchema.parse(input.deckCounts ?? STANDARD_DECK_COUNTS));
     const required = minimumDeckSize(input.seats.length);
     if (deckSize(this.deckCounts) < required) {
@@ -201,7 +203,8 @@ class SkyjoMatch implements ActiveMatch {
 
   //Builds a viewer-specific snapshot of the match
   snapshotFor(playerId: string): SkyjoSnapshot {
-    const pending = this.state.pendingDraw;
+    const { pendingDraw: pending, phase } = this.state;
+    const canPeek = this.deckPeek && phase.kind === "turn" && phase.step === "draw" && phase.playerId === playerId;
     return {
       matchId: this.state.matchId, roomId: this.state.roomId, revision: this.state.revision,
       public: {
@@ -215,8 +218,11 @@ class SkyjoMatch implements ActiveMatch {
         drawPileCount: this.state.drawPile.length, discardTop: this.state.discardPile.at(-1) ?? null,
         finisherId: this.state.finisherId, history: structuredClone(this.state.history),
       },
-      you: this.hasSeat(playerId) ? { playerId, drawnCard: pending?.playerId === playerId
-        ? { source: pending.source, value: pending.value } : null } : null,
+      you: this.hasSeat(playerId) ? {
+        playerId,
+        deckTop: canPeek ? this.state.drawPile.at(-1) ?? null : null,
+        drawnCard: pending?.playerId === playerId ? { source: pending.source, value: pending.value } : null,
+      } : null,
     };
   }
 

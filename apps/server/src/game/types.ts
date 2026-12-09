@@ -7,6 +7,7 @@ export type StartMatchInput = {
   // The lobby owns the profile. A seat reads it when producing a snapshot.
   seats: readonly MatchPlayer[];
   deckCounts?: DeckCounts;
+  deckPeek?: boolean;
 };
 
 export type ActiveMatch = {

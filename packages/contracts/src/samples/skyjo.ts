@@ -39,5 +39,5 @@ export const skyjoSnapshotSample = {
     finisherId: null,
     history: [],
   },
-  you: { playerId: alexId, drawnCard: { source: "deck", value: 2 } },
+  you: { playerId: alexId, deckTop: null, drawnCard: { source: "deck", value: 2 } },
 } as const satisfies SkyjoSnapshot;

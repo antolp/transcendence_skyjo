@@ -52,9 +52,11 @@ export type LobbySettings = Readonly<{
   capacity: number;
   disconnectGraceMs: number;
   deckCounts: DeckCounts;
+  deckPeek: boolean;
 }>;
 export const updateLobbyOptionsSchema = z.object({
   deckCounts: deckCountsSchema,
+  deckPeek: z.boolean().optional(),
   expectedSettingsRevision: z.number().int().nonnegative().safe(),
 }).strict();
 export type UpdateLobbyOptions = z.infer<typeof updateLobbyOptionsSchema>;

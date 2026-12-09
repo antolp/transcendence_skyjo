@@ -5,7 +5,7 @@ import type { ActiveMatch } from "../game/types.js";
 import { LobbyError } from "./errors.js";
 
 export const DEFAULT_LOBBY_SETTINGS: LobbySettings = Object.freeze({
-  capacity: ROOM_CAPACITY, disconnectGraceMs: 120_000, deckCounts: STANDARD_DECK_COUNTS,
+  capacity: ROOM_CAPACITY, disconnectGraceMs: 120_000, deckCounts: STANDARD_DECK_COUNTS, deckPeek: false,
 });
 
 export class Member {
@@ -47,8 +47,8 @@ export class Lobby {
     this.members.set(member.id, member);
   }
 
-  setDeckCounts(counts: DeckCounts) {
-    this.settings = Object.freeze({ ...this.settings, deckCounts: Object.freeze({ ...counts }) });
+  setDeckOptions(counts: DeckCounts, deckPeek: boolean) {
+    this.settings = Object.freeze({ ...this.settings, deckPeek, deckCounts: Object.freeze({ ...counts }) });
     this.settingsRevision++;
   }
 

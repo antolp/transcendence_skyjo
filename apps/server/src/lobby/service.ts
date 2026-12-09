@@ -268,8 +268,10 @@ export class LobbyService {
     if (input.expectedSettingsRevision !== room.settingsRevision) {
       throw new LobbyError("STALE_SETTINGS", "Another tab saved a newer deck. Review its changes before saving.", 409);
     }
-    if (CARD_VALUES.every(value => input.deckCounts[value] === room.settings.deckCounts[value])) return;
-    room.setDeckCounts(input.deckCounts);
+    const deckPeek = input.deckPeek ?? room.settings.deckPeek;
+    const sameCounts = CARD_VALUES.every(value => input.deckCounts[value] === room.settings.deckCounts[value]);
+    if (sameCounts && deckPeek === room.settings.deckPeek) return;
+    room.setDeckOptions(input.deckCounts, deckPeek);
     this.changed(room);
   }
 
@@ -283,7 +285,7 @@ export class LobbyService {
       throw new LobbyError("PLAYERS_OFFLINE", "Every human player must be connected to start", 409);
     }
     const seats = players.map(member => ({ playerId: member.id, profile: member.profile }));
-    room.match = createMatch({ roomId: room.id, seats, deckCounts: room.settings.deckCounts });
+    room.match = createMatch({ roomId: room.id, seats, deckCounts: room.settings.deckCounts, deckPeek: room.settings.deckPeek });
     const bots = players.filter(player => player.isBot).map(player => player.id);
     if (bots.length) {
       this.botsByMatch.set(room.match, bots);

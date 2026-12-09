@@ -28,6 +28,9 @@ export function chooseBotCommand(snapshot: SkyjoSnapshot, deck: DeckCounts, rand
   if (phase.step === "draw") {
     if (discardTop === null) return { type: "draw", source: "deck" };
     if (drawPileCount === 0) return { type: "draw", source: "discard" };
+    if (you.deckTop != null) {
+      return { type: "draw", source: you.deckTop <= discardTop ? "deck" : "discard" };
+    }
   }
 
   const value = phase.step === "draw" ? discardTop : you.drawnCard?.value;

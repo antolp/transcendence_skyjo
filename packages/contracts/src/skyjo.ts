@@ -76,6 +76,7 @@ export type SkyjoDrawnCard = {
 
 export type SkyjoSeatState = {
   playerId: string;
+  deckTop: number | null;
   // Null when the viewing seat has no pending draw.
   drawnCard: SkyjoDrawnCard | null;
 };

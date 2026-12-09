@@ -24,6 +24,9 @@ export function CenterPiles({ match }: CenterPilesProps) {
   const { turn, sendCommand } = useTurn(match);
   const arrival = useDiscardArrival(match);
 
+  const deckTop = match.you?.deckTop;
+  const deckFace: CardFace = deckTop == null ? { kind: "back" } : { kind: "revealed", value: deckTop };
+  const deckLabel = deckTop == null ? t("drawDeck") : `${t("drawDeck")} · ${cardLabel(deckFace, t)}`;
   const discardFace = faceOf(match.public.discardTop);
   const captions = pileCaptions(turn);
   const canUseDiscard = turn.canDrawDiscard || turn.canDiscardHeld;
@@ -48,7 +51,7 @@ export function CenterPiles({ match }: CenterPilesProps) {
       </div>
       <div className="flex items-end gap-5">
         <PileSlot caption={t(captions.deck)}>
-          <Card face={{ kind: "back" }} size="pile" label={t("drawDeck")} onClick={drawDeck} />
+          <Card face={deckFace} size="pile" label={deckLabel} onClick={drawDeck} />
         </PileSlot>
         <PileSlot caption={t(captions.discard)}>
           <div key={arrival.arrivalKey} className={arrival.className} style={arrival.style}>
