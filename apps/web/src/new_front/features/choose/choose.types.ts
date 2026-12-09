@@ -12,8 +12,11 @@ export type HostFields = {
 export type EnterLobby = {
   isSubmitting: boolean;
   errorCode: string | null;
+  privateInviteCode: string | null;
+  clearError: () => void;
   create: (input: CreateLobbyInput) => void;
   join: (code: string, input: JoinRoomInput) => void;
+  joinInvitation: (code: string, input: JoinRoomInput, signal: AbortSignal) => void;
 };
 
 export type LobbyStatus = LobbyMetadata["matchStatus"];

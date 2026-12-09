@@ -70,3 +70,4 @@ export type LobbySnapshot = {
   you: LobbyPlayer;
 };
 export type ApiError = { error: { code: string; message: string } };
+export const API_ERROR_MODE_HEADER = "X-Skyjo-Error-Mode";

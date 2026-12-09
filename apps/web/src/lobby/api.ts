@@ -1,3 +1,4 @@
+import { API_ERROR_MODE_HEADER } from "@ft/contracts";
 import type {
   ApiError, AvatarId, CreateLobbyInput, SessionInfo, JoinRoomInput, LeaderboardEntry, LobbyAdmission, LobbyMetadata,
   LobbyMembership, LobbySnapshot, LoginInput, RegistrationInput, StartMatchResult, UpdateLobbyOptions,
@@ -12,7 +13,7 @@ export const membershipLost = (code: string) => ["UNAUTHORIZED", "IDENTITY_CHANG
 async function request<T>(path: string, options: {
   method?: "POST"; body?: unknown; token?: string | undefined; playerId?: string; signal?: AbortSignal;
 } = {}): Promise<T> {
-  const headers = new Headers();
+  const headers = new Headers({ [API_ERROR_MODE_HEADER]: "body" });
   const init: RequestInit = { method: options.method ?? "GET", headers, credentials: "same-origin", cache: "no-store" };
   if (options.body !== undefined) {
     headers.set("Content-Type", "application/json");
@@ -24,8 +25,8 @@ async function request<T>(path: string, options: {
   const response = await fetch("/api/" + path, init);
   if (response.status === 204) return undefined as T;
   const payload = await response.json();
-  if (!response.ok) {
-    const error = (payload as Partial<ApiError> | null)?.error;
+  const error = (payload as Partial<ApiError> | null)?.error;
+  if (error || !response.ok) {
     throw new LobbyApiError(error?.code ?? "HTTP_ERROR", error?.message ?? `HTTP ${response.status}`);
   }
   return payload as T;

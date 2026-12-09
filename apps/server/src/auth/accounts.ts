@@ -111,7 +111,7 @@ export class Accounts {
       where: { email: input.email }, select: { id: true, passwordHash: true },
     });
     const correct = await verifyPassword(input.password, account?.passwordHash ?? DUMMY_PASSWORD_HASH);
-    if (!account || !correct) throw new LobbyError("INVALID_CREDENTIALS", "Incorrect email or password", 401);
+    if (!account || !correct) return null;
     const { token, row } = this.newSession();
     const session = await this.db.accountSession.create({
       data: { accountId: account.id, ...row }, select: { account: { select: accountFields } },

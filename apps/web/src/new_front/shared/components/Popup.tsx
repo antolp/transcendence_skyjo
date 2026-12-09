@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent, type ReactNode, type SyntheticEvent } from "react";
+import { useLayoutEffect, useRef, type MouseEvent, type ReactNode, type SyntheticEvent } from "react";
 import { useTranslation } from "../hooks/useTranslation";
 import { OutlinedText } from "./OutlinedText";
 import { SquareButton } from "./SquareButton";
@@ -18,12 +18,19 @@ export function Popup({ title, onClose, children }: PopupProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const isPressOutsideRef = useRef(false);
 
-  // A modal dialog keeps the keyboard inside it, and gives the focus back when it closes.
-  useEffect(() => {
+  // Close the modal dialog before it leaves the DOM so focus can return to its opener
+  // the check in return fixes loss of focus bug on weird tab+escape combination
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
+    const previousFocus = dialog.ownerDocument.activeElement;
     dialog.showModal();
-    return () => dialog.close();
+    return () => {
+      dialog.close();
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
+        previousFocus.focus({ preventScroll: true });
+      }
+    };
   }, []);
 
   // Escape must close through our state, or the dialog would close while still rendered.

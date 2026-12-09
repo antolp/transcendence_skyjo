@@ -14,6 +14,7 @@ type TextFieldProps = {
   // A compact field keeps its label for screen readers only: the placeholder must say it.
   isLabelHidden?: boolean;
   autoComplete?: string;
+  autoFocus?: boolean;
 };
 
 export function TextField({
@@ -26,6 +27,7 @@ export function TextField({
   isSecret = false,
   isLabelHidden = false,
   autoComplete = "off",
+  autoFocus,
 }: TextFieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
@@ -48,6 +50,7 @@ export function TextField({
         value={value}
         placeholder={placeholder}
         autoComplete={autoComplete}
+        autoFocus={autoFocus}
         aria-label={isLabelHidden ? label : undefined}
         aria-invalid={error !== undefined}
         aria-describedby={error ? errorId : undefined}

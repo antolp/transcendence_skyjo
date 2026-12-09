@@ -3,7 +3,7 @@ import express, { type Request, type Response, type ErrorRequestHandler } from "
 import { rateLimit } from "express-rate-limit";
 import { ZodError } from "zod";
 import {
-  DEFAULT_AVATAR, avatarUpdateSchema, createLobbySchema, emptyBodySchema, joinRoomSchema, kickPlayerSchema, lobbyCodeSchema,
+  API_ERROR_MODE_HEADER, DEFAULT_AVATAR, avatarUpdateSchema, createLobbySchema, emptyBodySchema, joinRoomSchema, kickPlayerSchema, lobbyCodeSchema,
   loginSchema, playerIdSchema, registrationSchema, updateLobbyOptionsSchema, usernameSchema,
   type ApiError, type HealthResponse, type LeaderboardEntry, type SessionInfo,
 } from "@ft/contracts";
@@ -14,6 +14,12 @@ import type { LobbyApplicant, LobbyService } from "./lobby/service.js";
 
 function apiError(code: string, message: string): ApiError {
   return { error: { code, message } };
+}
+
+function sendApiError(req: Request, res: Response, status: number, code: string, message: string) {
+  // The web client handles expected rejections using the JSON error code.
+  const inBody = status >= 400 && status < 500 && req.header(API_ERROR_MODE_HEADER) === "body";
+  res.set("Cache-Control", "no-store").status(inBody ? 200 : status).json(apiError(code, message));
 }
 
 function membershipId(req: Request) {
@@ -108,7 +114,7 @@ export function createApp(
 
   const loginLimit = rateLimit({
     windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: "draft-8", legacyHeaders: false,
-    message: apiError("TOO_MANY_ATTEMPTS", "Too many sign-in attempts. Try again later."),
+    handler: (req, res) => sendApiError(req, res, 429, "TOO_MANY_ATTEMPTS", "Too many sign-in attempts. Try again later."),
   });
   function signIn(mode: "register" | "login") {
     return authorized(async (req, res, guest) => {
@@ -116,6 +122,10 @@ export function createApp(
       const result = mode === "register"
         ? await auth.register(registrationSchema.parse(req.body))
         : await auth.login(loginSchema.parse(req.body));
+      if (!result) {
+        sendApiError(req, res, 401, "INVALID_CREDENTIALS", "Incorrect email or password");
+        return;
+      }
       lobby.leaveForSignIn(guest.principal);
       res.cookie(SESSION_COOKIE, result.token, { ...cookieOptions, maxAge: SESSION_LIFETIME_MS });
       res.status(mode === "register" ? 201 : 200).json(sessionInfo(result.identity));
@@ -179,15 +189,15 @@ export function createApp(
   app.use("/api/lobbies", rooms);
   app.use((_req, res) => { res.status(404).json(apiError("NOT_FOUND", "Route not found")); });
 
-  const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _next) => {
+  const errorHandler: ErrorRequestHandler = (error: unknown, req, res, _next) => {
     if (error instanceof LobbyError) {
-      res.status(error.status).json(apiError(error.code, error.message));
+      sendApiError(req, res, error.status, error.code, error.message);
     } else if (error instanceof ZodError) {
-      res.status(400).json(apiError("INVALID_INPUT", "Invalid request data"));
+      sendApiError(req, res, 400, "INVALID_INPUT", "Invalid request data");
     } else if ((error as { type?: string } | null)?.type === "entity.too.large") {
-      res.status(413).json(apiError("PAYLOAD_TOO_LARGE", "Request body exceeds limit"));
+      sendApiError(req, res, 413, "PAYLOAD_TOO_LARGE", "Request body exceeds limit");
     } else if ((error as { type?: string } | null)?.type === "entity.parse.failed") {
-      res.status(400).json(apiError("INVALID_JSON", "Malformed JSON body"));
+      sendApiError(req, res, 400, "INVALID_JSON", "Malformed JSON body");
     } else {
       console.error("Unhandled request error", error);
       res.status(500).json(apiError("INTERNAL_ERROR", "Internal server error"));
