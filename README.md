@@ -94,8 +94,9 @@ NODE_EXTRA_CA_CERTS=.skyjo/tls/cert.pem node apps/server/scripts/demo-lobbies.mj
 | Multiplayer for three or more players| 2 | Each match supports two to eight players. The server validates turns and broadcasts the same public game state to all seats. | anle-pag |
 | Game customization | 1 | Hosts can adjust the deck and enable Deck Peek, which shows the next deck card to the active player. Players can choose Green, Ocean, or Autumn, and new lobbies use the standard deck with Deck Peek off. | thantoni, hmimouni |
 | Spectator mode | 1 | A visitor can join a running match with a free lobby place and receive a live view of its public board. | anle-pag |
+| Support for additional browsers | 1 | The game is compatible with 2 additional browsers (tested on Firefox, Chromium) | anle-pag, assabich |
 
-**Total claimed points.** Six major modules * 2 points plus seven minor modules * 1 point = **19 points**.
+Total claimed points. Six major modules * 2 points plus eight minor modules * 1 point = 20 points.
 
 ## Technical Stack
 
