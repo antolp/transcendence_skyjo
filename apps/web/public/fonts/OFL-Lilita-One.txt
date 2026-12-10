@@ -1,6 +1,9 @@
 Copyright (c) 2011 Juan Montoreano (juan@remolacha.biz),
 with Reserved Font Name Lilita
 
+Skyjo Display is derived from Lilita One 1.002 with recalculated glyph
+bounding boxes for browser compatibility.
+
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL

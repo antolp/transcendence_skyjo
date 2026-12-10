@@ -1,6 +1,6 @@
 @font-face {
-  font-family: "Lilita One";
-  src: url("/fonts/LilitaOne-Regular.ttf") format("truetype");
+  font-family: "Skyjo Display";
+  src: url("/fonts/LilitaOne_fixglyph6.ttf") format("truetype");
   font-display: swap;
 }
 
@@ -16,7 +16,7 @@
   --z-hud: 600;
   --z-brand: 700;
 
-  --nf-font: "Lilita One", system-ui, sans-serif;
+  --nf-font: "Skyjo Display", system-ui, sans-serif;
   --nf-ink: #19111c;
   --nf-white: #ffffff;
   --nf-grass: #bbed46;
