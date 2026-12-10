@@ -17,7 +17,17 @@ type JoinLobbyAck = Acknowledgement<LobbyMembership & { activeMatchId: string | 
 // Guests authenticate with their token; accounts with the session cookie sent by the browser.
 export function openLobbySocket(guestToken: string | undefined): LobbySocket {
   const auth = guestToken ? { token: guestToken } : {};
-  return io({ path: "/socket.io", auth, autoConnect: false, forceNew: true });
+  return io({
+    path: "/socket.io",
+    auth,
+    autoConnect: false,
+    forceNew: true,
+    // A lobby can be closed as soon as it joins over polling. Keep the fallback on
+    // polling so that closing the lobby never aborts a WebSocket upgrade.
+    transports: ["websocket", "polling"],
+    tryAllTransports: true,
+    upgrade: false,
+  });
 }
 
 export function joinLobbyChannel(

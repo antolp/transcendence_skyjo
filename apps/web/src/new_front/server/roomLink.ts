@@ -145,7 +145,7 @@ export function openRoomLink(
   };
   link.pollTimer = window.setInterval(() => void refreshRoom(link), POLL_INTERVAL_MS);
   listen(link);
-  link.socket.connect();
+  // The initial refresh starts the socket once the membership is confirmed.
   void refreshRoom(link);
   return link;
 }
