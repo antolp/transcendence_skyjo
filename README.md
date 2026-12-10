@@ -1,71 +1,55 @@
-*This project has been created as part of the 42 curriculum by anle-pag, thantoni, assabich, hmimouni, and yansquer.*
+*This project has been created as part of the 42 curriculum by anle-pag, thantoni, assabich, hmimouni, yansquer.*
 
 ## Description
 
-### Project Name
+Jojo's Sky is a multiplayer online card game inspired by Skyjo. Two to eight players compete in live matches, trying to finish with the lowest cumulative score. Players can join as guests or register an account, host public or private lobbies, practice against bots, and watch matches already in progress.
 
-**ft_transcendence: Jojo's Sky**
+## Instructions
 
-### Brief Description
+### Run with Docker
 
-Jojo's Sky is a web-based multiplayer card game inspired by the original Skyjo game. It aims to recreate the original gaming experience in an online environment.
-
-The application supports 2–8 players, with both guest and registered player profiles. Players can create lobbies, invite others, and compete in real-time matches.
-
-The backend uses Express and Socket.IO to manage lobbies and matches in memory, while PostgreSQL and Prisma handle persistent account and session data.
-
-### Key Features
-
-- Multiplayer online game.
-- Guest and registered player support.
-- Real-time multiplayer gameplay using Socket.IO.
-- Lobby creation and invitation codes.
-- Account registration, login, and session management.
-- Customizable player avatars.
-- Advanced lobby search functionality.
-- AI opponent.
-- Spectator mode.
-- Multiple language support: English, French, and Arabic.
-- Right-to-left (RTL) support for Arabic.
-- Interactive gameplay with sound effects and animations.
-
-## Getting Started
-
-### First-Time Setup
+Use Docker Engine with Docker Compose v2 and the latest stable Google Chrome. From the repository root, copy the environment template.
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env` and set `POSTGRES_PASSWORD`.
+Set `POSTGRES_PASSWORD` in `.env` to a URL-safe value. Reuse the database password when starting an existing deployment. Start the application with one command.
 
 ```bash
 docker compose up --build -d
 ```
 
-Open [https://localhost:8080](https://localhost:8080).
+Open [https://localhost:8080/](https://localhost:8080/) after the services become healthy. Port `8080` is the default and can be changed through `WEB_PORT`. The default certificate is self-signed for localhost. To supply a certificate trusted by your browser, set `WEB_TLS_MOUNT` to the absolute directory containing `cert.pem` and `key.pem`.
 
-To shut down the application:
+Run `docker compose ps` to check the services and `docker compose down` to stop them. The evaluated frontend is at `/`. The legacy `/oldfront` is available by setting `VITE_ENABLE_OLDFRONT=1` and rebuilding the web image.
 
+#### Play a match
+
+1. On the welcome screen, enter a guest name or use **Register** or **Log in**. Registered players can choose an avatar using the portrait arrows. Use separate browsers or browser profiles for different players.
+2. Select **Play**, then **Host Game** or **Join Game**. Share the invitation code with the other players. Private lobbies also require a password.
+3. As host, select **Start match** once at least two players are connected. To practice against a bot, select **Options -> Add a bot** first. To spectate, join an ongoing match.
+4. Reveal two cards, then draw and swap or discard and reveal on your turn. The match ends after the round in which a player reaches at least 100 points. The lowest total wins. See the [game rules](docs/skyjo-rules.md).
+
+**Settings** contains the language, theme, sound controls, Privacy Policy, and Terms of Service.
+
+#### Play from two computers
+
+Run Docker Compose on the host. Use a hostname reachable from both computers and provide a trusted certificate for that name through `WEB_TLS_MOUNT`. Add the exact HTTPS origin to `ALLOWED_ORIGINS` in `.env`, for example `https://skyjo.example.test:8080`. Open that same origin from both computers and join by invitation code. The default reconnection grace period is 120 seconds.
+
+An easier option is to use [**cloudflared**](https://github.com/cloudflare/cloudflared) (a Cloudflare Tunnel). After installing cloudflared, with the app running on the default port, start the tunnel.
 ```bash
-docker compose down
+cloudflared tunnel --url http://localhost:8080 --no-tls-verify
 ```
+Append the generated https://<name>.trycloudflare.com origin to the comma-separated ALLOWED_ORIGINS in .env. Apply the change from the repository root :
+```bash
+docker compose up -d --force-recreate web server
+```
+Open the same generated URL on both computers.
 
-### Play a Game
+#### Development tool
 
-1. Create a lobby and share its invitation code. Guests enter a username when joining. Tabs in the same browser profile share an identity.
-2. The lobby creator is the administrator and can click **Start match** once at least two players are connected.
-3. Each player reveals any two of their own cards. The server selects the first turn.
-4. On your turn, choose a pile, then click an occupied slot in your grid to swap. If drawing from the deck, you can instead discard the card and reveal a hidden slot. Matching columns disappear automatically.
-5. After the finisher and the other players' last turns, inspect the scores and click **Next round** if the match is not over. Play until there is a winner. The administrator can start another match after the previous one finishes.
-
-### Host-Side Development (Vite)
-
-The Vite development server is localhost-only.
-
-Set `POSTGRES_PASSWORD` in `.env`. The same password must also be used in `DATABASE_URL`.
-
-Install dependencies and start the development environment:
+Use Node.js 22.12 or later, npm 10 or later, OpenSSL, and Docker Compose v2. The `.nvmrc` selects Node.js 22. Copy `.env.example` to `.env` if needed. Set the same password in `POSTGRES_PASSWORD` and the local `DATABASE_URL`, then run the following from the repository root.
 
 ```bash
 npm ci
@@ -73,133 +57,72 @@ npm run db:setup
 npm run dev
 ```
 
-The `db:up` script also starts PostgreSQL. See `docker-compose.dev.yml` for details.
+Open [https://localhost:5173/](https://localhost:5173/). `db:setup` starts the PostgreSQL service and applies the committed migrations. Use `npm run build` to build the workspaces and `npm run typecheck` to check TypeScript.
 
-### Test Public Lobby Search
-
-With the host-side development server running, start the demo from the repository root in a second terminal:
+To populate the public lobby list with seven sample rooms, run this in another terminal while the development server is running.
 
 ```bash
 NODE_EXTRA_CA_CERTS=.skyjo/tls/cert.pem node apps/server/scripts/demo-lobbies.mjs
 ```
 
-### Available Commands
+## Features
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start the frontend and backend |
-| `npm run build` | Build contracts, generated Prisma client, server, and frontend |
-| `npm run typecheck` | Type-check server and frontend |
-| `npm run db:up` | Start PostgreSQL and wait for its health check |
-| `npm run db:generate` | Generate the TypeScript Prisma client |
-| `npm run db:migrate` | Apply committed migrations |
+| Feature | What players can do | Contributors |
+| --- | --- | --- |
+| Accounts and guest play | Register, sign in, play as a guest, or choose from six portraits on an account. | anle-pag, thantoni , hmimouni |
+| Beautiful game graphics | Admire breath-taking artworks and sound design, with a cohesive artistic direction . |thantoni , hmimouni |
+| Lobbies and invites | Host a public or private lobby, join by code, manage the roster as host, and reconnect to an active seat. | anle-pag |
+| Public lobby search | Find a public room by name, match status, or available space. | hmimouni |
+| Live matches and spectating | Play with up to eight people, see moves and scores update live, and watch an ongoing match from the lobby. | anle-pag, thantoni |
+| Practice and customization | Add a bot, adjust the deck, enable Deck Peek for a match, and choose a visual theme. | yansquer |zz
+| Settings and information | Control sound, switch between English, French, and Arabic, and open the game information and legal pages. | thantoni, assabich|
 
-### Prisma Studio and Migrations
+## Modules
 
-To explore the database using Prisma Studio:
+| Module |Points | Choice and implementation | Contributors |
+| --- | ---: | --- | --- |
+| Frontend and backend frameworks| 2 | React organizes the game into reusable screens and controls. Express handles routing, sessions, and the HTTP API. | anle-pag |
+| Real-time features| 2 | Socket.IO makes WebSocket substancially easier. | anle-pag |
+| Database ORM | 1 | Prisma gives the server typed PostgreSQL queries and versioned migrations for account and session storage. | anle-pag |
+| Custom design system | 1 | Shared colors, typography, and icons give 18 reusable components a consistent look across the lobby and game table. | thantoni, hmimouni |
+| Advanced search | 1 | Players can narrow public rooms by name, status, and capacity, then sort the results and browse them five at a time. | hmimouni |
+| Multiple languages | 1 | The Settings language switcher serves English, French, and Arabic from translation dictionaries used by the game and information pages. | assabich |
+| Right-to-left support | 1 | Arabic mirrors menus, controls, and table layout through the shared reading direction. Card grids keep a common slot order for gameplay. | assabich |
+| AI opponent| 2 | Bots give players an opponent for practice and choose legal moves by estimating the value of swaps from the information visible to their seat, including Deck Peek when enabled. See the [bot notes](docs/bots.md). | yansquer |
+| Web-based game| 2 | The server runs complete Skyjo matches from the first deal through scoring and the winner screen, using the same rules for each player. | anle-pag, thantoni, assabich, yansquer, hmimouni |
+| Remote players| 2 | Players on separate computers share a game over HTTPS and Socket.IO, with a fresh view of the match when a player rejoins within the grace period. | anle-pag, thantoni |
+| Multiplayer for three or more players| 2 | Each match supports two to eight players. The server validates turns and broadcasts the same public game state to all seats. | anle-pag |
+| Game customization | 1 | Hosts can adjust the deck and enable Deck Peek, which shows the next deck card to the active player. Players can choose Green, Ocean, or Autumn, and new lobbies use the standard deck with Deck Peek off. | thantoni, hmimouni |
+| Spectator mode | 1 | A visitor can join a running match with a free lobby place and receive a live view of its public board. | anle-pag |
 
-```bash
-npm exec -w @ft/server -- prisma studio
-```
-
-When changing the Prisma schema, create a migration and commit it:
-
-```bash
-npm exec -w @ft/server -- prisma migrate dev --name <name>
-```
-
-**Warning:** Do not run `docker compose down -v` unless you intend to delete the entire database.
-
-## Project Structure
-
-```text
-apps/web/                 React frontend and HTTP lobby client
-apps/server/src/app.ts    Express API endpoints and error handling
-apps/server/src/auth/     Account credentials and session management
-apps/server/src/lobby/    Lobby membership and game socket transport
-apps/server/src/game/     Authoritative in-memory Skyjo engine
-apps/server/prisma/       Prisma schema and migrations
-packages/contracts/       Shared TypeScript types and Zod request schemas
-doc/                      Rules and other documentation
-```
-
-## Accounts and Avatars
-
-Use **Register** or **Log in** above any lobby screen. Signing in leaves your guest seat and returns you to your account's lobby if you already have one. **Log out** returns this browser to guest play.
-
-Guests use the panda (default) avatar. Registered accounts also start with the panda avatar and can choose from any of the seven images under **Change avatar**.
-
-The selected avatar is saved to the account and appears beside the player's name in the lobby and at the game table.
-
-## Socket.IO Architecture
-
-- The browser connects to `/socket.io` on the same origin as the page.
-- Nginx forwards HTTP polling and WebSocket upgrades to `server:3001`.
-- Vite provides the equivalent proxy for development and only builds static files for production.
-
-The server authenticates the socket using the guest token or account cookie, then checks the membership ID when joining the lobby.
-
-Registration and kicks broadcast a revision notice. The browser then fetches the lobby roster through the authenticated HTTP API.
-
-After reconnecting, the browser joins again and fetches the current roster and the viewer-specific match snapshot. Commands carry the expected revision. Successful commands broadcast individualized snapshots, never raw private state.
-
-`ALLOWED_ORIGINS` in `.env` lists the browser origins allowed to change state over HTTP and connect over Socket.IO.
-
-Use the exact scheme, hostname, and port of the frontend.
+**Total claimed points.** Six major modules * 2 points plus seven minor modules * 1 point = **19 points**.
 
 ## Technical Stack
 
-The application uses a full-stack architecture based on:
+| Technology | Why it fits the project |
+| --- | --- |
+| React, TypeScript, Vite, Tailwind CSS, and custom CSS | Shared react components keep the game, settings, and forms consistent. Tailwind handles layout utilities and custom CSS classes define the board, artwork, and animations. Vite supports local development and produces the static build. |
+| Express, Socket.IO, and Zod | Express serves the HTTP API, and Socket.IO carries live changes. Shared TypeScript contracts and Zod schemas let clients and the server apply the same input rules (and enforces them). |
+| PostgreSQL and Prisma | PostgreSQL enforces account uniqueness and the relation between accounts and sessions. Prisma keeps the database queries and migrations aligned with that schema. |
+| Docker Compose and Nginx | Compose starts the web, server, and database services. Nginx serves the frontend over HTTPS and proxies API and Socket.IO requests. The server service runs the Node.js backend, which handles authentication, lobbies, and game logic. |
 
-- **Frontend:** React, TypeScript, Vite, CSS, Socket.IO Client.
-- **Backend:** Node.js, Express, TypeScript, Socket.IO, Zod.
-- **Database:** PostgreSQL and Prisma ORM.
-- **Development and deployment:** Docker, Docker Compose, and Nginx.
-- **Version control and collaboration:** Git, GitHub, Notion, and Discord.
+## Database Schema
 
-## Database Architecture
+| Table | Key fields | Purpose |
+| --- | --- | --- |
+| `Account` | `id` UUID primary key, `email` and `username` unique `CITEXT`, `passwordHash` text, `avatarId` enum | Stores account details and avatar choice. Passwords are stored as salted scrypt hashes. |
+| `AccountSession` | `tokenHash` `CHAR(64)` primary key, `accountId` UUID foreign key, `expiresAt` `TIMESTAMPTZ(3)` | Associates a hashed session token and expiry with an account. |
 
-The application uses PostgreSQL as its persistent relational database, managed through Prisma ORM.
+#### Entity Relationship Diagram (ERD)
 
-The architecture separates persistent account information from temporary multiplayer game state.
-
-### Persistent Data
-
-PostgreSQL stores:
-
-- **Accounts:** Registered player information and authentication credentials.
-- **Sessions:** Persistent authentication session information.
-- **Profiles:** Player-related account information and avatar preferences, stored in the account data model.
-- **Match history:** Completed matches and individual player results, including scores, rankings, and XP earned.
-
-### In-Memory Data
-
-The backend manages temporary game information in memory:
-
-- **Lobbies:** Active rooms, membership, and invitation information.
-- **Matches:** Active game sessions and their progression.
-- **Game State:** Cards, player turns, scores, and other gameplay information.
-
-This separation allows account and session information to persist independently of active game sessions.
-
-### Entity Relationship Diagram (ERD)
-
-The following diagram represents the relationships between the database models defined in the Prisma schema.
+Each account can have zero or more login sessions.
 
 ```mermaid
 erDiagram
     Account ||--o{ AccountSession : has
-    Account ||--o{ MatchPlayerResult : participates
-    MatchResult ||--o{ MatchPlayerResult : contains
-    Room ||--o{ Player : contains
 
     Account {
         UUID id PK
-        String email UK
-        String username UK
-        String passwordHash
-        AvatarId avatarId
-        Int xp
     }
 
     AccountSession {
@@ -207,110 +130,19 @@ erDiagram
         UUID accountId FK
         DateTime expiresAt
     }
-
-    MatchResult {
-        UUID id PK
-        DateTime finishedAt
-    }
-
-    MatchPlayerResult {
-        UUID id PK
-        UUID matchId FK
-        UUID accountId FK
-        Int score
-        Int rank
-        Int xpAwarded
-    }
-
-    Room {
-        String id PK
-        String code UK
-        String name
-        RoomVisibility visibility
-    }
-
-    Player {
-        String id PK
-        String roomId FK
-        String username
-        String usernameKey
-        String tokenHash UK
-    }
 ```
 
-**Architecture note:** PostgreSQL stores registered accounts, account sessions, and match history. Active lobbies and live game states are managed in memory by the server's `LobbyService`. The `Room` and `Player` models are historical and retained for compatibility with existing installations.
+Active lobbies and matches are held in server memory. See the [Prisma schema](apps/server/prisma/schema.prisma) for the full database model.
 
-## Features
+An account can have multiple sessions. Deleting an account cascades to its sessions. Active lobbies and matches are held in server memory.
 
-### Authentication and User Management
+## Project Structure
 
-- Account registration and login.
-- Guest player support.
-- Secure password handling.
-- Session management.
-- Player profiles.
-- Avatar selection and customization.
-
-### Lobby Management
-
-- Lobby creation and invitation codes.
-- Player joining and leaving.
-- Lobby administration.
-- Player management and kicking.
-- Advanced lobby search.
-- Real-time player presence.
-
-### Gameplay
-
-- Online Skyjo implementation.
-- Support for 2–8 players.
-- Real-time game synchronization.
-- Card drawing and discarding.
-- Card revealing and swapping.
-- Automatic removal of matching columns.
-- Turn and round management.
-- Match progression and scoring.
-- AI opponent.
-- Spectator mode.
-
-### User Experience
-
-- Custom-designed user interface.
-- Interactive card movements and animations.
-- Sound effects.
-- Customizable player avatars.
-- Multiple languages (English, French, and Arabic).
-- Right-to-left interface support for Arabic.
-- Dedicated informational and legal pages.
-
-## Modules
-
-### Web
-
-- Frontend and backend frameworks (2)
-- Real-time features (2)
-- ORM database (1)
-- Custom-made design system (1)
-- Advanced search functionality (1)
-
-### Accessibility and Internationalization
-
-- Multiple language support (1)
-- Right-to-left (RTL) language support (1)
-
-### Artificial Intelligence
-
-- AI opponent (2)
-
-### Gaming and User Experience
-
-- Web-based game (2)
-- Remote players (2)
-- Multiplayer game (2)
-- Game customization options (1)
-- Spectator mode (1)
-
-**Total: 19 points**
+- `apps/web/src/new_front/` contains the evaluated frontend.
+- `apps/server/src/` contains the Express API, account and lobby services, and Skyjo engine.
+- `apps/server/prisma/` contains the Prisma schema and migrations.
+- `packages/contracts/` contains shared TypeScript contracts and Zod schemas.
+- `docs/` contains the game rules and bot notes.
 
 ## Team Information
 
@@ -320,6 +152,8 @@ erDiagram
 - **Product Owner:** thantoni
 - **Project Manager:** assabich
 - **Developers:** hmimouni, thantoni, anle-pag, assabich, yansquer
+
+<!-- Add a short description of each member’s actual responsibilities, including what the PO, PM, and Tech Lead handled. -->
 
 ### Project Management
 
@@ -331,6 +165,8 @@ The project was managed through regular team meetings and continuous online comm
 - **GitHub:** A shared GitHub repository, created by anle-pag, was used to manage and centralize the project's code, files, and visual assets.
 
 This organization helped the team coordinate development, share information, and track the project's progress.
+
+<!-- Add one concrete example of how the team assigned work, reviewed it, and integrated it. Use your actual workflow. -->
 
 ### Individual Contributions
 
@@ -354,31 +190,23 @@ Designed and implemented the advanced search functionality and contributed to th
 
 #### yansquer – Developer
 
-Did the AI bots. (should add more here)
+Designed and implemented the bot's algorithm and designed helpful diagrams.
 
 ## Resources
 
-### Technical Documentation
-
-- [ft_transcendence Subject](https://cdn.intra.42.fr/pdf/pdf/...)
-- [React Documentation](https://react.dev/)
-- [TypeScript Documentation](https://www.typescriptlang.org/docs/)
-- [Vite Documentation](https://vite.dev/guide/)
-- [Socket.IO Documentation](https://socket.io/docs/v4/)
-- [Prisma Documentation](https://www.prisma.io/docs)
-- [PostgreSQL Documentation](https://www.postgresql.org/docs/)
-
-### Game Inspiration and Rules
-
-- [Magilano – Official Skyjo Game](https://magilano.com/en/products/skyjo)
-- [Jeux Stratégie – Skyjo Rules](http://jeuxstrategieter.free.fr/Skyjo_complet.php)
-- [Skyjoo](https://skyjoo.fr/)
+- The official 42 `ft_transcendence` subject, version 21.1, from 42 Intra. <!-- Add your exact subject URL. -->
+- [Skyjo by Magilano](https://magilano.com/en/products/skyjo) and the [rules used in this implementation](docs/skyjo-rules.md).
+- [React](https://react.dev/), [TypeScript](https://www.typescriptlang.org/docs/), [Vite](https://vite.dev/guide/), and [Tailwind CSS](https://tailwindcss.com/docs/installation).
+- [Express](https://expressjs.com/), [Socket.IO](https://socket.io/docs/v4/), [Prisma](https://www.prisma.io/docs), and [PostgreSQL](https://www.postgresql.org/docs/).
+see [links](docs/links.md).
 
 ### AI Use
 
 AI tools were used as development assistance throughout the project in the following areas:
 
 - Proofreading and translating some texts of the pages.
-- Assisting with the design of certain visual assets.
+- Assisting with the design of certain visual effects in the UI.
 - Generating repetitive code structures.
 - Providing explanations and troubleshooting assistance.
+
+AI suggestions were thoroughly reviewed, tested, and corrected when necessary before being incorporated in the project.

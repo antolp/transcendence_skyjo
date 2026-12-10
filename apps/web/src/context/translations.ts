@@ -72,138 +72,28 @@ export const translations = {
         board: "Leaderboard",
         profile: "Profile",
         update: "Last updated: November 15, 2026",
+        legalUpdate: "Last updated December 10, 2026",
 
         // Privacy Policy
-        pp1: "About This Policy",
-        pp2: "Data stored",
-        pp21: "Account and User Information",
-        pp22: "Game History and Statistics",
-        pp3: "Data Retention",
-        pp4: "Data Sharing and Access",
-        pp5: "Data Security",
-        pp6: "Your Rights and Requests",
-        pp7: "Changes to This Policy",
-        pp1p: `Jojo's Sky is an online card game developed as part of an educational and evaluation project ft_transcendence by students at 42 Paris.
-The platform allows users to play the Skyjo card game online with other users through their registered accounts.
-This Privacy Policy explains what information is collected and processed by the web application, who can access it, how long it is retained and what rights users have regarding their personal data.`,
-        pp21p: `When you register, Jojo's Sky collects the following information:
-- Display name (username).
-- Email address.
-- Password.
-These fields are required to create an account.
-The application stores:
-- Your account identifier.
-- Your display name.
-- Your email address.
-- Your account creation and update dates.
-- A cryptographic hash of your password.
-Passwords are not stored in plain text.`,
-        pp22p: `Skyjo also stores information related to your gaming activity, including:
-- Game history.
-- Game results and scores.
-Other players may be able to see your display name and online status when using the platform.`,
+        pp1: "Project and contact",
+        pp1p: `Jojo’s Sky is an evaluation project built by students at 42 Paris. For privacy questions, email the project team at assabich@student.42.fr.`,
+        pp2: "Accounts and gameplay",
+        pp2p: `Guests choose a display name to play. If you register, we store your email, username, avatar choice, and a password hash to manage your account. We also save completed match results and related statistics for registered players.
+Other players can see your display name, avatar, and in-game scores. Registered usernames, avatars, and rankings are also available through the public leaderboard API.`,
+        pp3: "Cookies and browser storage",
+        pp3p: `A sign-in cookie keeps you signed in for up to 14 days from login, or until you log out. Your browser also stores a guest credential and remembers your language, theme, and sound preferences.`,
+        pp4: "Storage and retention",
+        pp4p: `Live lobbies and matches are held in server memory. Account data and saved results remain in the database until deleted. Server logs may include IP addresses and request details to operate and protect the service.`,
+        pp5: "Your rights",
+        pp5p: `Contact the project team to request access to, correction of, or deletion of your data, or to exercise other applicable privacy rights.`,
 
-pp3p: `We retain personal data only for as long as necessary for the purposes described in this policy, subject to applicable legal and security requirements.
-The following retention periods apply under the service's standard configuration:
-- **Account authentication and session duration:** Account sessions remain valid for 14 days after the user's last activity on the website. Each time the user accesses the website while authenticated, the session expiration period is extended by another 14 days. If the user does not access the website for 14 consecutive days, their session expires automatically and they must log in again.
-`,
-        pp4p: `Your personal information is handled by the Jojo's Sky platform and may be processed by the technical service providers necessary to operate the application.
-
-Certain information is visible to other players, including:
-- Your display name.
-- Your online status.
-Your password and private account credentials are not displayed to other players.
-We do not claim that all information is publicly accessible. Access depends on the functionality of the platform and the purpose of the processing.`,
-        pp5p: `We take appropriate technical and organizational measures to protect user information against unauthorized access, alteration, disclosure or destruction.
-Passwords are stored as cryptographic hashes rather than readable text.
-However, no online service can guarantee absolute security.`,
-        pp6p: `Depending on the applicable data processing, you may have the following rights:
-- **Right of access:** Request access to your personal data.
-- **Right to rectification:** Request correction of inaccurate or incomplete information.
-- **Right to erasure:** Request deletion of your personal data.
-- **Right to restriction:** Request restrictions on certain processing activities.
-- **Right to object:** Object to certain types of data processing.
-- **Right to data portability:** Request a copy of your personal data in a structured, commonly used format.
-- **Right to withdraw consent:** Withdraw your consent at any time when processing is based on consent.
-To exercise these rights, contact us at:
-**Email:** assabich@student.42.fr
-Please include your request and any publicly available information that can help us identify your profile.
-If necessary, we will agree with you on an appropriate method of verifying account ownership. We will never ask you to send your recovery code by email.
-Please note that deleting your profile may result in the permanent loss of associated coins, rankings and virtual items.
-You also have the right to lodge a complaint with the French Data Protection Authority (CNIL):
-https://www.cnil.fr/fr/plaintes`,
-        pp7p: `This Privacy Policy may be updated whenever our data processing activities or platform features change.The latest revision date will always be displayed at the top of this page.We encourage users to review this policy periodically.`, 
-
-//terms
-        ts1: `Introduction`,
-        ts2: `Eligibility and User Accounts`,
-        ts3: `Rules of Conduct`,
-        ts4: `Gameplay and Multiplayer Services`,
-        ts5: `Intellectual Property`,
-        ts6: `Account Suspension and Termination`,
-        ts7: `Disclaimer and Limitation of Liability`,
-        ts8: `Changes to These Terms`,
-        ts9: `Governing Law`,
-        ts10: `Contact`,
-        ts1p: `Welcome to our online gaming platform Jojo's Sky!
-
-These Terms of Service govern your access to and use of our website, including its features, games and online multiplayer services.
-
-By accessing or using the platform, you are agreeing to these Terms of Service. If you do not agree with these terms, you must not use the platform.`,
-        ts2p: `- Users must be at least 8 years old to create an account.
-- Users are responsible for providing accurate information when registering.
-- Each user is responsible for maintaining the confidentiality of their login credentials.
-- Users are responsible for all activities carried out through their accounts.
-- Users must notify us if they suspect unauthorized access to their accounts.
-
-We reserve the right to suspend or terminate accounts that violate these Terms of Service.`,
-        ts3p: `By using the platform, you agree to:
-
-- Treat other players with respect.
-- Avoid harassment, discrimination, threats or abusive behavior.
-- Refrain from cheating, exploiting bugs or manipulating game results.
-- Not attempt to disrupt, damage or interfere with the platform.
-- Not use bots, scripts or other unauthorized tools to gain an unfair advantage.
-
-Any violation of these rules may result in warnings, temporary suspension or permanent account termination.`,
-        ts4p: `The platform provides online multiplayer gaming features.
-
-- Players agree to follow the rules of each game.
-- Game results and scores are calculated according to the game's mechanics.
-- Players must not intentionally disrupt ongoing games.
-- We reserve the right to cancel or reset games in case of technical issues, cheating or other irregularities.
-
-We cannot guarantee uninterrupted gameplay or the availability of other players at all times.`,
-        ts5p: `All content on the platform, including its design, graphics, logos, text, source code and original game-related elements, is protected by applicable intellectual property laws.
-
-Users may not copy, reproduce, distribute, modify or commercially exploit any platform content without prior authorization.
-
-Any third-party names, trademarks or materials remain the property of their respective owners.`,
-        ts6p: `We reserve the right to suspend or terminate accounts that:
-
-- Violate these Terms of Service.
-- Engage in fraudulent or abusive activities.
-- Attempt to compromise the security of the platform.
-- Interfere with other users' experience.
-
-Users may request the deletion of their accounts. Account deletion may result in the permanent loss of associated game data and statistics, subject to applicable legal obligations.`,
-        ts7p: `The platform is provided on an "as is" and "as available" basis.
-
-We do not guarantee that the platform will always be available, error-free or uninterrupted.
-
-To the extent permitted by applicable law, we shall not be held liable for indirect damages, data loss or service interruptions resulting from the use of the platform.
-
-Nothing in these Terms excludes or limits liability where such exclusion or limitation is prohibited by law.`,
-        ts8p: `We reserve the right to update or modify these Terms of Service at any time.
-
-Any changes will be published on this page, together with the updated revision date.
-
-Continued use of the platform after changes take effect constitutes acceptance of the revised Terms, where permitted by applicable law.`,
-        ts9p: `These Terms of Service are governed by the laws of France, without prejudice to mandatory consumer protection provisions that may apply.
-        Any disputes shall be handled by the competent courts in accordance with applicable law.`,
-        ts10p: `If you have any questions regarding these Terms of Service, please contact us:
-
-**Email: Jojo's_Sky@42.fr**`,
+        // Terms of Service
+        ts1: "Using Jojo’s Sky",
+        ts1p: `Jojo’s Sky is a free student project built for 42’s ft_transcendence evaluation. You can play as a guest or create an account. Keep your password private.`,
+        ts2: "Fair play",
+        ts2p: `Respect other players and play fairly. Harassment, impersonation, cheating, and deliberately disrupting matches are prohibited. The demo may be reset or taken offline.`,
+        ts3: "Contact",
+        ts3p: `For questions or to report a problem, email assabich@student.42.fr.`,
 
         a1: `Game Inspiration`,
         a1p: `This game is inspired by the card game Skyjo [skiʒo], a German card game released in 2015. It was designed by Alexander Bernhardt and is published by his own publishing company, Magilano. The game is played by 2 to 8 players, aged 8 and above. A game lasts between 15 and 45 minutes.`,
@@ -342,149 +232,28 @@ Example: Player A reveals all their cards and ends the round. At the end of the 
         board: "Classement",
         profile: "Profil",
         update: "Mis à jour : 15 Novembre 2026",
+        legalUpdate: "Dernière mise à jour le 10 décembre 2026",
 
-        // Politique de confidentialité
+        // Privacy Policy
+        pp1: "Projet et contact",
+        pp1p: `Jojo’s Sky est un projet d’évaluation réalisé par des étudiants de 42 Paris. Pour toute question relative à vos données, écrivez à l’équipe du projet à l’adresse assabich@student.42.fr.`,
+        pp2: "Comptes et parties",
+        pp2p: `Pour jouer en tant qu’invité, choisissez un pseudonyme. Si vous créez un compte, nous conservons votre adresse e-mail, votre pseudonyme, votre avatar et une empreinte de votre mot de passe pour gérer votre compte. Nous enregistrons aussi les résultats des parties terminées et les statistiques associées pour les joueurs inscrits.
+Les autres joueurs peuvent voir votre pseudonyme, votre avatar et vos scores en cours de partie. Les pseudonymes, avatars et classements des joueurs inscrits sont également accessibles via l’API publique du classement.`,
+        pp3: "Cookies et stockage dans le navigateur",
+        pp3p: `Un cookie de connexion maintient votre session ouverte pendant 14 jours au maximum à compter de votre connexion, ou jusqu’à votre déconnexion. Votre navigateur conserve également un identifiant d’invité et mémorise vos préférences de langue, de thème et de son.`,
+        pp4: "Stockage et conservation",
+        pp4p: `Les salons et les parties en cours sont conservés dans la mémoire du serveur. Les données de compte et les résultats enregistrés restent dans la base de données jusqu’à leur suppression. Les journaux du serveur peuvent contenir des adresses IP et des informations sur les requêtes pour faire fonctionner le service et le protéger.`,
+        pp5: "Vos droits",
+        pp5p: `Contactez l’équipe du projet pour demander l’accès à vos données, leur rectification ou leur effacement, ou pour exercer vos autres droits applicables.`,
 
-pp1: "À propos de cette politique",
-pp2: "Données collectées",
-pp21: "Informations du compte et de l'utilisateur",
-pp22: "Historique et statistiques des parties",
-pp3: "Conservation des données",
-pp4: "Partage et accès aux données",
-pp5: "Sécurité des données",
-pp6: "Vos droits et demandes",
-pp7: "Modifications de cette politique",
-
-pp1p: `Jojo's Sky est un jeu de cartes en ligne développé dans le cadre du projet pédagogique et d'évaluation ft_transcendence par des étudiants de 42 Paris.
-La plateforme permet aux utilisateurs de jouer en ligne au jeu de cartes Skyjo avec d'autres utilisateurs à l'aide de leurs comptes enregistrés.
-Cette politique de confidentialité explique quelles informations sont collectées et traitées par l'application web, qui peut y accéder, combien de temps elles sont conservées et quels sont les droits des utilisateurs concernant leurs données personnelles.`,
-
-pp21p: `Lors de votre inscription, Jojo's Sky collecte les informations suivantes :
-- Nom d'affichage (pseudo).
-- Adresse e-mail.
-- Mot de passe.
-Ces informations sont nécessaires à la création d'un compte.
-L'application enregistre :
-- Votre identifiant de compte.
-- Votre nom d'affichage.
-- Votre adresse e-mail.
-- Les dates de création et de mise à jour de votre compte.
-- Une empreinte cryptographique de votre mot de passe.
-Les mots de passe ne sont jamais stockés en clair.`,
-
-pp22p: `Skyjo collecte également des informations relatives à votre activité de jeu, notamment :
-- L'historique de vos parties.
-- Les résultats et les scores de vos parties.
-Les autres joueurs peuvent être en mesure de voir votre nom d'affichage et votre statut en ligne lorsqu'ils utilisent la plateforme.`,
-
-pp3p: `Nous conservons les données personnelles uniquement pendant la durée nécessaire aux finalités décrites dans cette politique, sous réserve des obligations légales et des exigences de sécurité applicables.
-Les durées de conservation suivantes s'appliquent dans la configuration standard du service :
-- **Authentification et durée des sessions :** Les sessions des comptes restent actives pendant 14 jours après la dernière activité de l'utilisateur sur le site. Chaque fois que l'utilisateur accède au site tout en étant authentifié, la durée de validité de sa session est prolongée de 14 jours supplémentaires. Si l'utilisateur n'accède pas au site pendant 14 jours consécutifs, sa session expire automatiquement et il doit se reconnecter.
-`,
-pp4p: `Vos informations personnelles sont traitées par la plateforme Jojo's Sky et peuvent être transmises aux prestataires techniques nécessaires au fonctionnement de l'application.
-
-Certaines informations sont visibles par les autres joueurs, notamment :
-- Votre nom d'affichage.
-- Votre statut en ligne.
-Votre mot de passe et vos identifiants privés ne sont jamais affichés aux autres joueurs.
-Nous ne prétendons pas que toutes les informations soient accessibles publiquement. Leur accès dépend des fonctionnalités de la plateforme et des finalités du traitement.`,
-
-pp5p: `Nous mettons en œuvre des mesures techniques et organisationnelles appropriées afin de protéger les informations des utilisateurs contre tout accès, toute modification, divulgation ou destruction non autorisés.
-Les mots de passe sont stockés sous forme d'empreintes cryptographiques et non sous forme de texte lisible.
-Toutefois, aucun service en ligne ne peut garantir une sécurité absolue.`,
-
-pp6p: `Selon les traitements de données applicables, vous pouvez disposer des droits suivants :
-- **Droit d'accès :** Demander l'accès à vos données personnelles.
-- **Droit de rectification :** Demander la correction des informations inexactes ou incomplètes.
-- **Droit à l'effacement :** Demander la suppression de vos données personnelles.
-- **Droit à la limitation :** Demander la limitation de certains traitements de vos données.
-- **Droit d'opposition :** Vous opposer à certains types de traitements de données.
-- **Droit à la portabilité :** Demander une copie de vos données personnelles dans un format structuré et couramment utilisé.
-- **Droit de retirer votre consentement :** Retirer votre consentement à tout moment lorsque le traitement repose sur celui-ci.
-
-Pour exercer ces droits, contactez-nous à l'adresse suivante :
-**E-mail :** assabich@student.42.fr
-
-Veuillez préciser votre demande et fournir toute information publiquement disponible permettant de retrouver votre profil.
-Si nécessaire, nous conviendrons avec vous d'une méthode appropriée pour vérifier que vous êtes bien propriétaire du compte. Nous ne vous demanderons jamais d'envoyer votre code de récupération par e-mail.
-Veuillez noter que la suppression de votre profil peut entraîner la perte définitive des pièces virtuelles, classements et objets virtuels associés à votre compte.
-Vous avez également le droit d'introduire une réclamation auprès de la Commission nationale de l'informatique et des libertés (CNIL) :
-https://www.cnil.fr/fr/plaintes`,
-
-pp7p: `Cette politique de confidentialité peut être mise à jour lorsque nos activités de traitement des données ou les fonctionnalités de la plateforme évoluent.
-La date de la dernière mise à jour sera toujours indiquée en haut de cette page.
-Nous encourageons les utilisateurs à consulter régulièrement cette politique.`,
-
-//terms
-        ts1: `Introduction`,
-        ts2: `Conditions d'accès et comptes utilisateurs`,
-        ts3: `Règles de conduite`,
-        ts4: `Jeux et services multijoueurs`,
-        ts5: `Propriété intellectuelle`,
-        ts6: `Suspension et suppression des comptes`,
-        ts7: `Responsabilité et limitations`,
-        ts8: `Modification des Conditions d'utilisation`,
-        ts9: `Droit applicable`,
-        ts10: `Contact`,
-        ts1p: `Bienvenue sur notre plateforme de jeux en ligne skyjo!
-
-Les présentes Conditions d'utilisation régissent l'accès à notre site web et son utilisation, notamment ses fonctionnalités, ses jeux et ses services multijoueurs en ligne.
-
-En accédant à la plateforme ou en l'utilisant, vous acceptez les présentes Conditions d'utilisation. Si vous ne les acceptez pas, vous ne devez pas utiliser la plateforme.`,
-        ts2p: `- Les utilisateurs doivent être âgés d'au moins 8 ans pour créer un compte.
-- Les utilisateurs s'engagent à fournir des informations exactes lors de leur inscription.
-- Chaque utilisateur est responsable de la confidentialité de ses identifiants de connexion.
-- Les utilisateurs sont responsables de toutes les activités effectuées depuis leur compte.
-- Tout accès non autorisé ou suspect à un compte doit nous être signalé.
-
-Nous nous réservons le droit de suspendre ou de supprimer les comptes qui ne respectent pas les présentes Conditions d'utilisation.`,
-        ts3p: `En utilisant la plateforme, vous vous engagez à :
-
-- Respecter les autres joueurs.
-- Ne pas adopter de comportements injurieux, discriminatoires, menaçants ou harcelants.
-- Ne pas tricher, exploiter des bugs ou manipuler les résultats des parties.
-- Ne pas tenter de perturber, endommager ou compromettre le fonctionnement de la plateforme.
-- Ne pas utiliser de bots, scripts ou autres outils non autorisés afin d'obtenir un avantage déloyal.
-
-Toute violation de ces règles peut entraîner un avertissement, une suspension temporaire ou une suppression définitive du compte.`,
-        ts4p: `La plateforme propose des fonctionnalités de jeux multijoueurs en ligne.
-
-- Les joueurs s'engagent à respecter les règles propres à chaque jeu.
-- Les résultats et les scores sont calculés conformément aux mécanismes du jeu.
-- Les joueurs ne doivent pas perturber volontairement le déroulement des parties.
-- Nous nous réservons le droit d'annuler ou de réinitialiser une partie en cas de problème technique, de triche ou d'autre irrégularité.
-
-Nous ne garantissons pas un accès ininterrompu aux parties ni la disponibilité permanente d'autres joueurs.`,
-        ts5p: `L'ensemble des contenus présents sur la plateforme, notamment son design, ses graphismes, ses logos, ses textes, son code source et ses éléments originaux liés aux jeux, est protégé par les lois applicables en matière de propriété intellectuelle.
-
-Il est interdit de copier, reproduire, distribuer, modifier ou exploiter commercialement tout contenu de la plateforme sans autorisation préalable.
-
-Les noms, marques et contenus appartenant à des tiers restent la propriété de leurs titulaires respectifs.`,
-        ts6p: `Nous nous réservons le droit de suspendre ou de supprimer les comptes qui :
-
-- Ne respectent pas les présentes Conditions d'utilisation.
-- Participent à des activités frauduleuses ou abusives.
-- Tentent de compromettre la sécurité de la plateforme.
-- Perturbent l'expérience des autres utilisateurs.
-
-Les utilisateurs peuvent demander la suppression de leur compte. Cette suppression peut entraîner la perte définitive des données de jeu et des statistiques associées, sous réserve des obligations légales applicables.`,
-        ts7p: `La plateforme est fournie en l'état et selon sa disponibilité.
-
-Nous ne garantissons pas que la plateforme sera toujours accessible, exempte d'erreurs ou disponible sans interruption.
-
-Dans les limites autorisées par la loi applicable, notre responsabilité ne saurait être engagée pour les dommages indirects, les pertes de données ou les interruptions de service résultant de l'utilisation de la plateforme.
-
-Aucune disposition des présentes conditions n'exclut ou ne limite une responsabilité lorsque cette exclusion ou limitation est interdite par la loi.`,
-        ts8p: `Nous nous réservons le droit de modifier les présentes Conditions d'utilisation à tout moment.
-
-Toute modification sera publiée sur cette page, accompagnée de sa date de mise à jour.
-
-La poursuite de l'utilisation de la plateforme après l'entrée en vigueur des modifications vaut acceptation des nouvelles conditions, dans les limites autorisées par la loi applicable.`,
-        ts9p: `Les présentes Conditions d'utilisation sont soumises au droit français, sans préjudice des dispositions impératives de protection des consommateurs éventuellement applicables.
-
-Tout litige sera soumis aux juridictions compétentes conformément à la législation applicable.`,
-        ts10p: `Pour toute question concernant les présentes Conditions d'utilisation, vous pouvez nous contacter à l'adresse suivante :
-        Email: Jojo's_Sky@42.fr`,
+        // Terms of Service
+        ts1: "Utiliser Jojo’s Sky",
+        ts1p: `Jojo’s Sky est un projet étudiant gratuit, réalisé pour l’évaluation de ft_transcendence à 42. Vous pouvez jouer en tant qu’invité ou créer un compte. Gardez votre mot de passe confidentiel.`,
+        ts2: "Règles de conduite",
+        ts2p: `Respectez les autres joueurs et jouez honnêtement. Le harcèlement, l’usurpation d’identité, la triche et la perturbation intentionnelle des parties sont interdits. La démo peut être réinitialisée ou mise hors ligne.`,
+        ts3: "Contact",
+        ts3p: `Pour poser une question ou signaler un problème, écrivez à assabich@student.42.fr.`,
 
         a1: `Inspiration du jeu`,
         a1p: `Ce jeu est inspiré du jeu de cartes Skyjo [skiʒo], un jeu de cartes d'origine allemande sorti en 2015. Il a été imaginé par Alexander Bernhardt et est édité par sa propre maison d'édition, Magilano. Il se joue de 2 à 8 joueurs, à partir de 8 ans. Une partie dure entre 15 et 45 minutes.`,
@@ -627,150 +396,28 @@ Exemple : le joueur A révèle toutes ses cartes et termine la manche. À la fin
         board: "لوحة المتصدرين",
         profile: "الملف الشخصي",
         update: "آخر تحديث: 15 نوفمبر 2026",
-    
-        // سياسة الخصوصية
+        legalUpdate: "آخر تحديث في 10 ديسمبر 2026",
 
-pp1: "حول سياسة الخصوصية هذه",
-pp2: "البيانات التي يتم جمعها",
-pp21: "معلومات الحساب والمستخدم",
-pp22: "سجل المباريات والإحصائيات",
-pp3: "الاحتفاظ بالبيانات",
-pp4: "مشاركة البيانات وإمكانية الوصول إليها",
-pp5: "أمن البيانات",
-pp6: "حقوقك وطلباتك",
-pp7: "التعديلات على هذه السياسة",
+        // Privacy Policy
+        pp1: "عن المشروع والتواصل",
+        pp1p: `Jojo’s Sky مشروع تقييمي طوّره طلاب مدرسة 42 Paris. للاستفسار عن الخصوصية، راسل فريق المشروع عبر البريد الإلكتروني assabich@student.42.fr.`,
+        pp2: "الحسابات واللعب",
+        pp2p: `يختار الضيوف اسم عرض للعب. إذا أنشأت حسابًا، نخزّن بريدك الإلكتروني واسم المستخدم والصورة الرمزية التي اخترتها وبصمة رقمية لكلمة مرورك لإدارة حسابك. ونحفظ أيضًا نتائج المباريات المكتملة والإحصاءات المرتبطة بها للاعبين المسجّلين.
+يستطيع اللاعبون الآخرون رؤية اسم العرض وصورتك الرمزية ونقاطك أثناء المباراة. وتُتاح أيضًا أسماء المستخدمين والصور الرمزية وترتيب اللاعبين المسجّلين من خلال واجهة برمجة التطبيقات العامة للترتيب.`,
+        pp3: "ملفات تعريف الارتباط والتخزين في المتصفح",
+        pp3p: `يُبقيك ملف تعريف ارتباط تسجيل الدخول متصلًا لمدة تصل إلى 14 يومًا من تسجيل الدخول، أو إلى أن تسجّل الخروج. ويخزّن متصفحك أيضًا معرّفًا للضيف ويتذكّر تفضيلاتك للغة والمظهر والصوت.`,
+        pp4: "التخزين والاحتفاظ بالبيانات",
+        pp4p: `تُحفظ غرف اللعب والمباريات الجارية في ذاكرة الخادم. وتبقى بيانات الحساب والنتائج المحفوظة في قاعدة البيانات إلى أن تُحذف. وقد تتضمن سجلات الخادم عناوين IP وتفاصيل الطلبات لتشغيل الخدمة وحمايتها.`,
+        pp5: "حقوقك",
+        pp5p: `تواصل مع فريق المشروع لطلب الوصول إلى بياناتك أو تصحيحها أو حذفها، أو لممارسة حقوق الخصوصية الأخرى التي تنطبق عليك. `,
 
-pp1p: `Jojo's Sky هي لعبة ورق عبر الإنترنت تم تطويرها في إطار المشروع التعليمي والتقييمي ft_transcendence من قِبل طلاب مدرسة 42 Paris.
-تتيح المنصة للمستخدمين لعب لعبة الورق Skyjo عبر الإنترنت مع مستخدمين آخرين من خلال حساباتهم المسجلة.
-توضح سياسة الخصوصية هذه المعلومات التي يجمعها تطبيق الويب ويعالجها، والجهات التي يمكنها الوصول إليها، ومدة الاحتفاظ بها، وحقوق المستخدمين المتعلقة ببياناتهم الشخصية.`,
-
-pp21p: `عند التسجيل، تقوم منصة Jojo's Sky بجمع المعلومات التالية:
-- اسم العرض (اسم المستخدم).
-- عنوان البريد الإلكتروني.
-- كلمة المرور.
-هذه المعلومات ضرورية لإنشاء حساب.
-يقوم التطبيق بتخزين المعلومات التالية:
-- معرّف حسابك.
-- اسم العرض الخاص بك.
-- عنوان بريدك الإلكتروني.
-- تاريخ إنشاء حسابك وتواريخ تحديثه.
-- بصمة تشفيرية لكلمة المرور الخاصة بك.
-لا يتم تخزين كلمات المرور بصيغتها النصية المقروءة مطلقاً.`,
-
-pp22p: `تقوم المنصة أيضاً بتخزين معلومات تتعلق بنشاطك في اللعب، بما في ذلك:
-- سجل المباريات.
-- نتائج المباريات والنقاط.
-قد يتمكن اللاعبون الآخرون من رؤية اسم العرض الخاص بك وحالة اتصالك بالإنترنت عند استخدام المنصة.`,
-
-pp3p: `نحتفظ بالبيانات الشخصية فقط للمدة اللازمة لتحقيق الأغراض الموضحة في هذه السياسة، مع مراعاة المتطلبات القانونية ومتطلبات الأمان المعمول بها.
-تُطبق فترات الاحتفاظ التالية وفقاً للإعدادات القياسية للخدمة:
-- **المصادقة ومدة الجلسات:** تظل جلسات الحسابات نشطة لمدة 14 يوماً بعد آخر نشاط للمستخدم على الموقع. في كل مرة يدخل فيها المستخدم إلى الموقع وهو مسجل الدخول، يتم تمديد صلاحية جلسته لمدة 14 يوماً إضافية. إذا لم يدخل المستخدم إلى الموقع لمدة 14 يوماً متتالياً، تنتهي صلاحية جلسته تلقائياً ويتعين عليه تسجيل الدخول مجدداً.
-`,
-pp4p: `تتم معالجة معلوماتك الشخصية من خلال منصة Jojo's Sky، وقد تتم معالجتها أيضاً من قِبل مزودي الخدمات التقنية الضروريين لتشغيل التطبيق.
-
-يمكن للاعبين الآخرين الاطلاع على بعض المعلومات، بما في ذلك:
-- اسم العرض الخاص بك.
-- حالة اتصالك بالإنترنت.
-لا يتم عرض كلمة المرور أو بيانات اعتماد حسابك الخاصة على اللاعبين الآخرين.
-لا ندّعي أن جميع المعلومات متاحة للعامة، إذ تعتمد إمكانية الوصول إليها على وظائف المنصة والغرض من معالجة البيانات.`,
-
-pp5p: `نتخذ التدابير التقنية والتنظيمية المناسبة لحماية معلومات المستخدمين من الوصول غير المصرح به أو التعديل أو الإفصاح أو الإتلاف.
-يتم تخزين كلمات المرور على شكل بصمات تشفيرية بدلاً من تخزينها كنصوص مقروءة.
-ومع ذلك، لا يمكن لأي خدمة عبر الإنترنت ضمان الأمان المطلق.`,
-
-pp6p: `وفقاً لعمليات معالجة البيانات المعمول بها، قد تتمتع بالحقوق التالية:
-- **حق الوصول:** طلب الاطلاع على بياناتك الشخصية.
-- **حق التصحيح:** طلب تصحيح المعلومات غير الدقيقة أو غير المكتملة.
-- **حق المحو:** طلب حذف بياناتك الشخصية.
-- **حق تقييد المعالجة:** طلب تقييد بعض عمليات معالجة بياناتك.
-- **حق الاعتراض:** الاعتراض على أنواع معينة من معالجة البيانات.
-- **حق نقل البيانات:** طلب نسخة من بياناتك الشخصية بصيغة منظمة وشائعة الاستخدام.
-- **حق سحب الموافقة:** سحب موافقتك في أي وقت عندما تستند معالجة البيانات إلى موافقتك.
-
-لممارسة هذه الحقوق، يمكنك التواصل معنا عبر البريد الإلكتروني التالي:
-**البريد الإلكتروني:** assabich@student.42.fr
-
-يرجى توضيح طلبك وتقديم أي معلومات متاحة للعموم يمكن أن تساعدنا في تحديد ملفك الشخصي.
-عند الضرورة، سنتفق معك على طريقة مناسبة للتحقق من ملكيتك للحساب. لن نطلب منك أبداً إرسال رمز استرداد الحساب عبر البريد الإلكتروني.
-يرجى العلم أن حذف ملفك الشخصي قد يؤدي إلى الفقدان النهائي للعملات الافتراضية والتصنيفات والعناصر الافتراضية المرتبطة بحسابك.
-كما يحق لك تقديم شكوى إلى الهيئة الفرنسية لحماية البيانات الشخصية (CNIL):
-https://www.cnil.fr/fr/plaintes`,
-
-pp7p: `قد يتم تحديث سياسة الخصوصية هذه عند حدوث تغييرات في أنشطة معالجة البيانات أو في وظائف المنصة.
-سيتم دائماً عرض تاريخ آخر تحديث في أعلى هذه الصفحة.
-ننصح المستخدمين بمراجعة هذه السياسة بشكل دوري.`,
-
-//terms
-        ts1: `مقدمة`,
-        ts2: `شروط الاستخدام وحسابات المستخدمين`,
-        ts3: `قواعد السلوك`,
-        ts4: `الألعاب وخدمات اللعب الجماعي`,
-        ts5: `الملكية الفكرية`,
-        ts6: `تعليق الحسابات وحذفها`,
-        ts7: `إخلاء المسؤولية وحدودها`,
-        ts8: `تعديل شروط الاستخدام`,
-        ts9: `القانون الواجب التطبيق`,
-        ts10: `للتواصل معنا`,
-        ts1p: `مرحبًا بكم في منصتنا للألعاب عبر الإنترنت!
-
-تنظم شروط الاستخدام هذه عملية الوصول إلى موقعنا الإلكتروني واستخدامه، بما في ذلك مختلف الميزات والألعاب وخدمات اللعب الجماعي عبر الإنترنت.
-
-من خلال الوصول إلى المنصة أو استخدامها، فإنك توافق على شروط الاستخدام هذه. إذا كنت لا توافق عليها، يُرجى عدم استخدام المنصة.`,
-        ts2p: `- يجب ألا يقل عمر المستخدم عن 13 سنة لإنشاء حساب.
-- يلتزم المستخدم بتقديم معلومات صحيحة ودقيقة عند التسجيل.
-- يتحمل كل مستخدم مسؤولية الحفاظ على سرية بيانات تسجيل الدخول الخاصة به.
-- يتحمل المستخدم مسؤولية جميع الأنشطة التي تتم من خلال حسابه.
-- يجب على المستخدم إبلاغنا في حال الاشتباه بوجود وصول غير مصرح به إلى حسابه.
-
-نحتفظ بالحق في تعليق الحسابات أو حذفها في حال مخالفة شروط الاستخدام هذه.`,
-        ts3p: `باستخدامك للمنصة، فإنك توافق على الالتزام بما يلي:
-
-- احترام اللاعبين الآخرين والتعامل معهم بطريقة لائقة.
-- الامتناع عن المضايقة أو التمييز أو التهديد أو الإساءة إلى الآخرين.
-- عدم الغش أو استغلال الأخطاء البرمجية أو التلاعب بنتائج الألعاب.
-- عدم محاولة تعطيل المنصة أو إلحاق الضرر بها أو التدخل في عملها.
-- عدم استخدام الروبوتات أو البرامج النصية أو أي أدوات غير مصرح بها للحصول على أفضلية غير عادلة.
-
-قد تؤدي مخالفة هذه القواعد إلى توجيه تحذير أو تعليق الحساب مؤقتًا أو حذفه نهائيًا.`,
-        ts4p: `توفر المنصة ميزات للعب الجماعي عبر الإنترنت.
-
-- يلتزم اللاعبون باحترام القواعد الخاصة بكل لعبة.
-- يتم احتساب النتائج والنقاط وفقًا لآليات اللعبة.
-- يجب على اللاعبين عدم تعطيل سير المباريات عمدًا.
-- نحتفظ بالحق في إلغاء المباريات أو إعادة ضبطها في حال حدوث مشكلات تقنية أو غش أو أي مخالفات أخرى.
-
-لا نضمن استمرار اللعب دون انقطاع أو توفر لاعبين آخرين في جميع الأوقات.`,
-        ts5p: `جميع المحتويات الموجودة على المنصة، بما في ذلك التصميم والرسومات والشعارات والنصوص والرموز البرمجية والعناصر الأصلية المتعلقة بالألعاب، محمية بموجب قوانين الملكية الفكرية المعمول بها.
-
-لا يُسمح بنسخ أو إعادة إنتاج أو توزيع أو تعديل أو استغلال أي محتوى من محتويات المنصة لأغراض تجارية دون الحصول على إذن مسبق.
-
-تظل جميع الأسماء والعلامات التجارية والمواد التابعة لأطراف ثالثة ملكًا لأصحابها الأصليين.`,
-        ts6p: `نحتفظ بالحق في تعليق الحسابات أو حذفها في الحالات التالية:
-
-- مخالفة شروط الاستخدام هذه.
-- ممارسة أنشطة احتيالية أو مسيئة.
-- محاولة المساس بأمن المنصة.
-- التأثير سلبًا على تجربة المستخدمين الآخرين.
-
-يمكن للمستخدمين طلب حذف حساباتهم. وقد يؤدي حذف الحساب إلى الفقدان النهائي لبيانات الألعاب والإحصائيات المرتبطة به، مع مراعاة الالتزامات القانونية المعمول بها.`,
-        ts7p: `يتم توفير المنصة كما هي ووفقًا لمدى توفر الخدمة.
-
-لا نضمن أن تكون المنصة متاحة بشكل دائم أو خالية من الأخطاء أو الانقطاعات.
-
-في الحدود التي يسمح بها القانون المعمول به، لا نتحمل المسؤولية عن الأضرار غير المباشرة أو فقدان البيانات أو انقطاع الخدمة الناتج عن استخدام المنصة.
-
-ولا يجوز تفسير أي بند من هذه الشروط على أنه يستبعد أو يحد من المسؤولية في الحالات التي يحظر فيها القانون ذلك.`,
-        ts8p: `نحتفظ بالحق في تعديل شروط الاستخدام هذه في أي وقت.
-
-سيتم نشر أي تعديلات على هذه الصفحة مع تحديث تاريخ آخر تعديل.
-
-يُعد استمرار استخدام المنصة بعد دخول التعديلات حيز التنفيذ موافقةً على شروط الاستخدام المحدّثة، في الحدود التي يسمح بها القانون المعمول به.`,
-        ts9p: `تخضع شروط الاستخدام هذه للقانون الفرنسي، دون الإخلال بالأحكام الإلزامية المتعلقة بحماية المستهلك التي قد تنطبق على المستخدمين.
-
-تتم معالجة أي نزاعات أمام المحاكم المختصة وفقًا للقوانين المعمول بها.`,
-        ts10p: `إذا كانت لديكم أي أسئلة بخصوص شروط الاستخدام هذه، يمكنكم التواصل معنا عبر البريد الإلكتروني التالي:
-
-**البريد الالكتروني: Jojo's_Sky@42.fr**`,
+        // Terms of Service
+        ts1: "استخدام Jojo’s Sky",
+        ts1p: `Jojo’s Sky مشروع طلابي مجاني أُنشئ لتقييم ft_transcendence في مدرسة 42. يمكنك اللعب بصفة ضيف أو إنشاء حساب. حافظ على سرية كلمة مرورك.`,
+        ts2: "اللعب النزيه",
+        ts2p: `احترم اللاعبين الآخرين والعب بنزاهة. يُحظر التحرّش وانتحال الهوية والغش وتعطيل المباريات عمدًا. قد تُعاد تهيئة النسخة التجريبية أو تُوقَف عن العمل.`,
+        ts3: "التواصل",
+        ts3p: `للاستفسار أو الإبلاغ عن مشكلة، راسلنا عبر البريد الإلكتروني assabich@student.42.fr.`,
 
         a1: `نبذة عن اللعبة`,
         a1p: `هذه اللعبة مستوحاة من لعبة الورق Skyjo [skiʒo]، وهي لعبة ألمانية صدرت سنة 2015. ابتكرها Alexander Bernhardt، وتتولى دار النشر الخاصة به Magilano إصدارها. يمكن لعبها من طرف 2 إلى 8 لاعبين، ابتداءً من سن 8 سنوات. وتتراوح مدة اللعب بين 15 و45 دقيقة.`,

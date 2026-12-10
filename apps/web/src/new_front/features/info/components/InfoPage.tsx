@@ -53,7 +53,7 @@ export function InfoPage({ page }: { page: InfoPageName }) {
   const sections = content.sections.filter(section => t(section.title));
 
   return (
-    <InfoLayout title={t(content.title)} subtitle={t("update")}>
+    <InfoLayout title={t(content.title)} subtitle={t(page === "about" ? "update" : "legalUpdate")}>
       {sections.map(section => {
         const Title = section.level === 2 ? "h2" : "h3";
 

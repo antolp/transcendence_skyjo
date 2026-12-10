@@ -28,3 +28,33 @@ The first player whose remaining grid has no hidden cards is the finisher. Every
 ## Digital conventions (not additional official rules)
 
 The cited sheets do not prescribe all operational edge cases. This app chooses the earliest seat among tied initial sums, reports all tied lowest final totals as co-winners, and replenishes an exhausted draw pile by shuffling the discard except its top card. Anyone seated may advance from the round score screen; the server still selects the proper starter. A late guest spectates until the next match. The game does not impose a turn timer, forfeits or bot substitution. All hidden values and blind draws are kept on the server; the drawing player alone sees their pending card.
+
+```mermaid
+flowchart TB
+A([Start])-->B{Does a player have 100 points}
+B --no --> C[Dealt 12 cards to every playersand place theme in a 4x3 grid face down]
+C --> D[Each player get to choose 2 cards they want to reveal]
+D--> E[The player with the biggest sum starts]
+E-->F{Is there cards on the discard pile ?}
+F-- no -->G[Draw from the draw pile]
+F-- yes -->H{Where does the player want's to draw}
+H-- draw pile -->G
+H-- discard pile -->I[Draw from discard pile]
+G--->J{Does the player want to discard the card ?}
+J-- yes -->K[The player place the card on the discard pile and flip one of there own facedown cards]
+J-- no -->L[The player replace one his own the cards with the new one and place the old one on the discard pile]
+I-->L
+K-->M{Is there the same 3 cards on a column}
+M-- yes -->N[Put the three cards on the discard pile]
+N-->O{Is this the last player of the game turn and one player have all of its cards visible ?}
+M-- no -->O
+O-- yes -->P[The round is finished and every player gets the value of his cards added to their score]
+O-- no -->Q[The next player plays]
+Q-->F
+P-->R{Does the player that stopped the the game have less points than the other players}
+R-- no -->S[Its points of the round double]
+R-- yes -->B
+S-->B
+B-- yes -->T[The player with the smallest score wins]
+T-->U(End of the game) 
+```

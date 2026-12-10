@@ -77,10 +77,10 @@ try {
   await createLobby("Garden match", 2, { start: true });
   await createLobby("Garden party", ROOM_CAPACITY);
   // Four more public lobbies give the directory a second page of results.
-  await createLobby("Riverside");
-  await createLobby("Café des cartes", 3);
-  await createLobby("Moonlight");
-  await createLobby("Afternoon cards");
+  await createLobby("Garden");
+  await createLobby("Afternoon Lobby", 3);
+  await createLobby("Super Lobby");
+  await createLobby("Green Hill");
   await createLobby("Private garden", 1, { privateLobby: true });
   console.log(`Seven public lobbies are ready at ${origin}. Press Ctrl+C to disband the demo lobbies.`);
   // Keep the demo guests connected while someone tries the search in a browser.
